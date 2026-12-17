@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { ProblemAlert } from "@/components/problem-alert";
-import { StudentIdentity } from "@/features/admin-courses/course-view/students/student-fields";
 import { listCustomersAsAdmin } from "@/features/admin-students/api/admin-students.api";
 import {
   selectStudents,
+  selectSubscribedStudents,
   selectUnfinishedCheckouts,
+  selectUnsubscribedStudents,
 } from "@/features/admin-students/lists/customer-groups";
+import { StudentRows } from "@/features/admin-students/lists/student-rows";
 import { UnfinishedCheckoutList } from "@/features/admin-students/lists/unfinished-checkout-list";
 import { goodStandingEmails } from "@/features/admin-students/standing/good-standing-emails";
-import { isInGoodStanding } from "@/features/admin-students/standing/student-standing";
 import { CopyAddresses } from "@/features/copy-addresses/copy-addresses";
 import { AdminPageFrame } from "@/features/site-layout/page-frame/admin-page-frame";
 import type { AdminCustomer } from "@/lib/types";
@@ -21,17 +22,20 @@ export const metadata: Metadata = {
 };
 
 const studentsHeadingId = "students-heading";
+const unsubscribedHeadingId = "unsubscribed-heading";
 
 function addressCountWords(addressCount: number) {
   return addressCount === 1 ? "1 address" : `${addressCount} addresses`;
 }
 
-function StudentsCopy({ students }: { students: AdminCustomer[] }) {
-  const emails = goodStandingEmails(students);
+function StudentsCopy({ subscribed }: { subscribed: AdminCustomer[] }) {
+  const emails = goodStandingEmails(subscribed);
   const countWords = addressCountWords(emails.length);
   return (
     <div className="mt-4">
+      {/* A new key when the emails change, so a changed list clears the old Copied note. */}
       <CopyAddresses
+        key={emails.join(",")}
         emails={emails}
         buttonLabel={`Copy ${countWords}`}
         copiedNote={`Copied ${countWords}.`}
@@ -41,38 +45,59 @@ function StudentsCopy({ students }: { students: AdminCustomer[] }) {
   );
 }
 
-function StudentRows({ students }: { students: AdminCustomer[] }) {
-  if (students.length === 0) {
-    return <p className="mt-6 text-muted-foreground">No students yet.</p>;
+function UnsubscribedSection({
+  unsubscribed,
+}: {
+  unsubscribed: AdminCustomer[];
+}) {
+  if (unsubscribed.length === 0) return null;
+  return (
+    <section className="mt-12">
+      <h2 id={unsubscribedHeadingId} className="font-heading text-h3">
+        Unsubscribed ({unsubscribed.length})
+      </h2>
+      <StudentRows students={unsubscribed} headingId={unsubscribedHeadingId} />
+    </section>
+  );
+}
+
+function SubscribedRows({
+  subscribed,
+  allStudents,
+}: {
+  subscribed: AdminCustomer[];
+  allStudents: AdminCustomer[];
+}) {
+  if (subscribed.length > 0) {
+    return <StudentRows students={subscribed} headingId={studentsHeadingId} />;
   }
   return (
-    <ul aria-labelledby={studentsHeadingId} className="mt-6 space-y-4">
-      {students.map((student) => (
-        <li key={student.id}>
-          <StudentIdentity
-            customer={student}
-            nameNote={isInGoodStanding(student) ? undefined : "(Suspended)"}
-          />
-        </li>
-      ))}
-    </ul>
+    <p className="mt-6 text-muted-foreground">
+      {allStudents.length === 0
+        ? "No students yet."
+        : "No subscribed students."}
+    </p>
   );
 }
 
 function StudentsOverview({
-  students,
+  allStudents,
   unfinishedCheckouts,
 }: {
-  students: AdminCustomer[];
+  allStudents: AdminCustomer[];
   unfinishedCheckouts: AdminCustomer[];
 }) {
+  const subscribed = selectSubscribedStudents(allStudents);
   return (
     <>
       <h1 id={studentsHeadingId} className="font-heading text-h2 md:text-h1">
-        Students ({students.length})
+        Students ({subscribed.length})
       </h1>
-      {students.length > 0 && <StudentsCopy students={students} />}
-      <StudentRows students={students} />
+      {subscribed.length > 0 && <StudentsCopy subscribed={subscribed} />}
+      <SubscribedRows subscribed={subscribed} allStudents={allStudents} />
+      <UnsubscribedSection
+        unsubscribed={selectUnsubscribedStudents(allStudents)}
+      />
       <UnfinishedCheckoutList customers={unfinishedCheckouts} />
     </>
   );
@@ -88,7 +113,7 @@ export default async function AdminStudentsPage() {
         <ProblemAlert problem={result.error} />
       ) : (
         <StudentsOverview
-          students={selectStudents(result.data.customers)}
+          allStudents={selectStudents(result.data.customers)}
           unfinishedCheckouts={selectUnfinishedCheckouts(result.data.customers)}
         />
       )}

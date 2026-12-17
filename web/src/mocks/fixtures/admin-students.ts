@@ -91,7 +91,7 @@ export const adminCustomers = [
     name: "Dana Cohen",
     email: "dana@example.com",
     latestCheckoutStartedAt: "2026-11-02T08:00:00Z",
-    bulkEmailUnsubscribedAt: null,
+    bulkEmailUnsubscribedAt: "2026-11-04T09:00:00Z",
     enrollments: [
       {
         course: reactFundamentals,

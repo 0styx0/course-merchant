@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { AdminCustomer } from "@/lib/types";
-import { selectStudents, selectUnfinishedCheckouts } from "./customer-groups";
+import {
+  selectStudents,
+  selectSubscribedStudents,
+  selectUnfinishedCheckouts,
+  selectUnsubscribedStudents,
+} from "./customer-groups";
 
 type EnrollmentAccess = {
   revokedAt: string | null;
@@ -33,6 +38,13 @@ function makeUnfinishedCustomer(
   latestCheckoutStartedAt: string | null,
 ): AdminCustomer {
   return { ...makeCustomer(name, []), latestCheckoutStartedAt };
+}
+
+function makeUnsubscribedStudent(name: string): AdminCustomer {
+  return {
+    ...makeCustomer(name, [activeAccess]),
+    bulkEmailUnsubscribedAt: "2026-11-04T09:00:00Z",
+  };
 }
 
 const namesOf = (shown: AdminCustomer[]) =>
@@ -127,5 +139,53 @@ describe("selectUnfinishedCheckouts", () => {
     const customers = [makeCustomer("sam", [activeAccess])];
 
     expect(selectUnfinishedCheckouts(customers)).toEqual([]);
+  });
+});
+
+describe("selectSubscribedStudents and selectUnsubscribedStudents", () => {
+  const mixedStudents = [
+    makeCustomer("sam", [activeAccess]),
+    makeUnsubscribedStudent("dana"),
+    makeCustomer("noa", [activeAccess]),
+    makeUnsubscribedStudent("eli"),
+  ];
+
+  it("keeps only the subscribed students, in the given order", () => {
+    expect(namesOf(selectSubscribedStudents(mixedStudents))).toEqual([
+      "sam",
+      "noa",
+    ]);
+  });
+
+  it("keeps only the unsubscribed students, in the given order", () => {
+    expect(namesOf(selectUnsubscribedStudents(mixedStudents))).toEqual([
+      "dana",
+      "eli",
+    ]);
+  });
+
+  it("returns nothing for no students", () => {
+    expect(selectSubscribedStudents([])).toEqual([]);
+    expect(selectUnsubscribedStudents([])).toEqual([]);
+  });
+
+  it("puts everyone under unsubscribed when all have unsubscribed", () => {
+    const students = [
+      makeUnsubscribedStudent("dana"),
+      makeUnsubscribedStudent("eli"),
+    ];
+
+    expect(selectSubscribedStudents(students)).toEqual([]);
+    expect(namesOf(selectUnsubscribedStudents(students))).toEqual([
+      "dana",
+      "eli",
+    ]);
+  });
+
+  it("puts everyone under subscribed when nobody has unsubscribed", () => {
+    const students = [makeCustomer("sam", [activeAccess])];
+
+    expect(namesOf(selectSubscribedStudents(students))).toEqual(["sam"]);
+    expect(selectUnsubscribedStudents(students)).toEqual([]);
   });
 });

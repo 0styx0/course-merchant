@@ -8,6 +8,24 @@ export function selectStudents(customers: AdminCustomer[]): AdminCustomer[] {
   return customers.filter((customer) => customer.enrollments.length > 0);
 }
 
+function hasUnsubscribed(student: AdminCustomer) {
+  return student.bulkEmailUnsubscribedAt !== null;
+}
+
+/** The students who still get bulk email, in the order given. */
+export function selectSubscribedStudents(
+  students: AdminCustomer[],
+): AdminCustomer[] {
+  return students.filter((student) => !hasUnsubscribed(student));
+}
+
+/** The students who unsubscribed from bulk email, in the order given. */
+export function selectUnsubscribedStudents(
+  students: AdminCustomer[],
+): AdminCustomer[] {
+  return students.filter(hasUnsubscribed);
+}
+
 function startedCheckoutAtMillis(customer: AdminCustomer) {
   if (customer.latestCheckoutStartedAt === null) return null;
   return Date.parse(customer.latestCheckoutStartedAt);

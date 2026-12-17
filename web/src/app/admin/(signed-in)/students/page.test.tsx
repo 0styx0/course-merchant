@@ -34,22 +34,21 @@ describe("AdminStudentsPage", () => {
     expect(metadata).toEqual({ title: "Students", robots: { index: false } });
   });
 
-  it("counts the students and lists each name over its email in the API's order", async () => {
+  it("counts the subscribed students and lists each name over its email in the API's order", async () => {
     server.use(listCustomersAsAdminHandlers.success);
 
     await renderPage();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Students (5)" }),
+      screen.getByRole("heading", { level: 1, name: "Students (4)" }),
     ).toBeInTheDocument();
-    const studentList = screen.getByRole("list", { name: "Students (5)" });
+    const studentList = screen.getByRole("list", { name: "Students (4)" });
     const rows = within(studentList).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
       "Sam Ortizsam@example.com",
       "Noa Levinoa@example.com",
       "Lee Park (Suspended)lee@example.com",
       "Ben Shawben@example.com",
-      "Dana Cohendana@example.com",
     ]);
     expect(within(studentList).queryByText("Tal Ben")).not.toBeInTheDocument();
   });
@@ -59,11 +58,123 @@ describe("AdminStudentsPage", () => {
 
     await renderPage();
 
-    const studentList = screen.getByRole("list", { name: "Students (5)" });
+    const studentList = screen.getByRole("list", { name: "Students (4)" });
     const labels = within(studentList).getAllByText("(Suspended)");
     expect(labels).toHaveLength(1);
     expect(labels[0].closest("li")).toHaveTextContent(/^Lee Park/);
     expect(labels[0]).toHaveClass("text-muted-foreground");
+  });
+
+  it("lists the unsubscribed students in their own section", async () => {
+    server.use(listCustomersAsAdminHandlers.success);
+
+    await renderPage();
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Unsubscribed (1)" }),
+    ).toBeInTheDocument();
+    const unsubscribedList = screen.getByRole("list", {
+      name: "Unsubscribed (1)",
+    });
+    expect(
+      within(unsubscribedList)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual(["Dana Cohendana@example.com"]);
+  });
+
+  it("labels a suspended student in the Unsubscribed section", async () => {
+    answerWithCustomers(
+      adminCustomers.map((customer) =>
+        customer.name === "Lee Park"
+          ? { ...customer, bulkEmailUnsubscribedAt: "2026-11-06T09:00:00Z" }
+          : customer,
+      ),
+    );
+
+    await renderPage();
+
+    const unsubscribedList = screen.getByRole("list", {
+      name: "Unsubscribed (2)",
+    });
+    expect(
+      within(unsubscribedList)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Lee Park (Suspended)lee@example.com",
+      "Dana Cohendana@example.com",
+    ]);
+  });
+
+  it("hides the Unsubscribed section when nobody has unsubscribed", async () => {
+    answerWithCustomers(
+      adminCustomers.map((customer) => ({
+        ...customer,
+        bulkEmailUnsubscribedAt: null,
+      })),
+    );
+
+    await renderPage();
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Students (5)" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /^Unsubscribed/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lists everyone under Unsubscribed and offers no copy when all have unsubscribed", async () => {
+    answerWithCustomers(
+      adminCustomers
+        .filter((customer) => customer.enrollments.length > 0)
+        .map((customer) => ({
+          ...customer,
+          bulkEmailUnsubscribedAt: "2026-11-06T09:00:00Z",
+        })),
+    );
+
+    await renderPage();
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Students (0)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("No subscribed students.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list", { name: "Unsubscribed (5)" }))
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Sam Ortizsam@example.com",
+      "Noa Levinoa@example.com",
+      "Lee Park (Suspended)lee@example.com",
+      "Ben Shawben@example.com",
+      "Dana Cohendana@example.com",
+    ]);
+  });
+
+  it("keeps an unsubscribed customer who never paid under Unfinished checkouts", async () => {
+    answerWithCustomers(
+      adminCustomers.map((customer) => ({
+        ...customer,
+        bulkEmailUnsubscribedAt: "2026-11-06T09:00:00Z",
+      })),
+    );
+
+    await renderPage();
+
+    expect(
+      within(screen.getByRole("list", { name: "Unfinished checkouts (1)" }))
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual(["Tal Ben · tal@example.com · Nov 4, 2026"]);
+    expect(
+      within(
+        screen.getByRole("list", { name: "Unsubscribed (5)" }),
+      ).queryByText("Tal Ben"),
+    ).not.toBeInTheDocument();
   });
 
   it("lists the customers who never paid under the students, dated in the browser's zone", async () => {
@@ -96,9 +207,11 @@ describe("AdminStudentsPage", () => {
     await renderPage();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Students (5)" }),
+      screen.getByRole("heading", { level: 1, name: "Students (4)" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /^Unfinished checkouts/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows the unfinished checkouts below No students yet, newest checkout first", async () => {
@@ -118,6 +231,9 @@ describe("AdminStudentsPage", () => {
     await renderPage();
 
     expect(screen.getByText("No students yet.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /^Unsubscribed/ }),
+    ).not.toBeInTheDocument();
     const unfinishedList = screen.getByRole("list", {
       name: "Unfinished checkouts (2)",
     });
@@ -174,13 +290,13 @@ describe("AdminStudentsPage", () => {
         })),
       }));
 
-    it("counts the students in good standing on the button", async () => {
+    it("counts the subscribed students in good standing on the button", async () => {
       server.use(listCustomersAsAdminHandlers.success);
 
       await renderPage();
 
       expect(
-        screen.getByRole("button", { name: "Copy 4 addresses" }),
+        screen.getByRole("button", { name: "Copy 3 addresses" }),
       ).toBeEnabled();
     });
 
@@ -194,20 +310,20 @@ describe("AdminStudentsPage", () => {
       ).toBeInTheDocument();
     });
 
-    it("copies Sam's, Noa's, Ben's and Dana's addresses, then says to paste them into Bcc", async () => {
+    it("copies Sam's, Noa's and Ben's addresses, leaving out unsubscribed Dana, then says to paste them into Bcc", async () => {
       server.use(listCustomersAsAdminHandlers.success);
       const user = userEvent.setup();
       await renderPage();
 
       await user.click(
-        screen.getByRole("button", { name: "Copy 4 addresses" }),
+        screen.getByRole("button", { name: "Copy 3 addresses" }),
       );
 
       await expect(navigator.clipboard.readText()).resolves.toBe(
-        "sam@example.com, noa@example.com, ben@example.com, dana@example.com",
+        "sam@example.com, noa@example.com, ben@example.com",
       );
       expect(screen.getByRole("status")).toHaveTextContent(
-        "Copied 4 addresses. Paste them into Bcc, not To.",
+        "Copied 3 addresses. Paste them into Bcc, not To.",
       );
     });
 
@@ -236,6 +352,23 @@ describe("AdminStudentsPage", () => {
       );
     });
 
+    it("clears the Copied note when the addresses change", async () => {
+      server.use(listCustomersAsAdminHandlers.success);
+      const user = userEvent.setup();
+      const { rerender } = await renderPage();
+      await user.click(
+        screen.getByRole("button", { name: "Copy 3 addresses" }),
+      );
+      answerWithCustomers(adminCustomers.slice(0, 2));
+
+      rerender(await AdminStudentsPage());
+
+      expect(
+        screen.getByRole("button", { name: "Copy 2 addresses" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/^Copied/)).not.toBeInTheDocument();
+    });
+
     it("shows no copy button when there are no students", async () => {
       server.use(listCustomersAsAdminHandlers.empty);
 
@@ -254,7 +387,7 @@ describe("AdminStudentsPage", () => {
       );
 
       await user.click(
-        screen.getByRole("button", { name: "Copy 4 addresses" }),
+        screen.getByRole("button", { name: "Copy 3 addresses" }),
       );
 
       expect(screen.getByRole("alert")).toHaveTextContent(
