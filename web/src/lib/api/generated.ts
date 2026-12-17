@@ -275,6 +275,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/customers/{customerId}/bulk-email-unsubscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unsubscribe a customer from bulk email
+         * @description Stops bulk email to a customer, such as a course announcement. Requires an administrator.
+         *
+         *     Stamps the time of the request on the customer. Repeating the call returns 204 and keeps the first time. A customer with no enrollment can be unsubscribed too.
+         */
+        post: operations["unsubscribeCustomerFromBulkEmail"];
+        /**
+         * Resubscribe a customer to bulk email
+         * @description Allows bulk email to a customer again by clearing their unsubscribe time. Requires an administrator.
+         *
+         *     Repeating the call, or calling it for a customer who never unsubscribed, returns 204 and changes nothing.
+         */
+        delete: operations["resubscribeCustomerToBulkEmail"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/checkout-sessions": {
         parameters: {
             query?: never;
@@ -838,6 +866,15 @@ export interface components {
                 "application/problem+json": components["schemas"]["ProblemDetails"];
             };
         };
+        /** @description No customer exists with the given identifier. */
+        CustomerNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["ProblemDetails"];
+            };
+        };
         /** @description Course not found, archived, or does not have a currently active price (including a course whose prices all take effect in the future). For `getCourseImage`, also returned when `version` is not the version of the course's current image. */
         CourseNotFound: {
             headers: {
@@ -1304,6 +1341,72 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["EnrollmentNotFound"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    unsubscribeCustomerFromBulkEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifier of the customer. */
+                customerId: components["parameters"]["CustomerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer is unsubscribed from bulk email. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The customer identifier is malformed (`INVALID_CUSTOMER_ID`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["CustomerNotFound"];
+            500: components["responses"]["InternalServerError"];
+        };
+    };
+    resubscribeCustomerToBulkEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifier of the customer. */
+                customerId: components["parameters"]["CustomerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The customer can receive bulk email again. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The customer identifier is malformed (`INVALID_CUSTOMER_ID`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["CustomerNotFound"];
             500: components["responses"]["InternalServerError"];
         };
     };

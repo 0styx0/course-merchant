@@ -110,6 +110,20 @@ export async function createPricedCourse(
   };
 }
 
+/** A course on sale now: published, a price in effect, ending tomorrow. */
+export function createCourseOnSale(amount: number) {
+  const now = Temporal.Now.instant();
+
+  return createPricedCourse(
+    {
+      title: "React Fundamentals",
+      startsAt: now.add({ hours: 24 }),
+      endsAt: now.add({ hours: 26 }),
+    },
+    { amount, currency: "USD", effectiveAt: now.subtract({ hours: 1 }) },
+  );
+}
+
 export async function createCustomer(input: {
   email?: string;
   name?: string;

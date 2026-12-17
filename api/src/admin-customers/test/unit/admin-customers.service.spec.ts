@@ -5,6 +5,7 @@ import {
   type AdminCustomerRepositoryModel,
 } from "@/admin-customers/admin-customers.repository.js";
 import { AdminCustomersService } from "@/admin-customers/admin-customers.service.js";
+import { DatabaseClock } from "@/prisma/database-clock.js";
 import {
   asDependency,
   fakePrisma,
@@ -12,21 +13,48 @@ import {
   type MockMethods,
 } from "@/test/test-helpers.js";
 
-function makeService(customers: AdminCustomerRepositoryModel[]) {
-  const { prisma, db } = fakePrisma();
+const customerId = "8b0e1f5c-0000-4000-8000-000000000002";
+const now = instant("2026-11-01T12:00:00Z");
+
+function makeService(
+  customers: AdminCustomerRepositoryModel[],
+  isCustomerFound = true,
+) {
+  const { prisma, db, tx } = fakePrisma();
   const repository: MockMethods<
     AdminCustomersRepository,
-    "findAllCustomersWithEnrollments"
+    | "findAllCustomersWithEnrollments"
+    | "customerExists"
+    | "setBulkEmailUnsubscribedAt"
+    | "clearBulkEmailUnsubscribedAt"
   > = {
     findAllCustomersWithEnrollments: vi
       .fn<AdminCustomersRepository["findAllCustomersWithEnrollments"]>()
       .mockResolvedValue(customers),
+    customerExists: vi
+      .fn<AdminCustomersRepository["customerExists"]>()
+      .mockResolvedValue(isCustomerFound),
+    setBulkEmailUnsubscribedAt: vi
+      .fn<AdminCustomersRepository["setBulkEmailUnsubscribedAt"]>()
+      .mockResolvedValue(undefined),
+    clearBulkEmailUnsubscribedAt: vi
+      .fn<AdminCustomersRepository["clearBulkEmailUnsubscribedAt"]>()
+      .mockResolvedValue(undefined),
+  };
+  const clock: MockMethods<DatabaseClock, "now"> = {
+    now: vi.fn<DatabaseClock["now"]>().mockResolvedValue(now),
   };
 
   return {
     db,
+    tx,
+    clock,
     repository,
-    service: new AdminCustomersService(prisma, asDependency(repository)),
+    service: new AdminCustomersService(
+      prisma,
+      asDependency(repository),
+      asDependency<DatabaseClock>(clock),
+    ),
   };
 }
 
@@ -112,5 +140,41 @@ describe("AdminCustomersService.listCustomers", () => {
     await expect(service.listCustomers()).resolves.toEqual({
       customers: [],
     });
+  });
+});
+
+describe("AdminCustomersService bulk email subscription", () => {
+  it("stamps the unsubscribe time from the database clock inside the transaction", async () => {
+    const { service, repository, tx, clock } = makeService([]);
+
+    expect(await service.unsubscribeFromBulkEmail(customerId)).toBe("updated");
+    expect(clock.now).toHaveBeenCalledWith(tx);
+    expect(repository.customerExists).toHaveBeenCalledWith(tx, customerId);
+    expect(repository.setBulkEmailUnsubscribedAt).toHaveBeenCalledWith(tx, {
+      customerId,
+      now,
+    });
+  });
+
+  it("clears the unsubscribe time inside the transaction", async () => {
+    const { service, repository, tx } = makeService([]);
+
+    expect(await service.resubscribeToBulkEmail(customerId)).toBe("updated");
+    expect(repository.clearBulkEmailUnsubscribedAt).toHaveBeenCalledWith(
+      tx,
+      customerId,
+    );
+  });
+
+  it("answers not_found and writes nothing for an unknown customer", async () => {
+    const { service, repository, tx } = makeService([], false);
+
+    expect(await service.unsubscribeFromBulkEmail(customerId)).toBe(
+      "not_found",
+    );
+    expect(await service.resubscribeToBulkEmail(customerId)).toBe("not_found");
+    expect(repository.customerExists).toHaveBeenCalledWith(tx, customerId);
+    expect(repository.setBulkEmailUnsubscribedAt).not.toHaveBeenCalled();
+    expect(repository.clearBulkEmailUnsubscribedAt).not.toHaveBeenCalled();
   });
 });

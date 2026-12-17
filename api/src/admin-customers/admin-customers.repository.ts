@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { Temporal } from "@js-temporal/polyfill";
+import { and } from "@prisma/orm-postgres/orm-client";
 
 import type { DbScope } from "types.js";
 
@@ -62,6 +63,40 @@ export class AdminCustomersRepository {
       .all();
 
     return customers.map(toAdminCustomerModel);
+  }
+
+  async customerExists(scope: DbScope, customerId: string): Promise<boolean> {
+    const customer = await scope.orm.public.Customer.select("id")
+      .where((row) => row.id.eq(customerId))
+      .first();
+
+    return customer !== null;
+  }
+
+  /**
+   * Stamps the time the customer unsubscribed from bulk email. A customer who
+   * already unsubscribed keeps their first time, because the condition is part
+   * of the `UPDATE` itself.
+   */
+  async setBulkEmailUnsubscribedAt(
+    scope: DbScope,
+    unsubscription: { customerId: string; now: Temporal.Instant },
+  ): Promise<void> {
+    await scope.orm.public.Customer.where((customer) =>
+      and(
+        customer.id.eq(unsubscription.customerId),
+        customer.bulkEmailUnsubscribedAt.isNull(),
+      ),
+    ).updateAndCount({ bulkEmailUnsubscribedAt: unsubscription.now });
+  }
+
+  async clearBulkEmailUnsubscribedAt(
+    scope: DbScope,
+    customerId: string,
+  ): Promise<void> {
+    await scope.orm.public.Customer.where((customer) =>
+      customer.id.eq(customerId),
+    ).updateAndCount({ bulkEmailUnsubscribedAt: null });
   }
 }
 

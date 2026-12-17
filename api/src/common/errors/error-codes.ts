@@ -12,6 +12,7 @@ export enum ErrorCodeCourse {
 
 export enum ErrorCodeEnrollment {
   ENROLLMENT_NOT_FOUND = "ENROLLMENT_NOT_FOUND",
+  CUSTOMER_NOT_FOUND = "CUSTOMER_NOT_FOUND",
   INVALID_CUSTOMER_ID = "INVALID_CUSTOMER_ID",
 }
 
@@ -94,6 +95,10 @@ export const ERROR_DEFINITIONS = {
   [ErrorCode.ENROLLMENT_NOT_FOUND]: {
     status: HttpStatus.NOT_FOUND,
     title: "Enrollment not found",
+  },
+  [ErrorCode.CUSTOMER_NOT_FOUND]: {
+    status: HttpStatus.NOT_FOUND,
+    title: "Customer not found",
   },
   [ErrorCode.INVALID_CUSTOMER_ID]: {
     status: HttpStatus.BAD_REQUEST,

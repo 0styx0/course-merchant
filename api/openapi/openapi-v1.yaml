@@ -752,6 +752,84 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
 
+  /admin/customers/{customerId}/bulk-email-unsubscription:
+    post:
+      tags:
+        - Admin
+      operationId: unsubscribeCustomerFromBulkEmail
+      summary: Unsubscribe a customer from bulk email
+      description: >
+        Stops bulk email to a customer, such as a course announcement. Requires
+        an administrator.
+
+
+        Stamps the time of the request on the customer. Repeating the call
+        returns 204 and keeps the first time. A customer with no enrollment can
+        be unsubscribed too.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "204":
+          description: The customer is unsubscribed from bulk email.
+        "400":
+          description: The customer identifier is malformed (`INVALID_CUSTOMER_ID`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+              examples:
+                invalidCustomerId:
+                  value:
+                    title: Invalid customer ID
+                    detail: "'not-a-uuid' is not a valid customer identifier."
+                    code: INVALID_CUSTOMER_ID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/CustomerNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+    delete:
+      tags:
+        - Admin
+      operationId: resubscribeCustomerToBulkEmail
+      summary: Resubscribe a customer to bulk email
+      description: >
+        Allows bulk email to a customer again by clearing their unsubscribe
+        time. Requires an administrator.
+
+
+        Repeating the call, or calling it for a customer who never
+        unsubscribed, returns 204 and changes nothing.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CustomerId"
+      responses:
+        "204":
+          description: The customer can receive bulk email again.
+        "400":
+          description: The customer identifier is malformed (`INVALID_CUSTOMER_ID`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+              examples:
+                invalidCustomerId:
+                  value:
+                    title: Invalid customer ID
+                    detail: "'not-a-uuid' is not a valid customer identifier."
+                    code: INVALID_CUSTOMER_ID
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/CustomerNotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
   /checkout-sessions:
     post:
       tags:
@@ -1095,6 +1173,19 @@ components:
                 title: Enrollment not found
                 detail: No enrollment exists for customer 7c9e6679-7425-40de-944b-e07fc1f90ae7 in course 123e4567-e89b-12d3-a456-426614174000.
                 code: ENROLLMENT_NOT_FOUND
+
+    CustomerNotFound:
+      description: No customer exists with the given identifier.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+          examples:
+            customerNotFound:
+              value:
+                title: Customer not found
+                detail: No customer exists with ID 7c9e6679-7425-40de-944b-e07fc1f90ae7.
+                code: CUSTOMER_NOT_FOUND
 
     CourseNotFound:
       description: >

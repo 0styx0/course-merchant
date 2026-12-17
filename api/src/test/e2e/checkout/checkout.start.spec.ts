@@ -5,7 +5,10 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { db } from "@/prisma/db.js";
-import { createPricedCourse } from "@/test/course-fixtures.js";
+import {
+  createCourseOnSale,
+  createPricedCourse,
+} from "@/test/course-fixtures.js";
 import { createE2eApp, httpServer } from "../e2e-helpers.js";
 import { useStripeMock } from "../stripe-mock.js";
 
@@ -22,20 +25,6 @@ describe("POST /v1/checkout-sessions (e2e)", () => {
   afterAll(async () => {
     await app.close();
   });
-
-  // on sale now: published, a price in effect, ending tomorrow
-  function createCourseOnSale(amount: number) {
-    const now = Temporal.Now.instant();
-
-    return createPricedCourse(
-      {
-        title: "React Fundamentals",
-        startsAt: now.add({ hours: 24 }),
-        endsAt: now.add({ hours: 26 }),
-      },
-      { amount, currency: "USD", effectiveAt: now.subtract({ hours: 1 }) },
-    );
-  }
 
   function startCheckout(body: object) {
     return request(httpServer(app)).post("/v1/checkout-sessions").send(body);

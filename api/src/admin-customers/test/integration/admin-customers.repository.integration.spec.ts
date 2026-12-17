@@ -187,4 +187,67 @@ describe("AdminCustomersRepository (integration)", () => {
   it("returns an empty list when there are no customers", async () => {
     expect(await repository.findAllCustomersWithEnrollments(db)).toEqual([]);
   });
+
+  describe("bulk-email unsubscription", () => {
+    const unknownId = "123e4567-e89b-12d3-a456-426614174000";
+
+    function findUnsubscribedAt(customerId: string) {
+      return db.orm.public.Customer.where((customer) =>
+        customer.id.eq(customerId),
+      )
+        .first()
+        .then((customer) => customer?.bulkEmailUnsubscribedAt);
+    }
+
+    it("finds a stored customer and misses an unknown id", async () => {
+      const customer = await createCustomer({});
+
+      expect(await repository.customerExists(db, customer.id)).toBe(true);
+      expect(await repository.customerExists(db, unknownId)).toBe(false);
+    });
+
+    it("stamps the unsubscribe time, and a second call keeps the first time", async () => {
+      const customer = await createCustomer({});
+      const first = instant("2026-11-01T12:00:00.000Z");
+
+      await repository.setBulkEmailUnsubscribedAt(db, {
+        customerId: customer.id,
+        now: first,
+      });
+      await repository.setBulkEmailUnsubscribedAt(db, {
+        customerId: customer.id,
+        now: instant("2026-11-02T12:00:00.000Z"),
+      });
+
+      expect(await findUnsubscribedAt(customer.id)).toEqual(first);
+    });
+
+    it("clears the unsubscribe time", async () => {
+      const customer = await createCustomer({
+        bulkEmailUnsubscribedAt: instant("2026-11-01T12:00:00.000Z"),
+      });
+      const other = await createCustomer({
+        bulkEmailUnsubscribedAt: instant("2026-11-02T12:00:00.000Z"),
+      });
+
+      await repository.clearBulkEmailUnsubscribedAt(db, customer.id);
+
+      expect(await findUnsubscribedAt(customer.id)).toBeNull();
+      expect(await findUnsubscribedAt(other.id)).toEqual(
+        instant("2026-11-02T12:00:00.000Z"),
+      );
+    });
+
+    it("leaves other customers' times alone", async () => {
+      const customer = await createCustomer({});
+      const other = await createCustomer({});
+
+      await repository.setBulkEmailUnsubscribedAt(db, {
+        customerId: customer.id,
+        now: instant("2026-11-01T12:00:00.000Z"),
+      });
+
+      expect(await findUnsubscribedAt(other.id)).toBeNull();
+    });
+  });
 });
