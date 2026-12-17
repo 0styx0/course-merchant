@@ -25,7 +25,19 @@ import {
   makeRememberedRevokeHandler,
   revokeEnrollmentHandlers,
 } from "./handlers/admin-courses/revoke-enrollment";
-import { listCustomersAsAdminHandlers } from "./handlers/admin-students/list-customers-as-admin";
+import {
+  listCustomersAsAdminHandlers,
+  makeRememberedListHandler,
+} from "./handlers/admin-students/list-customers-as-admin";
+import {
+  makeRememberedUnsubscribeHandler,
+  unsubscribeCustomerFromBulkEmailHandlers,
+} from "./handlers/admin-students/unsubscribe-customer-from-bulk-email";
+import {
+  makeRememberedResubscribeHandler,
+  resubscribeCustomerToBulkEmailHandlers,
+} from "./handlers/admin-students/resubscribe-customer-to-bulk-email";
+import { makeRememberedCustomers } from "./handlers/admin-students/remembered-customers";
 import { startCheckoutHandlers } from "./handlers/checkout/start-checkout";
 import { getCheckoutStatusHandlers } from "./handlers/checkout/get-checkout-status";
 import { makeRememberedCourse } from "./handlers/admin-courses/remembered-course";
@@ -43,6 +55,10 @@ const rememberedCourse = makeRememberedCourse();
 const rememberedStudentsCourse = makeRememberedCourse(
   adminCourseWithEveryStudentCase,
 );
+
+// The same scenario serves the Students page from a customers store that list,
+// unsubscribe and resubscribe share, so an unsubscribe shows in the next list.
+const rememberedCustomers = makeRememberedCustomers();
 
 const updateCourseScenarios = {
   ...updateCourseHandlers,
@@ -62,6 +78,18 @@ const getCourseAsAdminScenarios = {
 const revokeEnrollmentScenarios = {
   ...revokeEnrollmentHandlers,
   rememberedStudents: makeRememberedRevokeHandler(rememberedStudentsCourse),
+};
+const listCustomersAsAdminScenarios = {
+  ...listCustomersAsAdminHandlers,
+  rememberedStudents: makeRememberedListHandler(rememberedCustomers),
+};
+const unsubscribeCustomerFromBulkEmailScenarios = {
+  ...unsubscribeCustomerFromBulkEmailHandlers,
+  rememberedStudents: makeRememberedUnsubscribeHandler(rememberedCustomers),
+};
+const resubscribeCustomerToBulkEmailScenarios = {
+  ...resubscribeCustomerToBulkEmailHandlers,
+  rememberedStudents: makeRememberedResubscribeHandler(rememberedCustomers),
 };
 const uploadCourseImageScenarios = {
   ...uploadCourseImageHandlers,
@@ -92,7 +120,9 @@ const endpointScenarios: Record<string, Record<string, RequestHandler>> = {
   uploadCourseImage: uploadCourseImageScenarios,
   getCourseImageAsAdmin: getCourseImageAsAdminHandlers,
   revokeEnrollment: revokeEnrollmentScenarios,
-  listCustomersAsAdmin: listCustomersAsAdminHandlers,
+  listCustomersAsAdmin: listCustomersAsAdminScenarios,
+  unsubscribeCustomerFromBulkEmail: unsubscribeCustomerFromBulkEmailScenarios,
+  resubscribeCustomerToBulkEmail: resubscribeCustomerToBulkEmailScenarios,
   startCheckout: startCheckoutHandlers,
   getCheckoutStatus: getCheckoutStatusHandlers,
 };

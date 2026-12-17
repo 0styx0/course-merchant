@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import { adminCustomers } from "../../fixtures/admin-students";
 import { MOCK_API_BASE_URL } from "../../mock-api";
 import { problemResponse } from "../../problem-response";
+import type { RememberedCustomers } from "./remembered-customers";
 
 type InternalServerErrorResponse =
   operations["listCustomersAsAdmin"]["responses"][500]["content"]["application/problem+json"];
@@ -26,6 +27,13 @@ const adminCustomersError = http.get(adminCustomersUrl, () => {
 
   return problemResponse(500, body);
 });
+
+/** Makes a handler that lists the customers in the store. */
+export function makeRememberedListHandler(remembered: RememberedCustomers) {
+  return http.get(adminCustomersUrl, () =>
+    HttpResponse.json({ customers: remembered.current() }),
+  );
+}
 
 export const listCustomersAsAdminHandlers = {
   success: adminCustomersSuccess,

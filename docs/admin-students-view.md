@@ -44,21 +44,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **4c.** Developers find the customer id check in a shared file, ready for the customer endpoints.
   - [x] **4d.** The admin's API unsubscribes and resubscribes a customer.
   - [x] **4e.** Developers run a server action from a button through shared steps in `web/src/lib/actions/`; Un-enroll uses them.
-  - [ ] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next. **Next**
-    - *Behaviours*:
-      - the remembered store sets the time once and clears it
-      - for an unknown id, the store's handlers answer 404
-      - the remembered list handler serves the stored customers
-      - each endpoint has `success`, `notFound` and `error` scenarios
-    - *New shared pieces*: the remembered customers store, which the list, unsubscribe and resubscribe handlers share
-    - *Files*:
-      - the unsubscribe and resubscribe handlers in [handlers/admin-students/](../web/src/mocks/handlers/admin-students/), named after their operationIds
-      - `remembered-customers.ts` in the same folder ([remembered-course.ts](../web/src/mocks/handlers/admin-courses/remembered-course.ts) is the twin)
-      - [list-customers-as-admin.ts](../web/src/mocks/handlers/admin-students/list-customers-as-admin.ts)
-      - [server.ts](../web/src/mocks/server.ts)
-    - *Needs*: 4d
-    - *Done when*: the store's unit tests pass
-  - [ ] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page.
+  - [x] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next.
+  - [ ] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page. **Next**
     - *Behaviours*:
       - each main-list row shows "Unsubscribe", labelled "Unsubscribe Sam Ortiz"
       - each Unsubscribed row shows "Resubscribe"
