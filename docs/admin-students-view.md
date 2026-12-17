@@ -21,6 +21,8 @@ Keep this file current **in the same commit as the work**: tick the step, and ma
 
 Each milestone delivers one outcome. `/plan-create-implementation` splits a milestone into commit lines when it becomes the next one. Every milestone ships before launch.
 
+A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Settled*, *Done when*) follow [commit-line.md](../.claude/skills/_shared/commit-line.md); *Settled* names the rows in *Decisions* that already cover the design. A milestone's *Retro* follows [milestone-line.md](../.claude/skills/_shared/milestone-line.md).
+
 - [x] **1a.** The API can read every customer with their latest checkout time and all their enrollments. Nothing serves it until 1c.
 - [x] **1b.** The admin course answer turns stored enrollment times into API times with a helper in `enrollments/`, ready for the customer list in 1c.
 - [x] **1c.** The admin's API answers `GET /v1/admin/customers` with every customer, their latest checkout time and their enrollments.
@@ -36,9 +38,125 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words.
   - [x] **3d.** The admin copies every student in good standing from the Students page, with the count on the button.
   - [x] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected.
-- [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.** **Next**
-  - Not yet split into commits: plan it with `/plan-create-implementation admin-students-view`.
-  - Start from *Step 4* below; it needs a `key` on the Students page's copy once its addresses can change, as [student-list.tsx](../web/src/features/admin-courses/course-view/students/student-list.tsx) does after an un-enroll.
+- [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.**
+  - [ ] **4a.** Developers read each customer's bulk-email unsubscribe time, null until set, in the admin customer list. **Next**
+    - *Behaviours*:
+      - a customer who never unsubscribed lists `bulkEmailUnsubscribedAt: null`
+      - a stored time lists in UTC, ending in `Z`
+      - the migration adds a nullable column, and existing customers read null
+    - *New shared pieces*: `bulkEmailUnsubscribedAt` on `AdminCustomer` in the contract, which 4b, 4d and 4f read
+    - *Files*:
+      - [contract.prisma](../api/src/prisma/contract.prisma), plus `contract.json` and `contract.d.ts` beside it, which `yarn --cwd api contract:emit` writes
+      - a new migration in `api/migrations/app/`, made as [CONTRIBUTING.md](../CONTRIBUTING.md) *Changing the database schema* says
+      - [openapi-v1.yaml](../api/openapi/openapi-v1.yaml) (both generated type files regenerate)
+      - [admin-customers.repository.ts](../api/src/admin-customers/admin-customers.repository.ts)
+      - [admin-customers.service.ts](../api/src/admin-customers/admin-customers.service.ts)
+      - [course-fixtures.ts](../api/src/test/course-fixtures.ts) (`createCustomer` accepts the time)
+      - [admin-students.ts fixture](../web/src/mocks/fixtures/admin-students.ts) and the customers built in four web tests (they add `null`):
+        - `standing/student-standing.test.ts`, `lists/customer-groups.test.ts` and `lists/unfinished-checkout-list.test.tsx` in [admin-students/](../web/src/features/admin-students/)
+        - the inline customer in [the Students page test](../web/src/app/admin/(signed-in)/students/page.test.tsx)
+        - The owner approved this `web/` change in an API commit: the pre-commit hook regenerates web's types from the contract, so the new required field breaks them otherwise.
+      - [future-milestones.md](future-milestones.md) *Newsletter signup* gains, after *Options*: "The Students page already stores when each customer unsubscribed from bulk email (`bulkEmailUnsubscribedAt`, [admin-students-view.md](admin-students-view.md)), so a newsletter could reuse it."
+    - *Settled*: the row "Unsubscribe sets a nullable `bulkEmailUnsubscribedAt`"
+    - *Done when*: the repository integration, service unit and list e2e tests pass
+  - [ ] **4b.** The admin sees unsubscribed students in their own Unsubscribed section, and the Copy button leaves them out.
+    - *Behaviours*:
+      - Dana shows under "Unsubscribed (1)" and is gone from the main list
+      - the heading reads "Students (4)", counting the main list only
+      - Copy reads "Copy 3 addresses" and takes Sam, Noa and Ben
+      - an unsubscribed student with a suspension shows "(Suspended)" in the Unsubscribed section
+      - with no one unsubscribed, the Unsubscribed section is hidden
+      - with every student unsubscribed, the page shows "Students (0)" and "No subscribed students.", hides Copy and Show addresses, and lists everyone under Unsubscribed
+      - with no students at all, the page shows "No students yet." and no Unsubscribed section (as today)
+      - an unsubscribed customer with no enrollment stays under Unfinished checkouts
+      - when the addresses to copy change, the old "Copied …" note clears, because Copy gets a `key`, as [student-list.tsx](../web/src/features/admin-courses/course-view/students/student-list.tsx) does after an un-enroll
+    - *New shared pieces*: the student rows component, which both lists use and 4g gives a button
+    - *Files*:
+      - [customer-groups.ts](../web/src/features/admin-students/lists/customer-groups.ts) (splits subscribed and unsubscribed students)
+      - `lists/student-rows.tsx` (new; the rows move out of the page)
+      - [the Students page](../web/src/app/admin/(signed-in)/students/page.tsx)
+      - [admin-students.ts fixture](../web/src/mocks/fixtures/admin-students.ts) (marks Dana unsubscribed)
+      - [admin-course-view.md](admin-course-view.md)'s copy row (approved text in *Step 4*)
+      - `lists/` stays under the files-per-folder limit
+    - *Needs*: 4a
+    - *Done when*: the unit and page tests pass, and `dev:mock` shows Dana under Unsubscribed with "Copy 3 addresses"
+  - [ ] **4c.** Developers find the customer id check in a shared file, ready for the customer endpoints. *(mechanical; check coverage first)*
+    - Coverage first: `yarn --cwd api test:coverage '--coverage.include=src/admin-enrollments/**/*.ts'` reports no uncovered line in the moved check.
+    - *New shared pieces*: `parseCustomerIdPipe` in `api/src/common/validation/`, which admin-enrollments and admin-customers use
+    - *Files*:
+      - `api/src/common/validation/parse-customer-id-pipe.ts` (new)
+      - [admin-enrollments.controller.ts](../api/src/admin-enrollments/admin-enrollments.controller.ts)
+    - *Done when*: the revocation tests pass unchanged
+  - [ ] **4d.** The admin's API unsubscribes and resubscribes a customer.
+    - *Behaviours*:
+      - POST stores the time and answers 204, and the list shows the time
+      - a repeat POST keeps the first time and answers 204
+      - DELETE clears the time and answers 204
+      - DELETE for a customer who never unsubscribed answers 204 and changes nothing
+      - an unknown customer gets 404 `CUSTOMER_NOT_FOUND`, "No customer exists with ID …"
+      - a malformed id gets 400 `INVALID_CUSTOMER_ID`
+      - a call with no admin token gets 401
+      - a customer with no enrollment can still unsubscribe
+      - a free enrollment with the same email leaves the time in place (e2e test)
+    - *New shared pieces*:
+      - the `CUSTOMER_NOT_FOUND` error code
+      - the operationIds `unsubscribeCustomerFromBulkEmail` and `resubscribeCustomerToBulkEmail`, which 4f and 4g use
+    - *Files*:
+      - [openapi-v1.yaml](../api/openapi/openapi-v1.yaml)
+      - [error-codes.ts](../api/src/common/errors/error-codes.ts)
+      - [admin-customers/](../api/src/admin-customers/) controller, service and repository
+      - a new e2e spec in [e2e/admin-customers/](../api/src/test/e2e/admin-customers/)
+      - [ARCHITECTURE.md](../ARCHITECTURE.md)'s admin-customers row
+    - *Needs*: 4c
+    - *Settled*:
+      - the row on the unsubscribe address
+      - *Step 4* says how the service tells the cases apart
+    - *Done when*: the unit, integration and e2e tests pass
+  - [ ] **4e.** Developers run a server action from a button through shared steps. *(mechanical; check coverage first)*
+    - Coverage first: `yarn --cwd web test:coverage --coverage.include=src/features/admin-courses/course-view/students/unenroll/**` reports "No files with missing coverage".
+    - *New shared pieces*, used by Un-enroll and by 4g:
+      - a hook that tracks the waiting state and the action's error, and supplies fixed words when the call throws
+      - a server-side helper that refreshes the page after an API success and passes a failure through
+    - *Files*:
+      - `web/src/lib/actions/` (a new folder for the hook and the helper)
+      - [unenroll-button.tsx](../web/src/features/admin-courses/course-view/students/unenroll/unenroll-button.tsx)
+      - [unenroll-student.action.ts](../web/src/features/admin-courses/course-view/students/unenroll/unenroll-student.action.ts)
+    - *Done when*: the un-enroll button and action tests pass unchanged
+  - [ ] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next.
+    - *Behaviours*:
+      - the remembered store sets the time once and clears it
+      - for an unknown id, the store's handlers answer 404
+      - the remembered list handler serves the stored customers
+      - each endpoint has `success`, `notFound` and `error` scenarios
+    - *New shared pieces*: the remembered customers store, which the list, unsubscribe and resubscribe handlers share
+    - *Files*:
+      - the unsubscribe and resubscribe handlers in [handlers/admin-students/](../web/src/mocks/handlers/admin-students/), named after their operationIds
+      - `remembered-customers.ts` in the same folder ([remembered-course.ts](../web/src/mocks/handlers/admin-courses/remembered-course.ts) is the twin)
+      - [list-customers-as-admin.ts](../web/src/mocks/handlers/admin-students/list-customers-as-admin.ts)
+      - [server.ts](../web/src/mocks/server.ts)
+    - *Needs*: 4d
+    - *Done when*: the store's unit tests pass
+  - [ ] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page.
+    - *Behaviours*:
+      - each main-list row shows "Unsubscribe", labelled "Unsubscribe Sam Ortiz"
+      - each Unsubscribed row shows "Resubscribe"
+      - unfinished checkouts show no button
+      - while the call runs, the button is disabled and reads "Unsubscribing…" or "Resubscribing…"
+      - a malformed id returns `VALIDATION_FAILED`, "The student id is not valid.", and sends no request
+      - when the API refuses (404 or 500), an error box under the row shows its title and detail, and the button works again
+      - when the call throws, the box reads "Couldn't unsubscribe the student" (or "resubscribe"), then "The request didn't reach the server. Check your connection and try again."
+      - a new click clears the old error box
+      - on a phone, the button runs full width under the name
+      - browser test (J2): unsubscribe Sam, and Sam moves to Unsubscribed while Copy reads "Copy 2 addresses"
+    - *New shared pieces*: none
+    - *Files*:
+      - [admin-students.api.ts](../web/src/features/admin-students/api/admin-students.api.ts) (two wrappers)
+      - a new `web/src/features/admin-students/subscription/` folder (the action file and the button)
+      - `lists/student-rows.tsx`
+      - [students-page.spec.ts](../web/tests/browser/admin-students/students-page.spec.ts)
+      - [README.md](../README.md) *Status*
+    - *Needs*: 4e, 4f
+    - *Done when*: J3, then J2, walked in `dev:mock` with `rememberedStudents`
 - [ ] **5. The admin finds a student by typing part of their name or email.**
 - [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
 - [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
@@ -61,6 +179,7 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
 - **Walking skeleton:** the thinnest version that runs through every layer.
 - **`dev:mock`:** `yarn --cwd web dev:mock`, the web app with canned API answers ([web.md](web.md)).
 - **Remembered store:** a mock's stored copy of data that actions update, so the next load shows the change. [remembered-course.ts](../web/src/mocks/handlers/admin-courses/remembered-course.ts) is the twin.
+- **Mechanical:** a commit that changes where code lives but no behaviour; its tests pass unchanged.
 - **Re-measure:** a command that prints a fact that changes, so no count is typed into this doc.
 - **§:** a numbered section of the file named beside it, such as [style-guide.md](style-guide.md) §9.
 - **low, medium, high:** after a rejected option in *Decisions*, the cost and complexity that option would have added.
@@ -159,6 +278,10 @@ Where each sketched state is built:
 | Every customer shows on the page. A student, a customer with at least one enrollment, sits in the main list. A customer with none sits in a separate Unfinished checkouts list, newest checkout first with its date in the admin's browser time zone, which the copy, Unsubscribe and the course columns leave alone. One unpaged API answer gives each customer's latest checkout time (the newest `Payment.createdAt`, since a returning customer reuses one row) and enrollments: the course, and when the student enrolled, was un-enrolled or was suspended | The owner wants to see everyone the shop has an email for. Someone who never paid gave their email to buy, not to get news. Mailing them risks breaking consent law in the EU, UK and Canada, and their spam reports push course emails into spam. A "0 · —" row in the main list reads as broken data. One answer carries everything milestones 3 to 7 need (revisit after use) | Unfinished checkouts in the main list and the copy (consent and spam risk; low); hiding them (the owner wants to see them; low); count and last-date fields on the customer (a second contract change; low); paging (code and tests for a small list; low) |
 | Unsubscribe sets a nullable `bulkEmailUnsubscribedAt` on `Customer`; Resubscribe clears it; a purchase leaves it alone | One fact, one column. Null means they never asked to stop, and the time answers "when did they ask?". The name says it covers bulk email only, reads as a past event like `revokedAt` and `suspendedAt`, and uses the page's word | `unsubscribedAt` (doesn't say which mail); `rejectsBulkEmailsAt` (present tense beside past-event siblings, and a second word for the page's Unsubscribe); a positive boolean such as `acceptsBulkMail` (loses when); a status enum plus a changed-at column (two columns); a history table of each change (a table for one admin's clicks; medium) |
 | Unsubscribe covers only the Students page's copy; the course page's copy and every course email ignore it | Students still need news about a course they joined | Leaving them out everywhere (they miss course changes) |
+| Unsubscribe is `POST /v1/admin/customers/{customerId}/bulk-email-unsubscription`, and Resubscribe is `DELETE` on the same address. Both answer 204 and are safe to repeat, and a repeat Unsubscribe keeps the first time | It has the same shape as un-enroll's `…/revocation`. The first time answers "when did they ask?", and a double click or retry changes nothing | PUT + DELETE (HTTP's own verb for setting a value, but a second shape beside revocation; low); PATCH the customer with a true/false body (a body schema and its errors for one flag; medium) |
+| The API lets any customer unsubscribe, including one with no enrollment. Only the page limits the buttons to students | The column sits on `Customer`, and a newsletter could reuse it. A rule here needs an error code nobody would see | Refusing customers with no enrollment (a code and tests for a request the page never sends; low) |
+| The Students page's copy takes the main list, which holds only subscribed students. The heading counts that list, and with everyone unsubscribed the list reads "No subscribed students." | One list decides both what shows and what copies, so the two can't disagree (revisit after use) | A filter inside the copy helper (two places to keep in step; low) |
+| A failed Unsubscribe or Resubscribe shows the API's title and detail in an error box under that student's row | The admin sees whose change failed, with no dialog to hold the message (revisit after use) | One box at the top of the page (far from the click on a long list; low); a toast, a brief pop-up message (the project has none; medium) |
 | One Copy button copies every subscribed student with no suspended enrollment. An un-enrolled student stays in. Its label carries the count ("Copy 3 addresses"), and the note after copying says to paste into Bcc, not To | The client asked for one way to mail everyone they can. An un-enroll ends one course, not the student's interest in the shop's news; the course page's copy still leaves them out of that course's mail. The count answers "who will this reach?" before the click. A paste into To shows every address to every student, which counts as a data breach in the EU. A suspension came from a dispute; nothing sets one today ([payments/refunds.md](payments/refunds.md)), so it reaches only old rows (revisit after use) | Two buttons, subscribed and good standing (five controls above the list on a phone; low); leaving un-enrolled students out (they miss news they still want; low); the count only after copying (the admin learns the reach too late; low) |
 | After the name of a student with a suspended enrollment, the Students page shows "(Suspended)", even when another course reads Active | The admin sees why Copy leaves someone out, in the course page's access word (revisit after use) | "(Un-enrolled)" too (it no longer explains a left-out student; low); a pill like the course page's (a second look for one fact; low); no label (the count looks wrong; low) |
 | Beside Copy, on the Students page and the course page, "Show addresses" opens a popup with the same addresses, comma-separated, in a read-only box selected on open, with the Bcc warning | The owner wants a way that always works, whatever the browser does with the clipboard. Selecting on open leaves one copy keystroke | Only the red refused line (the admin has no way forward; low); the box always on the page (long lists push the students down; low) |
@@ -276,7 +399,7 @@ Every student suspended: [ Copy 0 addresses ] (disabled)  Show addresses (disabl
 Empty: "No students yet." with no Copy and no Show addresses
 ```
 
-- Size: 5 commits (3a to 3e) in the Status list. The overview said 3; changing the copy's words to props and the course page's Bcc note became their own commit (3c), so the move stays mechanical, and the label got its own slice (3b).
+- Size: 5 commits (3a to 3e) in the Status list. The first planning pass (`/plan-create-overview`) said 3; changing the copy's words to props and the course page's Bcc note became their own commit (3c), so the move stays mechanical, and the label got its own slice (3b).
 - Test data: milestone 1's fixture, where Lee is suspended, Ben is un-enrolled and Tal has no enrollment.
 - Approved row texts, written in the commit that makes each true:
   - 3c, [admin-course-view.md](admin-course-view.md)'s row "The copy button reads" becomes: "The copy button reads "Copy active students' addresses", and its note reads "Copied all 4 active students' addresses. Paste them into Bcc, not To.", with "all" even for one" | existing *Why*, plus "The Bcc sentence comes from the copy this page shares with the Students page, because a paste into To shows every address to every student" | *Rejected* unchanged.
@@ -300,22 +423,48 @@ Empty: "No students yet." with no Copy and no Show addresses
 - **Sketch:**
 
 ```
-… main list with [ Unsubscribe ] on each student row; the copy button reads "Copy 3 addresses" …
-Unsubscribed (1)
-Dana Cohen · dana@example.com                    [ Resubscribe ]
-Unfinished checkouts (1)  (no buttons)
+Students (4)
+[ Copy 3 addresses ]  Show addresses             phone: full width
+Sam Ortiz / sam@example.com                       [ Unsubscribe ]
+Noa Levi                                          [ Unsubscribe ]
+Lee Park (Suspended)                              [ Unsubscribe ]
+Ben Shaw                                          [ Unsubscribe ]
+  ┌ Couldn't … / API detail ┐   ← only after a failed click, under that row
+Unsubscribed (1)                                  h2; hidden when empty
+Dana Cohen / dana@example.com                     [ Resubscribe ]
+Unfinished checkouts (1)  … as today, no buttons
+All unsubscribed: Students (0) · "No subscribed students." · no Copy
+No students:      "No students yet." · no Unsubscribed section
+Phone: each row stacks; the button runs full width under the email.
 ```
 
-- Size: 5 commits, in this order so the page never shows an unsubscribed student whose address still copies:
-  - the column and migration, with the field in the list answer;
-  - the endpoints;
-  - the copy leaves unsubscribed students out;
-  - the web actions and remembered mock store;
-  - the buttons and the Unsubscribed section.
-- Test data: the first commit marks Dana unsubscribed in milestone 1's fixture. New unsubscribe and resubscribe handlers share a remembered store of it.
-- Docs in the same commits:
-  - [admin-course-view.md](admin-course-view.md)'s copy row notes that unsubscribed students stay in its copy. It's a Decision row, so the owner approves its text.
-  - [future-milestones.md](future-milestones.md) *Newsletter signup* notes that a newsletter could reuse the unsubscribe column.
+- Size: 7 commits (4a to 4g) in the Status list. The first planning pass (`/plan-create-overview`) said 5. Sharing the customer id check (4c) and the un-enroll button's action steps (4e) each became a mechanical commit, because folding either in pushed its commit past 6 files. The Unsubscribed section and the narrower copy (4b) moved up to second, so something shows on screen early.
+- Test data: 4b marks Dana unsubscribed in milestone 1's fixture; 4a only adds `null` for everyone. 4f adds the unsubscribe and resubscribe handlers and a remembered store of the fixture, served under the `rememberedStudents` scenario.
+- Approved row text, written in 4b: [admin-course-view.md](admin-course-view.md)'s row "The copy button reads" adds to its *Why*: "Unsubscribed students stay in, because Unsubscribe covers only the Students page's bulk mail ([admin-students-view.md](admin-students-view.md))."
+- Design notes *(temporary)*:
+  - Copy: the copy takes the main list, which holds only subscribed students, so `goodStandingEmails` stays unchanged.
+  - How 4d's service tells the cases apart: one transaction reads the customer first (none → 404), then updates only a row whose time is still null, so a repeat keeps the first time. Each case gets an integration test.
+  - Clock: the service takes the time from `DatabaseClock`, as un-enroll does.
+  - Mocks: `rememberedStudents` covers both admin student pages. The one scenario name drives the course page's store and the new customers store.
+  - 4e's shared pieces live in a new `web/src/lib/actions/` folder: the button's hook and the server-side refresh helper. Each action keeps its own id check, because the words differ.
+- Flow *(temporary)*:
+
+```
+Admin clicks Unsubscribe / Resubscribe on a row               4g
+├── button disabled, "Unsubscribing…"                         4g (hook 4e)
+├── action checks the id
+│   └── malformed → VALIDATION_FAILED box, no request sent    4g
+├── API POST/DELETE …/bulk-email-unsubscription               4d (mock 4f)
+│   ├── unknown customer → 404 CUSTOMER_NOT_FOUND → box       4d, 4g
+│   ├── 500 → API words in box                                4g
+│   └── 204 → refresh()                                       4e helper, 4g
+├── call throws → fixed words in box                          4e hook, 4g
+└── page reloads the list (field from 4a)                     4a
+    ├── subscribed → main list, in the copy                   4b
+    └── unsubscribed → Unsubscribed section, not copied       4b
+        (the old Copied note clears through the key)          4b
+```
+
 - Done when:
   - J3 then J2 walked in `dev:mock`, by scrolling, since the fixture starts with Dana unsubscribed and milestone 5 adds search;
   - an API e2e test shows a purchase leaves an unsubscribed customer unsubscribed;
@@ -389,7 +538,6 @@ Phone: the label and menu wrap under the heading.
 
 ## Open questions
 
-- Milestone 4, can wait: the endpoint shape. I recommend an unsubscription sub-resource, created and deleted, like un-enroll's revocation.
 - Milestone 5, can wait: the search box's words and its no-match line.
 - Milestone 7, can wait: whether Name A–Z sorts by the full name as typed. I recommend yes, since the shop stores one name field.
 
