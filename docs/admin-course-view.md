@@ -142,7 +142,7 @@ Where each wireframe state is built:
 | The Sort menu is shadcn's Base UI `select` | It looks the same in every browser, like the site's other popups | shadcn `native-select` (opens the phone's own picker with less code; low) |
 | The copy button reads "Copy active students' addresses", and its note reads "Copied all 4 active students' addresses. Paste them into Bcc, not To.", with "all" even for one | The admin reads that Suspended and Un-enrolled students are left out before clicking ([style-guide.md](style-guide.md) §9 rule 6), and "all" says the count is everyone with access. The Bcc sentence comes from the copy this page shares with the Students page, because a paste into To shows every address to every student (revisit after use) | "Copy addresses" with a grey "Active students only (4 of 8)" line (two lines to read; low); the count in the button (the word "active" alone carries the limit; low) |
 | With no students the Copy button hides, like the Sort menu; with students but none Active it shows disabled with "No active students to copy." | "No students yet." already explains an empty list, and a disabled button there would repeat it (revisit after use) | Disabled on an empty list too (two messages for one fact; low) |
-| A refused copy shows a red line asking the admin to click again or allow clipboard access | On HTTPS after a click the browser almost never refuses, so a fallback box would rarely show | A read-only box of the addresses to copy by hand (always works, but more UI and tests for a rare case; low) |
+| A refused copy shows a red line: "Couldn't copy the addresses. Your browser blocked the clipboard; click again, or use Show addresses to copy them by hand." | The browser rarely refuses, but the owner wants a way that always works; the popup is shared with the Students page ([admin-students-view.md](admin-students-view.md)) | Only the red line (no way forward if the browser keeps refusing; low) |
 | Refund owed shows on every row; failed-email lines skip students whose access reads Un-enrolled | Money owed stays owed after an un-enroll, but the owner has nothing to resend to a student they removed. The API reads an un-enrolled student with no email as `{ access_granted, failed }` (the `latestEmail` rule), so the page must skip it | Skipping un-enrolled rows entirely (hides a refund still owed; low) |
 
 ## Step 1. The admin opens a course's admin page
@@ -260,7 +260,8 @@ Students (8)                        Sort by [ Newest enrolled first ▾ ]
                                     Copied all 4 active students' addresses.
 
 Refused:   Couldn't copy the addresses. Your browser blocked the
-           clipboard; click again or allow clipboard access.   (red)
+           clipboard; click again, or use Show addresses to copy
+           them by hand.   (red)
 None Active (Ari, Ben only):
            [ Copy active students' addresses ]  (disabled)
            No active students to copy.

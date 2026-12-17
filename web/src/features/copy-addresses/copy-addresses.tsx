@@ -4,6 +4,10 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { pasteIntoBccSentence } from "./bcc-sentences";
+import { joinedAddresses } from "./joined-addresses";
+import { ShowAddressesDialog } from "./show-addresses-dialog";
+
 /**
  * The button label and the two notes arrive as plain strings, not functions,
  * so a server component can pass them: it can't pass functions to this client one.
@@ -15,14 +19,8 @@ type CopyAddressesProps = {
   noneToCopyNote: string;
 };
 
-/** Tells the admin where to paste: a paste into To shows every address to every student. */
-function bccSentence(addressCount: number) {
-  const pasted = addressCount === 1 ? "it" : "them";
-  return `Paste ${pasted} into Bcc, not To.`;
-}
-
 const refusedCopyWords =
-  "Couldn't copy the addresses. Your browser blocked the clipboard; click again or allow clipboard access.";
+  "Couldn't copy the addresses. Your browser blocked the clipboard; click again, or use Show addresses to copy them by hand.";
 
 /** What the last click did: null before any click. */
 type CopyOutcome = "copied" | "refused" | null;
@@ -39,7 +37,7 @@ export function CopyAddresses({
 
   async function copyAddresses() {
     try {
-      await navigator.clipboard.writeText(emails.join(", "));
+      await navigator.clipboard.writeText(joinedAddresses(emails));
       setCopyOutcome("copied");
     } catch {
       // A refused write rejects; a missing clipboard (plain http) throws a TypeError.
@@ -49,17 +47,22 @@ export function CopyAddresses({
 
   return (
     <div className="flex flex-col gap-1 md:items-end">
-      <Button
-        variant="outline"
-        className="w-full md:w-auto"
-        disabled={hasNoAddress}
-        onClick={copyAddresses}
-      >
-        {buttonLabel}
-      </Button>
+      <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
+        <Button
+          variant="outline"
+          className="w-full md:w-auto"
+          disabled={hasNoAddress}
+          onClick={copyAddresses}
+        >
+          {buttonLabel}
+        </Button>
+        <ShowAddressesDialog emails={emails} />
+      </div>
       {hasNoAddress && <StatusNote noteText={noneToCopyNote} />}
       {copyOutcome === "copied" && (
-        <StatusNote noteText={`${copiedNote} ${bccSentence(emails.length)}`} />
+        <StatusNote
+          noteText={`${copiedNote} ${pasteIntoBccSentence(emails.length)}`}
+        />
       )}
       {copyOutcome === "refused" && (
         <p role="alert" className="text-sm text-destructive">

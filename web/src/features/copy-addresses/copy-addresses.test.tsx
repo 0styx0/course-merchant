@@ -12,7 +12,7 @@ const fourAddresses = [
 ];
 
 const refusedCopyWords =
-  "Couldn't copy the addresses. Your browser blocked the clipboard; click again or allow clipboard access.";
+  "Couldn't copy the addresses. Your browser blocked the clipboard; click again, or use Show addresses to copy them by hand.";
 
 const buttonLabel = "Copy test addresses";
 const copiedNote = "Copied the test addresses.";
@@ -53,6 +53,14 @@ describe("CopyAddresses", () => {
     renderCopyAddresses(fourAddresses);
 
     expect(copyButton()).toBeInTheDocument();
+  });
+
+  it("offers Show addresses beside the Copy button", () => {
+    renderCopyAddresses(fourAddresses);
+
+    expect(
+      screen.getByRole("button", { name: "Show addresses" }),
+    ).toBeInTheDocument();
   });
 
   it("says the given note, then to paste them into Bcc, for several addresses", async () => {

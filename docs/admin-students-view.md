@@ -30,33 +30,15 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2a.** Developers find the site's header, footer and page-frame files in topic folders, so the new header files fit under the files-per-folder limit.
   - [x] **2b.** Every admin page shows a header with "Embodying Emptiness · Admin" as text, New course and Students links, and a Menu on phones.
   - [x] **2c.** Both headers mark the link to the page on screen with the style guide's gold current-page pill, on wide screens and in the phone menu.
-- [ ] **3. The admin copies the addresses of every student in good standing, by button or by hand from a popup.**
+- [x] **3. The admin copies the addresses of every student in good standing, by button or by hand from a popup.**
   - [x] **3a.** Developers find the copy and the access check in their own topic folders, ready for the Students page.
   - [x] **3b.** The admin sees "(Suspended)" in grey after the name of each student with a suspended enrollment.
   - [x] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words.
   - [x] **3d.** The admin copies every student in good standing from the Students page, with the count on the button.
-  - [ ] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected. **Next**
-    - *Behaviours*:
-      - the popup's title reads "Addresses to copy (4)"
-      - a read-only box holds the same text Copy puts on the clipboard, selected when the popup opens
-      - the line under the box reads "Copy them, then paste into Bcc, not To."
-      - Close, × and Escape each shut the popup, and focus returns to Show addresses
-      - Show addresses is disabled when there is nothing to copy
-      - a long list scrolls inside the box, and the popup fits a 400px screen
-      - the refused line reads "Couldn't copy the addresses. Your browser blocked the clipboard; click again, or use Show addresses to copy them by hand."
-    - *New shared pieces*:
-      - the Show addresses popup, used by both pages through `CopyAddresses`
-      - a helper that joins the addresses, so the clipboard and the box hold the same text
-    - *Files*:
-      - `web/src/components/ui/dialog.tsx` (added by `yarn --cwd web shadcn add dialog`; the folder count skips `components/ui/`)
-      - `web/src/features/copy-addresses/show-addresses-dialog.tsx` (new)
-      - `web/src/features/copy-addresses/joined-addresses.ts` (new)
-      - `copy-addresses.tsx` (adds Show addresses and the new refused line)
-      - [admin-course-view.md](admin-course-view.md)'s refused-copy row (approved text in *Step 3*)
-    - *Done when*:
-      - a unit test checks the selection after the popup opens
-      - both pages are walked in `dev:mock` at desktop and 400px, keyboard only
-- [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.**
+  - [x] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected.
+- [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.** **Next**
+  - Not yet split into commits: plan it with `/plan-create-implementation admin-students-view`.
+  - Start from *Step 4* below; it needs a `key` on the Students page's copy once its addresses can change, as [student-list.tsx](../web/src/features/admin-courses/course-view/students/student-list.tsx) does after an un-enroll.
 - [ ] **5. The admin finds a student by typing part of their name or email.**
 - [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
 - [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
@@ -300,35 +282,16 @@ Empty: "No students yet." with no Copy and no Show addresses
   - 3c, [admin-course-view.md](admin-course-view.md)'s row "The copy button reads" becomes: "The copy button reads "Copy active students' addresses", and its note reads "Copied all 4 active students' addresses. Paste them into Bcc, not To.", with "all" even for one" | existing *Why*, plus "The Bcc sentence comes from the copy this page shares with the Students page, because a paste into To shows every address to every student" | *Rejected* unchanged.
   - 3d, [payments/refunds.md](payments/refunds.md)'s row "Nothing sets `suspendedAt` now" becomes: "Nothing sets `suspendedAt` now. Fulfillment still refunds a suspended buyer's payment, and both admin copies leave a suspended student out; the Students page's copy reads only this column" | "The dispute handler that set it is gone. Whether to keep the column is open; removing it means changing both copies" | "Removing it without deciding".
   - 3e, [admin-course-view.md](admin-course-view.md)'s row "A refused copy shows a red line" becomes: "A refused copy shows a red line: "Couldn't copy the addresses. Your browser blocked the clipboard; click again, or use Show addresses to copy them by hand."" | "The browser rarely refuses, but the owner wants a way that always works; the popup is shared with the Students page ([admin-students-view.md](admin-students-view.md))" | "Only the red line (no way forward if the browser keeps refusing; low)".
-- Design notes *(temporary)*:
-  - The shared copy lives in `features/copy-addresses/` and the access word in `features/student-access/`. `StudentIdentity` stays in `admin-courses/` for now.
-  - Both copies keep the API's order, so sort (milestone 7) and search (milestone 5) never change the copied text.
-  - Good standing needs at least one enrollment. Without that check, "every enrollment unsuspended" holds for Tal's empty list and would copy him.
-  - The popup is [Base UI's Dialog](https://base-ui.com/react/components/dialog) through shadcn. `initialFocus` points at the box, and `setSelectionRange` selects its text. iOS Safari may ignore `select()` on a read-only field; nobody has checked this on a phone yet, so 3e's walk includes one.
-  - No new browser test: [course-view.spec.ts](../web/tests/browser/admin-courses/course-view.spec.ts) already proves the real clipboard, and jsdom can check the selection. If jsdom can't report the selection after the Dialog's focus, 3e adds one browser test of "selected on open".
-  - Milestone 4 adds a `key` on the Students page's copy once its addresses can change, as [student-list.tsx](../web/src/features/admin-courses/course-view/students/student-list.tsx) does after an un-enroll.
-- Flow *(temporary)*:
-
-```
-Admin opens /admin/students
-├── no students → "No students yet."; no Copy                  existing (1d), 3d
-└── students listed
-    ├── student with a suspended enrollment → "(Suspended)"   3b
-    ├── "Copy N addresses" (N = students in good standing)    3d
-    │   ├── N = 0 → disabled + "No students in good standing…" 3d; Show addresses disabled 3e
-    │   └── click → copied note + Bcc sentence                3c, 3d
-    │       └── refused → red line naming Show addresses      existing (6b), words 3e
-    └── Show addresses → popup, text selected                 3e
-        └── Close / × / Escape → focus back on Show addresses 3e
-Course page: same copy with its own words (3c), Bcc note (3c), Show addresses (3e)
-```
-
 - Done when: J1 walked in `dev:mock`, with Dana still in the copy until milestone 4:
   - the button reads "Copy 4 addresses" and copies Sam's, Noa's, Ben's and Dana's addresses;
   - only Lee shows "(Suspended)";
   - the note says Bcc, not To;
   - Show addresses opens the same addresses, already selected, on this page and on the course page;
   - the course page's note after copying also says Bcc, not To.
+- Retro:
+  - Planned 5 commits (3a to 3e); shipped 5.
+  - Owner changes after using the page: not yet recorded.
+  - Rule friction: none recorded.
 
 ## Step 4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out
 
