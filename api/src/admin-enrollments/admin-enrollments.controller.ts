@@ -2,14 +2,9 @@ import { Controller, HttpCode, Inject, Param, Post } from "@nestjs/common";
 
 import { ApiException } from "@/common/errors/api.exception.js";
 import { ErrorCodeEnrollment } from "@/common/errors/error-codes.js";
-import { ParseGuidPipe } from "@/common/validation/parse-guid.pipe.js";
+import { parseCustomerIdPipe } from "@/common/validation/parse-customer-id-pipe.js";
 import { parseCourseIdPipe } from "@/courses/validation/parse-course-id-pipe.js";
 import { AdminEnrollmentsService } from "./admin-enrollments.service.js";
-
-const parseCustomerIdPipe = new ParseGuidPipe(
-  ErrorCodeEnrollment.INVALID_CUSTOMER_ID,
-  "customer",
-);
 
 @Controller({
   path: "admin/courses",

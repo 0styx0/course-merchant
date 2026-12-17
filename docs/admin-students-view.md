@@ -41,14 +41,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
 - [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.**
   - [x] **4a.** Developers read each customer's bulk-email unsubscribe time, null until set, in the admin customer list.
   - [x] **4b.** The admin sees unsubscribed students in their own Unsubscribed section, and the Copy button leaves them out.
-  - [ ] **4c.** Developers find the customer id check in a shared file, ready for the customer endpoints. *(mechanical; check coverage first)* **Next**
-    - Coverage first: `yarn --cwd api test:coverage '--coverage.include=src/admin-enrollments/**/*.ts'` reports no uncovered line in the moved check.
-    - *New shared pieces*: `parseCustomerIdPipe` in `api/src/common/validation/`, which admin-enrollments and admin-customers use
-    - *Files*:
-      - `api/src/common/validation/parse-customer-id-pipe.ts` (new)
-      - [admin-enrollments.controller.ts](../api/src/admin-enrollments/admin-enrollments.controller.ts)
-    - *Done when*: the revocation tests pass unchanged
-  - [ ] **4d.** The admin's API unsubscribes and resubscribes a customer.
+  - [x] **4c.** Developers find the customer id check in a shared file, ready for the customer endpoints.
+  - [ ] **4d.** The admin's API unsubscribes and resubscribes a customer. **Next**
     - *Behaviours*:
       - POST stores the time and answers 204, and the list shows the time
       - a repeat POST keeps the first time and answers 204
