@@ -9,7 +9,9 @@ import {
   selectUnfinishedCheckouts,
 } from "@/features/admin-students/lists/customer-groups";
 import { UnfinishedCheckoutList } from "@/features/admin-students/lists/unfinished-checkout-list";
+import { goodStandingEmails } from "@/features/admin-students/standing/good-standing-emails";
 import { isInGoodStanding } from "@/features/admin-students/standing/student-standing";
+import { CopyAddresses } from "@/features/copy-addresses/copy-addresses";
 import { AdminPageFrame } from "@/features/site-layout/page-frame/admin-page-frame";
 import type { AdminCustomer } from "@/lib/types";
 
@@ -19,6 +21,25 @@ export const metadata: Metadata = {
 };
 
 const studentsHeadingId = "students-heading";
+
+function addressCountWords(addressCount: number) {
+  return addressCount === 1 ? "1 address" : `${addressCount} addresses`;
+}
+
+function StudentsCopy({ students }: { students: AdminCustomer[] }) {
+  const emails = goodStandingEmails(students);
+  const countWords = addressCountWords(emails.length);
+  return (
+    <div className="mt-4">
+      <CopyAddresses
+        emails={emails}
+        buttonLabel={`Copy ${countWords}`}
+        copiedNote={`Copied ${countWords}.`}
+        noneToCopyNote="No students in good standing to copy."
+      />
+    </div>
+  );
+}
 
 function StudentRows({ students }: { students: AdminCustomer[] }) {
   if (students.length === 0) {
@@ -50,6 +71,7 @@ function StudentsOverview({
       <h1 id={studentsHeadingId} className="font-heading text-h2 md:text-h1">
         Students ({students.length})
       </h1>
+      {students.length > 0 && <StudentsCopy students={students} />}
       <StudentRows students={students} />
       <UnfinishedCheckoutList customers={unfinishedCheckouts} />
     </>

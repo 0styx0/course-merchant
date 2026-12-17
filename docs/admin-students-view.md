@@ -34,25 +34,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **3a.** Developers find the copy and the access check in their own topic folders, ready for the Students page.
   - [x] **3b.** The admin sees "(Suspended)" in grey after the name of each student with a suspended enrollment.
   - [x] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words.
-  - [ ] **3d.** The admin copies every student in good standing from the Students page, with the count on the button. **Next**
-    - *Behaviours*:
-      - the button reads "Copy 4 addresses" with the `success` fixture, or "Copy 1 address" for one
-      - a click copies Sam's, Noa's, Ben's and Dana's addresses, comma-separated, in the API's order; Ben is un-enrolled and still copied
-      - Lee, who is suspended, stays out
-      - Tal, with no enrollment, never counts as in good standing, even if every customer is passed in
-      - the note reads "Copied 4 addresses. Paste them into Bcc, not To."
-      - every student suspended → "Copy 0 addresses" disabled, with "No students in good standing to copy."
-      - no students → no button ("No students yet." explains it, as on the course page)
-      - a refused copy shows the shared red line
-    - *New shared pieces*: none
-    - *Files*:
-      - `web/src/features/admin-students/standing/good-standing-emails.ts` (new)
-      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (the copy and its words)
-      - [README.md](../README.md) *Status* (the Students page line gains copying; the Next line loses it)
-      - [payments/refunds.md](payments/refunds.md)'s `suspendedAt` row (approved text in *Step 3*)
-    - *Needs*: 3b, 3c
-    - *Done when*: unit and page tests pass, and J1 is walked in `dev:mock` with Dana still copied until milestone 4
-  - [ ] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected.
+  - [x] **3d.** The admin copies every student in good standing from the Students page, with the count on the button.
+  - [ ] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected. **Next**
     - *Behaviours*:
       - the popup's title reads "Addresses to copy (4)"
       - a read-only box holds the same text Copy puts on the clipboard, selected when the popup opens

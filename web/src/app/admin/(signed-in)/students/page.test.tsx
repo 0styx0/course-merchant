@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { connection } from "next/server";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -159,5 +160,105 @@ describe("AdminStudentsPage", () => {
     expect(alert).toHaveTextContent(
       "We couldn't load the students right now. Please try again later.",
     );
+  });
+
+  describe("copying addresses", () => {
+    const suspendedEverywhere = adminCustomers
+      .filter((customer) => customer.enrollments.length > 0)
+      .map((customer) => ({
+        ...customer,
+        enrollments: customer.enrollments.map((enrollment) => ({
+          ...enrollment,
+          suspendedAt: "2026-11-05T09:00:00Z",
+        })),
+      }));
+
+    it("counts the students in good standing on the button", async () => {
+      server.use(listCustomersAsAdminHandlers.success);
+
+      await renderPage();
+
+      expect(
+        screen.getByRole("button", { name: "Copy 4 addresses" }),
+      ).toBeEnabled();
+    });
+
+    it("says address, not addresses, for one student", async () => {
+      answerWithCustomers(adminCustomers.slice(0, 1));
+
+      await renderPage();
+
+      expect(
+        screen.getByRole("button", { name: "Copy 1 address" }),
+      ).toBeInTheDocument();
+    });
+
+    it("copies Sam's, Noa's, Ben's and Dana's addresses, then says to paste them into Bcc", async () => {
+      server.use(listCustomersAsAdminHandlers.success);
+      const user = userEvent.setup();
+      await renderPage();
+
+      await user.click(
+        screen.getByRole("button", { name: "Copy 4 addresses" }),
+      );
+
+      await expect(navigator.clipboard.readText()).resolves.toBe(
+        "sam@example.com, noa@example.com, ben@example.com, dana@example.com",
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Copied 4 addresses. Paste them into Bcc, not To.",
+      );
+    });
+
+    it("says it copied 1 address, to paste it into Bcc, for one student", async () => {
+      answerWithCustomers(adminCustomers.slice(0, 1));
+      const user = userEvent.setup();
+      await renderPage();
+
+      await user.click(screen.getByRole("button", { name: "Copy 1 address" }));
+
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Copied 1 address. Paste it into Bcc, not To.",
+      );
+    });
+
+    it("disables the button and says why when every student is suspended", async () => {
+      answerWithCustomers(suspendedEverywhere);
+
+      await renderPage();
+
+      expect(
+        screen.getByRole("button", { name: "Copy 0 addresses" }),
+      ).toBeDisabled();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "No students in good standing to copy.",
+      );
+    });
+
+    it("shows no copy button when there are no students", async () => {
+      server.use(listCustomersAsAdminHandlers.empty);
+
+      await renderPage();
+
+      expect(screen.getByText("No students yet.")).toBeInTheDocument();
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
+    it("shows the red line when the browser refuses the copy", async () => {
+      server.use(listCustomersAsAdminHandlers.success);
+      const user = userEvent.setup();
+      await renderPage();
+      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+        new Error("blocked"),
+      );
+
+      await user.click(
+        screen.getByRole("button", { name: "Copy 4 addresses" }),
+      );
+
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Couldn't copy the addresses.",
+      );
+    });
   });
 });
