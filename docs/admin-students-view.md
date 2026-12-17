@@ -33,18 +33,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
 - [ ] **3. The admin copies the addresses of every student in good standing, by button or by hand from a popup.**
   - [x] **3a.** Developers find the copy and the access check in their own topic folders, ready for the Students page.
   - [x] **3b.** The admin sees "(Suspended)" in grey after the name of each student with a suspended enrollment.
-  - [ ] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words. **Next**
-    - *Behaviours*:
-      - four addresses → "Copied all 4 active students' addresses. Paste them into Bcc, not To."
-      - one address → "Copied all 1 active student's address. Paste it into Bcc, not To."
-      - coverage first: the course page's list test pins its singular note and "No active students to copy.", because the shared test switches to test words
-    - *New shared pieces*: the copy's three words (button label, copied note, none-to-copy note) arrive as plain-string props, because the Students page is a server component and can't pass functions to a client one ([React: serializable props](https://react.dev/reference/rsc/use-client#serializable-types))
-    - *Files*:
-      - `copy-addresses.tsx` (adds the Bcc sentence, takes the words)
-      - [student-list.tsx](../web/src/features/admin-courses/course-view/students/student-list.tsx) (passes today's words)
-      - [admin-course-view.md](admin-course-view.md)'s copy-words row (approved text in *Step 3*)
-    - *Done when*: the course page's list test and [course-view.spec.ts](../web/tests/browser/admin-courses/course-view.spec.ts) pass
-  - [ ] **3d.** The admin copies every student in good standing from the Students page, with the count on the button.
+  - [x] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words.
+  - [ ] **3d.** The admin copies every student in good standing from the Students page, with the count on the button. **Next**
     - *Behaviours*:
       - the button reads "Copy 4 addresses" with the `success` fixture, or "Copy 1 address" for one
       - a click copies Sam's, Noa's, Ben's and Dana's addresses, comma-separated, in the API's order; Ben is un-enrolled and still copied

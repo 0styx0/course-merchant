@@ -14,15 +14,28 @@ const fourAddresses = [
 const refusedCopyWords =
   "Couldn't copy the addresses. Your browser blocked the clipboard; click again or allow clipboard access.";
 
+const buttonLabel = "Copy test addresses";
+const copiedNote = "Copied the test addresses.";
+const noneToCopyNote = "Nothing to copy in the test.";
+
 function copyButton() {
-  return screen.getByRole("button", {
-    name: "Copy active students' addresses",
-  });
+  return screen.getByRole("button", { name: buttonLabel });
+}
+
+function renderCopyAddresses(addresses: string[]) {
+  return render(
+    <CopyAddresses
+      emails={addresses}
+      buttonLabel={buttonLabel}
+      copiedNote={copiedNote}
+      noneToCopyNote={noneToCopyNote}
+    />,
+  );
 }
 
 async function clickCopy(addresses: string[]) {
   const user = userEvent.setup();
-  render(<CopyAddresses emails={addresses} />);
+  renderCopyAddresses(addresses);
   await user.click(copyButton());
   return user;
 }
@@ -36,29 +49,33 @@ describe("CopyAddresses", () => {
     );
   });
 
-  it("says how many addresses it copied", async () => {
+  it("labels the button with the words it is given", () => {
+    renderCopyAddresses(fourAddresses);
+
+    expect(copyButton()).toBeInTheDocument();
+  });
+
+  it("says the given note, then to paste them into Bcc, for several addresses", async () => {
     await clickCopy(fourAddresses);
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Copied all 4 active students' addresses.",
+      `${copiedNote} Paste them into Bcc, not To.`,
     );
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("says student's address when it copied one", async () => {
+  it("says to paste it into Bcc for exactly one address", async () => {
     await clickCopy(["dana@example.com"]);
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Copied all 1 active student's address.",
+      `${copiedNote} Paste it into Bcc, not To.`,
     );
   });
 
-  it("disables itself and says so when no student is Active", () => {
-    render(<CopyAddresses emails={[]} />);
+  it("disables itself and says the given none-to-copy note when there are no addresses", () => {
+    renderCopyAddresses([]);
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "No active students to copy.",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent(noneToCopyNote);
     expect(copyButton()).toBeDisabled();
   });
 
@@ -67,25 +84,27 @@ describe("CopyAddresses", () => {
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
       new DOMException("Write permission denied.", "NotAllowedError"),
     );
-    render(<CopyAddresses emails={fourAddresses} />);
+    renderCopyAddresses(fourAddresses);
 
     await user.click(copyButton());
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       refusedCopyWords,
     );
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("shows the same alert when the browser has no clipboard", async () => {
     const user = userEvent.setup();
     vi.spyOn(navigator, "clipboard", "get").mockReturnValue(undefined!);
-    render(<CopyAddresses emails={fourAddresses} />);
+    renderCopyAddresses(fourAddresses);
 
     await user.click(copyButton());
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       refusedCopyWords,
     );
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("swaps the alert for the Copied note when a later click works", async () => {
@@ -93,14 +112,14 @@ describe("CopyAddresses", () => {
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(
       new DOMException("Write permission denied.", "NotAllowedError"),
     );
-    render(<CopyAddresses emails={fourAddresses} />);
+    renderCopyAddresses(fourAddresses);
     await user.click(copyButton());
     await screen.findByRole("alert");
 
     await user.click(copyButton());
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Copied all 4 active students' addresses.",
+      `${copiedNote} Paste them into Bcc, not To.`,
     );
     expect(screen.queryByRole("alert")).toBeNull();
   });

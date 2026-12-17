@@ -17,6 +17,13 @@ type StudentListProps = {
   timeZone: string;
 };
 
+/** "all" stays even for one, so the admin knows the copy took everyone. */
+function activeStudentsCopiedNote(activeCount: number) {
+  return activeCount === 1
+    ? "Copied all 1 active student's address."
+    : `Copied all ${activeCount} active students' addresses.`;
+}
+
 function StudentListBody({
   courseId,
   enrollments,
@@ -78,7 +85,13 @@ export function StudentList({
               onOrderChange={setStudentOrder}
             />
             {/* A new key when the emails change, so an un-enroll clears the old Copied note. */}
-            <CopyAddresses key={activeEmails.join(",")} emails={activeEmails} />
+            <CopyAddresses
+              key={activeEmails.join(",")}
+              emails={activeEmails}
+              buttonLabel="Copy active students' addresses"
+              copiedNote={activeStudentsCopiedNote(activeEmails.length)}
+              noneToCopyNote="No active students to copy."
+            />
           </div>
         )}
       </div>

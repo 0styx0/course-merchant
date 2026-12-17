@@ -71,6 +71,20 @@ function withSamUnenrolled() {
   );
 }
 
+function activeStudentsOnly() {
+  const activeEmails = activeEmailsInApiOrder.split(", ");
+  return everyStudent.filter((enrollment) =>
+    activeEmails.includes(enrollment.customer.email),
+  );
+}
+
+function withoutActiveStudents() {
+  const activeStudents = activeStudentsOnly();
+  return everyStudent.filter(
+    (enrollment) => !activeStudents.includes(enrollment),
+  );
+}
+
 function renderEveryStudent() {
   return render(studentListShowing(everyStudent));
 }
@@ -292,7 +306,26 @@ describe("StudentList", () => {
       commaSeparatedEmails(["Dana Cohen", "Omar Haddad", "Noa Levi"]),
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Copied all 3 active students' addresses.",
+      "Copied all 3 active students' addresses. Paste them into Bcc, not To.",
+    );
+  });
+
+  it("says the singular copied note when the course has one Active student", async () => {
+    render(studentListShowing(activeStudentsOnly().slice(0, 1)));
+
+    await userEvent.setup().click(copyButton());
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Copied all 1 active student's address.",
+    );
+  });
+
+  it("disables the Copy button and says so when no student is Active", () => {
+    render(studentListShowing(withoutActiveStudents()));
+
+    expect(copyButton()).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No active students to copy.",
     );
   });
 });

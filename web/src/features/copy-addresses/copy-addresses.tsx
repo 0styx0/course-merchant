@@ -4,15 +4,21 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
+/**
+ * The button label and the two notes arrive as plain strings, not functions,
+ * so a server component can pass them: it can't pass functions to this client one.
+ */
 type CopyAddressesProps = {
   emails: string[];
+  buttonLabel: string;
+  copiedNote: string;
+  noneToCopyNote: string;
 };
 
-/** "all" stays even for one, so the admin knows the copy took everyone. */
-function copiedNote(addressCount: number) {
-  return addressCount === 1
-    ? "Copied all 1 active student's address."
-    : `Copied all ${addressCount} active students' addresses.`;
+/** Tells the admin where to paste: a paste into To shows every address to every student. */
+function bccSentence(addressCount: number) {
+  const pasted = addressCount === 1 ? "it" : "them";
+  return `Paste ${pasted} into Bcc, not To.`;
 }
 
 const refusedCopyWords =
@@ -21,10 +27,15 @@ const refusedCopyWords =
 /** What the last click did: null before any click. */
 type CopyOutcome = "copied" | "refused" | null;
 
-/** Copies the email addresses, comma-separated, to the clipboard and says how many, or why it can't. */
-export function CopyAddresses({ emails }: CopyAddressesProps) {
+/** Copies the email addresses, comma-separated, to the clipboard and says it did, or why it can't. */
+export function CopyAddresses({
+  emails,
+  buttonLabel,
+  copiedNote,
+  noneToCopyNote,
+}: CopyAddressesProps) {
   const [copyOutcome, setCopyOutcome] = useState<CopyOutcome>(null);
-  const hasNoActiveStudent = emails.length === 0;
+  const hasNoAddress = emails.length === 0;
 
   async function copyAddresses() {
     try {
@@ -41,16 +52,14 @@ export function CopyAddresses({ emails }: CopyAddressesProps) {
       <Button
         variant="outline"
         className="w-full md:w-auto"
-        disabled={hasNoActiveStudent}
+        disabled={hasNoAddress}
         onClick={copyAddresses}
       >
-        Copy active students&apos; addresses
+        {buttonLabel}
       </Button>
-      {hasNoActiveStudent && (
-        <StatusNote noteText="No active students to copy." />
-      )}
+      {hasNoAddress && <StatusNote noteText={noneToCopyNote} />}
       {copyOutcome === "copied" && (
-        <StatusNote noteText={copiedNote(emails.length)} />
+        <StatusNote noteText={`${copiedNote} ${bccSentence(emails.length)}`} />
       )}
       {copyOutcome === "refused" && (
         <p role="alert" className="text-sm text-destructive">
