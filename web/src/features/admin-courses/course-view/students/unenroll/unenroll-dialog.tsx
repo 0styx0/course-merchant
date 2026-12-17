@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { ProblemDetails } from "@/lib/types";
+import type { ShownProblem } from "@/lib/actions/use-server-action-run";
 
 export type UnenrollDialogProps = {
   studentName: string;
@@ -20,7 +20,7 @@ export type UnenrollDialogProps = {
   isOpen: boolean;
   /** True while the un-enroll runs; the dialog then stays open and locked. */
   isPending: boolean;
-  problem: Pick<ProblemDetails, "title" | "detail"> | null;
+  problem: ShownProblem | null;
   /** Runs on "Keep student" and on Escape or an outside click. */
   onKeepStudent: () => void;
   onConfirm: () => void;

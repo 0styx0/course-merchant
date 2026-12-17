@@ -43,17 +43,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **4b.** The admin sees unsubscribed students in their own Unsubscribed section, and the Copy button leaves them out.
   - [x] **4c.** Developers find the customer id check in a shared file, ready for the customer endpoints.
   - [x] **4d.** The admin's API unsubscribes and resubscribes a customer.
-  - [ ] **4e.** Developers run a server action from a button through shared steps. *(mechanical; check coverage first)* **Next**
-    - Coverage first: `yarn --cwd web test:coverage --coverage.include=src/features/admin-courses/course-view/students/unenroll/**` reports "No files with missing coverage".
-    - *New shared pieces*, used by Un-enroll and by 4g:
-      - a hook that tracks the waiting state and the action's error, and supplies fixed words when the call throws
-      - a server-side helper that refreshes the page after an API success and passes a failure through
-    - *Files*:
-      - `web/src/lib/actions/` (a new folder for the hook and the helper)
-      - [unenroll-button.tsx](../web/src/features/admin-courses/course-view/students/unenroll/unenroll-button.tsx)
-      - [unenroll-student.action.ts](../web/src/features/admin-courses/course-view/students/unenroll/unenroll-student.action.ts)
-    - *Done when*: the un-enroll button and action tests pass unchanged
-  - [ ] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next.
+  - [x] **4e.** Developers run a server action from a button through shared steps in `web/src/lib/actions/`; Un-enroll uses them.
+  - [ ] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next. **Next**
     - *Behaviours*:
       - the remembered store sets the time once and clears it
       - for an unknown id, the store's handlers answer 404

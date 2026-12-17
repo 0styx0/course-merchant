@@ -1,7 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
-
+import { actionResultAfterRefresh } from "@/lib/actions/action-result-after-refresh";
 import { isUuid } from "@/lib/ids/is-uuid";
 import type { ProblemDetails, Result } from "@/lib/types";
 
@@ -29,11 +28,5 @@ export async function unenrollStudentAction(
     return { state: "failure", error: invalidIdsProblem };
   }
   const result = await revokeEnrollment(courseId, customerId);
-  if (result.state === "failure") {
-    return { state: "failure", error: result.error };
-  }
-  // The reply carries the reloaded page, so the row shows the change as soon
-  // as the browser gets the result.
-  refresh();
-  return { state: "success", data: null };
+  return actionResultAfterRefresh(result);
 }
