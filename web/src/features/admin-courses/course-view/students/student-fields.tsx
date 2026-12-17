@@ -18,16 +18,23 @@ function formatCourseDate(isoTime: string, timeZone: string) {
 /**
  * The student's name with their email under it, on the course page and the
  * Students page. A long email wraps in a card; a table cell keeps it on one
- * line and the table scrolls instead.
+ * line and the table scrolls instead. A `nameNote` reads in grey after the name.
  */
 export function StudentIdentity({
   customer,
+  nameNote,
 }: {
   customer: { name: string; email: string };
+  nameNote?: string;
 }) {
   return (
     <div className="min-w-0">
-      <p className="font-medium">{customer.name}</p>
+      <p className="font-medium">
+        {customer.name}
+        {nameNote !== undefined && (
+          <span className="font-normal text-muted-foreground"> {nameNote}</span>
+        )}
+      </p>
       <p className="wrap-anywhere text-muted-foreground">{customer.email}</p>
     </div>
   );

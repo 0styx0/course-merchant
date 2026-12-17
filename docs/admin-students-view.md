@@ -32,20 +32,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2c.** Both headers mark the link to the page on screen with the style guide's gold current-page pill, on wide screens and in the phone menu.
 - [ ] **3. The admin copies the addresses of every student in good standing, by button or by hand from a popup.**
   - [x] **3a.** Developers find the copy and the access check in their own topic folders, ready for the Students page.
-  - [ ] **3b.** The admin sees "(Suspended)" after the name of each student with a suspended enrollment. **Next**
-    - *Behaviours*:
-      - every enrollment Active → no label
-      - any enrollment suspended → "(Suspended)", even when another course reads Active or un-enrolled
-      - an enrollment un-enrolled but not suspended → no label (Ben)
-      - an enrollment in a deleted course counts like any other
-      - the label is grey and reads with the name ("Lee Park (Suspended)")
-    - *New shared pieces*: the good-standing rule (no suspended enrollment). It reads `studentAccess` on each enrollment instead of ranking the dates again; 3d's copy and milestone 7's sort use it
-    - *Files*:
-      - `web/src/features/admin-students/standing/student-standing.ts` (new)
-      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (the outline picks a page-local name line or an optional note on `StudentIdentity`)
-    - *Settled*: rows "One Copy button copies" and "After the name of a student with a suspended enrollment"
-    - *Done when*: unit tests cover each case, and the page test shows only Lee labelled with the `success` fixture
-  - [ ] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words.
+  - [x] **3b.** The admin sees "(Suspended)" in grey after the name of each student with a suspended enrollment.
+  - [ ] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words. **Next**
     - *Behaviours*:
       - four addresses → "Copied all 4 active students' addresses. Paste them into Bcc, not To."
       - one address → "Copied all 1 active student's address. Paste it into Bcc, not To."

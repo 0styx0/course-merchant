@@ -9,6 +9,7 @@ import {
   selectUnfinishedCheckouts,
 } from "@/features/admin-students/lists/customer-groups";
 import { UnfinishedCheckoutList } from "@/features/admin-students/lists/unfinished-checkout-list";
+import { isInGoodStanding } from "@/features/admin-students/standing/student-standing";
 import { AdminPageFrame } from "@/features/site-layout/page-frame/admin-page-frame";
 import type { AdminCustomer } from "@/lib/types";
 
@@ -27,7 +28,10 @@ function StudentRows({ students }: { students: AdminCustomer[] }) {
     <ul aria-labelledby={studentsHeadingId} className="mt-6 space-y-4">
       {students.map((student) => (
         <li key={student.id}>
-          <StudentIdentity customer={student} />
+          <StudentIdentity
+            customer={student}
+            nameNote={isInGoodStanding(student) ? undefined : "(Suspended)"}
+          />
         </li>
       ))}
     </ul>

@@ -6,6 +6,7 @@ import {
   AttentionLines,
   PaidAmount,
   PaymentPill,
+  StudentIdentity,
 } from "./student-fields";
 
 describe("AccessPill", () => {
@@ -162,6 +163,28 @@ describe("AttentionLines", () => {
     expect(container.querySelector("svg")).toHaveAttribute(
       "aria-hidden",
       "true",
+    );
+  });
+});
+
+describe("StudentIdentity", () => {
+  const lee = { name: "Lee Park", email: "lee@example.com" };
+
+  it("shows the name alone when no note is given", () => {
+    render(<StudentIdentity customer={lee} />);
+
+    expect(screen.getByText("Lee Park")).toHaveTextContent(/^Lee Park$/);
+  });
+
+  it("reads a note with the name, in grey at normal weight", () => {
+    render(<StudentIdentity customer={lee} nameNote="(Suspended)" />);
+
+    expect(screen.getByText(/^Lee Park/)).toHaveTextContent(
+      /^Lee Park \(Suspended\)$/,
+    );
+    expect(screen.getByText("(Suspended)")).toHaveClass(
+      "text-muted-foreground",
+      "font-normal",
     );
   });
 });

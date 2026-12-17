@@ -46,11 +46,23 @@ describe("AdminStudentsPage", () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       "Sam Ortizsam@example.com",
       "Noa Levinoa@example.com",
-      "Lee Parklee@example.com",
+      "Lee Park (Suspended)lee@example.com",
       "Ben Shawben@example.com",
       "Dana Cohendana@example.com",
     ]);
     expect(within(studentList).queryByText("Tal Ben")).not.toBeInTheDocument();
+  });
+
+  it("labels only the student with a suspended enrollment, in grey", async () => {
+    server.use(listCustomersAsAdminHandlers.success);
+
+    await renderPage();
+
+    const studentList = screen.getByRole("list", { name: "Students (5)" });
+    const labels = within(studentList).getAllByText("(Suspended)");
+    expect(labels).toHaveLength(1);
+    expect(labels[0].closest("li")).toHaveTextContent(/^Lee Park/);
+    expect(labels[0]).toHaveClass("text-muted-foreground");
   });
 
   it("lists the customers who never paid under the students, dated in the browser's zone", async () => {
