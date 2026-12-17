@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'1be191f6347c615efed1e699530d2f009196f7a0a3245f4221efd0af618768d6'>;
+  StorageHashBase<'c34cf2c1bfae80da38409b4a5519dd74c471d4f68d45752ae4e387755b70574f'>;
 export type ExecutionHash =
   ExecutionHashBase<'d1495c3b8e6815988349bf06c895fb0f22c7519bee94768d674ace149b2df27b'>;
 export type ProfileHash =
@@ -398,6 +398,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'course';
   };
   export type public_Customer = {
+    bulkEmailUnsubscribedAt: FieldOutputTypes['public']['Customer']['bulkEmailUnsubscribedAt'];
     createdAt: FieldOutputTypes['public']['Customer']['createdAt'];
     email: FieldOutputTypes['public']['Customer']['email'];
     id: FieldOutputTypes['public']['Customer']['id'];
@@ -872,6 +873,12 @@ type ContractBase = Omit<
             };
             readonly Customer: {
               columns: {
+                readonly bulkEmailUnsubscribedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1810,6 +1817,13 @@ type ContractBase = Omit<
           };
           readonly Customer: {
             readonly fields: {
+              readonly bulkEmailUnsubscribedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1865,6 +1879,7 @@ type ContractBase = Omit<
               readonly table: 'Customer';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly bulkEmailUnsubscribedAt: { readonly column: 'bulkEmailUnsubscribedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };

@@ -62,6 +62,7 @@ describe("AdminCustomersRepository (integration)", () => {
         name: newer.name,
         email: newer.email,
         latestCheckoutStartedAt: instant("2026-09-05T00:00:00.000Z"),
+        bulkEmailUnsubscribedAt: null,
         enrollments: [],
       },
       {
@@ -69,6 +70,7 @@ describe("AdminCustomersRepository (integration)", () => {
         name: older.name,
         email: older.email,
         latestCheckoutStartedAt: instant("2026-09-03T00:00:00.000Z"),
+        bulkEmailUnsubscribedAt: null,
         enrollments: [],
       },
     ]);
@@ -144,6 +146,18 @@ describe("AdminCustomersRepository (integration)", () => {
     const [row] = await repository.findAllCustomersWithEnrollments(db);
 
     expect(row?.latestCheckoutStartedAt).toBeNull();
+  });
+
+  it("gives a customer's stored bulk-email unsubscribe time", async () => {
+    await createCustomer({
+      bulkEmailUnsubscribedAt: instant("2026-09-06T00:00:00.000Z"),
+    });
+
+    const [row] = await repository.findAllCustomersWithEnrollments(db);
+
+    expect(row?.bulkEmailUnsubscribedAt).toEqual(
+      instant("2026-09-06T00:00:00.000Z"),
+    );
   });
 
   it("lists the newest customer first and breaks ties by id", async () => {

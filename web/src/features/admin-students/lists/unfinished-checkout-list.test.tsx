@@ -13,6 +13,7 @@ function makeUnfinishedCustomer(
     name,
     email: `${name.toLowerCase()}@example.com`,
     latestCheckoutStartedAt,
+    bulkEmailUnsubscribedAt: null,
     enrollments: [],
   };
 }

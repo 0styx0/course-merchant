@@ -37,6 +37,7 @@ Add an entry when a review or a decision accepts a known gap. Remove it when the
 - **Options:**
   - Link the band to an outside newsletter service's hosted form. It costs almost no code and stores no address here; the visitor leaves the site to sign up.
   - Store addresses in our own database. It costs an endpoint, a table, a record of consent, an unsubscribe link and a way to send the mail (the email outbox could carry it).
+- **Already built:** The Students page already stores when each customer unsubscribed from bulk email (`bulkEmailUnsubscribedAt`, [admin-students-view.md](admin-students-view.md)), so a newsletter could reuse it.
 - **Build it when:** the owner has news to send on a regular schedule.
 - **Where it matters:** the planned homepage and course list designs.
 

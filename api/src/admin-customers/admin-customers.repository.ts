@@ -9,6 +9,8 @@ export type AdminCustomerRepositoryModel = {
   email: string;
   // when the newest checkout started; null when the customer never started one
   latestCheckoutStartedAt: Temporal.Instant | null;
+  // when the customer asked to stop bulk email; null while subscribed
+  bulkEmailUnsubscribedAt: Temporal.Instant | null;
   // newest enrollment first, including enrollments in deleted courses
   enrollments: {
     // when access was last granted
@@ -29,8 +31,8 @@ type CustomerWithLatestPayment = Omit<
 @Injectable()
 export class AdminCustomersRepository {
   /**
-   * Returns every customer, newest first, with their latest checkout time
-   * and all their enrollments.
+   * Returns every customer, newest first, with their latest checkout time,
+   * their bulk-email unsubscribe time and all their enrollments.
    */
   async findAllCustomersWithEnrollments(
     scope: DbScope,
@@ -39,6 +41,7 @@ export class AdminCustomersRepository {
       "id",
       "name",
       "email",
+      "bulkEmailUnsubscribedAt",
     )
       .include("payments", (payments) =>
         payments

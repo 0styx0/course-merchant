@@ -97,6 +97,8 @@ model Customer {
   id                Uuid                       @id @onCreate(uuid())
   name              String
   email             String                     @unique
+  // set when the customer asks to stop bulk email. null while subscribed
+  bulkEmailUnsubscribedAt DateTime?
 
   createdAt         DateTime                   @default(now())
   updatedAt         temporal.updatedAtJsDate()

@@ -48,6 +48,9 @@ function toAdminCustomerResponse(
     latestCheckoutStartedAt: formatOptionalDate(
       customer.latestCheckoutStartedAt,
     ),
+    bulkEmailUnsubscribedAt: formatOptionalDate(
+      customer.bulkEmailUnsubscribedAt,
+    ),
     enrollments: customer.enrollments.map(toAdminCustomerEnrollmentResponse),
   };
 }

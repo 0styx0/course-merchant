@@ -19,6 +19,7 @@ function makeCustomer(
     name,
     email: `${name}@example.com`,
     latestCheckoutStartedAt: null,
+    bulkEmailUnsubscribedAt: null,
     enrollments: accesses.map((access) => ({
       course: { id: "course-id", name: "React Fundamentals" },
       enrolledAt: "2026-11-01T15:00:00Z",

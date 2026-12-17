@@ -39,27 +39,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **3d.** The admin copies every student in good standing from the Students page, with the count on the button.
   - [x] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected.
 - [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.**
-  - [ ] **4a.** Developers read each customer's bulk-email unsubscribe time, null until set, in the admin customer list. **Next**
-    - *Behaviours*:
-      - a customer who never unsubscribed lists `bulkEmailUnsubscribedAt: null`
-      - a stored time lists in UTC, ending in `Z`
-      - the migration adds a nullable column, and existing customers read null
-    - *New shared pieces*: `bulkEmailUnsubscribedAt` on `AdminCustomer` in the contract, which 4b, 4d and 4f read
-    - *Files*:
-      - [contract.prisma](../api/src/prisma/contract.prisma), plus `contract.json` and `contract.d.ts` beside it, which `yarn --cwd api contract:emit` writes
-      - a new migration in `api/migrations/app/`, made as [CONTRIBUTING.md](../CONTRIBUTING.md) *Changing the database schema* says
-      - [openapi-v1.yaml](../api/openapi/openapi-v1.yaml) (both generated type files regenerate)
-      - [admin-customers.repository.ts](../api/src/admin-customers/admin-customers.repository.ts)
-      - [admin-customers.service.ts](../api/src/admin-customers/admin-customers.service.ts)
-      - [course-fixtures.ts](../api/src/test/course-fixtures.ts) (`createCustomer` accepts the time)
-      - [admin-students.ts fixture](../web/src/mocks/fixtures/admin-students.ts) and the customers built in four web tests (they add `null`):
-        - `standing/student-standing.test.ts`, `lists/customer-groups.test.ts` and `lists/unfinished-checkout-list.test.tsx` in [admin-students/](../web/src/features/admin-students/)
-        - the inline customer in [the Students page test](../web/src/app/admin/(signed-in)/students/page.test.tsx)
-        - The owner approved this `web/` change in an API commit: the pre-commit hook regenerates web's types from the contract, so the new required field breaks them otherwise.
-      - [future-milestones.md](future-milestones.md) *Newsletter signup* gains, after *Options*: "The Students page already stores when each customer unsubscribed from bulk email (`bulkEmailUnsubscribedAt`, [admin-students-view.md](admin-students-view.md)), so a newsletter could reuse it."
-    - *Settled*: the row "Unsubscribe sets a nullable `bulkEmailUnsubscribedAt`"
-    - *Done when*: the repository integration, service unit and list e2e tests pass
-  - [ ] **4b.** The admin sees unsubscribed students in their own Unsubscribed section, and the Copy button leaves them out.
+  - [x] **4a.** Developers read each customer's bulk-email unsubscribe time, null until set, in the admin customer list.
+  - [ ] **4b.** The admin sees unsubscribed students in their own Unsubscribed section, and the Copy button leaves them out. **Next**
     - *Behaviours*:
       - Dana shows under "Unsubscribed (1)" and is gone from the main list
       - the heading reads "Students (4)", counting the main list only

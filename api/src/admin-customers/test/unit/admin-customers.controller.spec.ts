@@ -14,6 +14,7 @@ describe("AdminCustomersController", () => {
           name: "Ada Lovelace",
           email: "ada@example.com",
           latestCheckoutStartedAt: null,
+          bulkEmailUnsubscribedAt: null,
           enrollments: [],
         },
       ],

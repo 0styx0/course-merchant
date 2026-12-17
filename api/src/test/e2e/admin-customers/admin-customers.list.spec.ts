@@ -92,6 +92,7 @@ describe("Admin Customers API (e2e)", () => {
           name: "Tal Newcomer",
           email: newerCustomer.email,
           latestCheckoutStartedAt: null,
+          bulkEmailUnsubscribedAt: null,
           enrollments: [],
         },
         {
@@ -99,6 +100,7 @@ describe("Admin Customers API (e2e)", () => {
           name: "Ada Lovelace",
           email: olderCustomer.email,
           latestCheckoutStartedAt: "2026-09-09T10:00:00Z",
+          bulkEmailUnsubscribedAt: null,
           enrollments: [
             {
               course: { id: node.id, name: "Node Basics" },
@@ -115,6 +117,18 @@ describe("Admin Customers API (e2e)", () => {
           ],
         },
       ]);
+    });
+
+    it("shows a customer's bulk-email unsubscribe time in UTC", async () => {
+      await createCustomer({
+        bulkEmailUnsubscribedAt: instant("2026-09-21T10:00:00Z"),
+      });
+
+      const response = await listCustomers();
+
+      expect(response.body.customers[0]?.bulkEmailUnsubscribedAt).toBe(
+        "2026-09-21T10:00:00Z",
+      );
     });
   });
 });

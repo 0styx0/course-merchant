@@ -19,6 +19,7 @@ export const adminCustomers = [
     name: "Sam Ortiz",
     email: "sam@example.com",
     latestCheckoutStartedAt: "2026-11-09T15:00:00Z",
+    bulkEmailUnsubscribedAt: null,
     enrollments: [
       {
         course: reactFundamentals,
@@ -45,6 +46,7 @@ export const adminCustomers = [
     name: "Noa Levi",
     email: "noa@example.com",
     latestCheckoutStartedAt: "2026-11-07T10:00:00Z",
+    bulkEmailUnsubscribedAt: null,
     enrollments: [
       {
         course: reactFundamentals,
@@ -59,6 +61,7 @@ export const adminCustomers = [
     name: "Lee Park",
     email: "lee@example.com",
     latestCheckoutStartedAt: "2026-10-30T12:00:00Z",
+    bulkEmailUnsubscribedAt: null,
     enrollments: [
       {
         course: introToTypeScript,
@@ -73,6 +76,7 @@ export const adminCustomers = [
     name: "Ben Shaw",
     email: "ben@example.com",
     latestCheckoutStartedAt: "2026-10-27T14:00:00Z",
+    bulkEmailUnsubscribedAt: null,
     enrollments: [
       {
         course: cssLayout,
@@ -87,6 +91,7 @@ export const adminCustomers = [
     name: "Dana Cohen",
     email: "dana@example.com",
     latestCheckoutStartedAt: "2026-11-02T08:00:00Z",
+    bulkEmailUnsubscribedAt: null,
     enrollments: [
       {
         course: reactFundamentals,
@@ -107,6 +112,7 @@ export const adminCustomers = [
     name: "Tal Ben",
     email: "tal@example.com",
     latestCheckoutStartedAt: "2026-11-03T16:00:00Z",
+    bulkEmailUnsubscribedAt: null,
     enrollments: [],
   },
 ] as const satisfies AdminCustomer[];

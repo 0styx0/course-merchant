@@ -35,6 +35,7 @@ const ada: AdminCustomerRepositoryModel = {
   name: "Ada Lovelace",
   email: "ada@example.com",
   latestCheckoutStartedAt: instant("2026-09-29T15:00:00Z"),
+  bulkEmailUnsubscribedAt: instant("2026-10-03T09:00:00Z"),
   enrollments: [
     {
       purchasedAt: instant("2026-09-29T15:05:00Z"),
@@ -67,6 +68,7 @@ describe("AdminCustomersService.listCustomers", () => {
           name: "Ada Lovelace",
           email: "ada@example.com",
           latestCheckoutStartedAt: "2026-09-29T15:00:00Z",
+          bulkEmailUnsubscribedAt: "2026-10-03T09:00:00Z",
           enrollments: [
             {
               course: {
@@ -88,6 +90,7 @@ describe("AdminCustomersService.listCustomers", () => {
       {
         ...ada,
         latestCheckoutStartedAt: null,
+        bulkEmailUnsubscribedAt: null,
         enrollments: [
           { ...ada.enrollments[0], revokedAt: null, suspendedAt: null },
         ],
@@ -98,6 +101,7 @@ describe("AdminCustomersService.listCustomers", () => {
 
     expect(customers[0]).toMatchObject({
       latestCheckoutStartedAt: null,
+      bulkEmailUnsubscribedAt: null,
       enrollments: [{ revokedAt: null, suspendedAt: null }],
     });
   });

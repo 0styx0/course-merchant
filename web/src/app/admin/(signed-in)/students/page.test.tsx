@@ -111,6 +111,7 @@ describe("AdminStudentsPage", () => {
       name: "Moe Gold",
       email: "moe@example.com",
       latestCheckoutStartedAt: "2026-10-01T09:00:00Z",
+      bulkEmailUnsubscribedAt: null,
     };
     answerWithCustomers([olderCheckout, ...tal]);
 

@@ -1763,6 +1763,7 @@ components:
         - name
         - email
         - latestCheckoutStartedAt
+        - bulkEmailUnsubscribedAt
         - enrollments
       properties:
         id:
@@ -1780,6 +1781,14 @@ components:
           description: >
             When the customer's newest checkout started, in UTC (ending in
             `Z`). Null when they never started one.
+        bulkEmailUnsubscribedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+          description: >
+            When the customer asked to stop bulk email, in UTC (ending in
+            `Z`). Null when they never asked.
         enrollments:
           type: array
           description: >

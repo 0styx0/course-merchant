@@ -630,6 +630,11 @@ export interface components {
              * @description When the customer's newest checkout started, in UTC (ending in `Z`). Null when they never started one.
              */
             latestCheckoutStartedAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the customer asked to stop bulk email, in UTC (ending in `Z`). Null when they never asked.
+             */
+            bulkEmailUnsubscribedAt: string | null;
             /** @description Newest first, including enrollments in deleted courses. */
             enrollments: components["schemas"]["AdminCustomerEnrollment"][];
         };

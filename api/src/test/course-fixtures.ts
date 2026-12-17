@@ -115,11 +115,14 @@ export async function createCustomer(input: {
   name?: string;
   // defaults to now
   createdAt?: Temporal.Instant;
+  // left out, the column stays null: the customer never unsubscribed
+  bulkEmailUnsubscribedAt?: Temporal.Instant;
 }) {
   return db.orm.public.Customer.create({
     email: input.email ?? `test-${crypto.randomUUID()}@example.com`,
     name: input.name ?? `test-${crypto.randomUUID()}`,
     createdAt: input.createdAt,
+    bulkEmailUnsubscribedAt: input.bulkEmailUnsubscribedAt,
   });
 }
 
@@ -140,7 +143,7 @@ export async function createPayment(input: {
     currency: input.currency,
     providerPaymentId: `test-payment-${crypto.randomUUID()}`,
     createdAt: input.createdAt ?? Temporal.Now.instant(),
-    paidAt: input.paidAt || Temporal.Now.instant(),
+    paidAt: input.paidAt ?? Temporal.Now.instant(),
   });
 }
 
