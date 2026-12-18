@@ -46,8 +46,56 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **4e.** Developers run a server action from a button through shared steps in `web/src/lib/actions/`; Un-enroll uses them.
   - [x] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next.
   - [x] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page.
-- [ ] **5. The admin finds a student by typing part of their name or email.** **Next**
-  - Start with the Step 5 section: the match rule with unit tests first, then the search box and no-match line on the page. The Copy count ignores the search, and the Unsubscribed list is searched too.
+- [ ] **5. The admin finds a student by typing part of their name or email.**
+  - [ ] **5a.** Developers can ask whether a customer matches typed search text, by name or email, ignoring case and outer spaces. Not used until 5c. **Next**
+    - *Behaviours*:
+      - matches part of the name in any case ("DAN" finds Dana Cohen)
+      - matches part of the email ("TAL@" finds tal@example.com)
+      - blank or spaces-only text matches everyone
+      - outer spaces are ignored (" dana " finds Dana)
+      - text in neither name nor email matches no one ("zzz")
+      - an accent is a different letter ("jose" does not find "José")
+    - *New shared pieces*:
+      - `matchesCustomerSearch(customer, searchText)`, taking `{ name, email }`, because the student rows and the unfinished-checkout rows both use it in 5c
+    - *Files*:
+      - `web/src/features/admin-students/search/matches-customer-search.ts` (new folder, plus its test)
+    - *Settled*: rows "A search box above the lists narrows all three lists…" and "A match is a name or email containing the typed text…"
+    - *Done when*: the unit tests pass and `yarn --cwd web check:changed` is green.
+  - [ ] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search. *(mechanical)*
+    - *Behaviours*: none change; `page.test.tsx` passes unchanged.
+    - *New shared pieces*: none
+    - *Files*:
+      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (`SubscribedRows` and `UnsubscribedSection` leave)
+      - `web/src/features/admin-students/lists/student-sections.tsx` (new; `lists/` goes from 6 to 7 files)
+    - *Settled*: CLAUDE.md *Conventions* (folders by topic)
+    - *Done when*: the page tests pass unchanged and `check:changed` is green.
+  - [ ] **5c.** The admin types in a search box above Copy, and the three lists show only matching people, with "No one matches “zzz”." when none do.
+    - *Behaviours*:
+      - on first load the box is empty and every list shows in full
+      - typing narrows Students, Unsubscribed and Unfinished checkouts at each keystroke
+      - headings and list names keep their totals while searching ("Students (4)", "Unsubscribed (1)", "Unfinished checkouts (1)")
+      - a list with no match hides: the Unsubscribed and Unfinished sections disappear, and the Students list shows no rows and no line
+      - when no list matches, one line under Copy reads "No one matches “zzz”.", quoting the trimmed text
+      - the Copy count and its addresses stay the same whatever is typed
+      - clearing the box brings every list back
+      - with everyone unsubscribed and "zzz" typed, "No subscribed students." (about the data) shows, then the no-match line (about the search)
+      - with no students at all, no box shows (the sketch's Empty state), and Unfinished checkouts still show, unsearched
+      - browser test: type "dana" and click Resubscribe → the box still reads "dana" and Dana shows under Students (jsdom can't run a Server Action or Next's refresh)
+    - *New shared pieces*: none
+    - *Files*:
+      - `web/src/features/admin-students/search/searchable-student-lists.tsx` (new, client, plus its test; `search/` holds 4 files)
+        - owns the box's text; takes the students, the unfinished checkouts and the Copy block as a slot
+      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (keeps the load, the h1 and Copy; renders the new component)
+      - `web/src/features/admin-students/lists/student-sections.tsx` (`UnsubscribedSection` gains a total-count prop)
+      - [unfinished-checkout-list.tsx](../web/src/features/admin-students/lists/unfinished-checkout-list.tsx) (plus its test; gains a total-count prop)
+      - [students-page.spec.ts](../web/tests/browser/admin-students/students-page.spec.ts) (one test)
+      - this doc (tick, mark 6 **Next**) and [README.md](../README.md)'s *Status* line
+    - *Needs*: 5a, 5b
+    - *Settled*: rows "A search box above the lists…", "While a search is on, every heading keeps its total…", "The search text lives in the page's browser state…" and "A match is a name or email…"
+    - *Done when*: the component, list and page tests pass, the browser spec passes, and the step's journey works in `dev:mock`.
+    - *Can wait (outline)*:
+      - the box's visible label and any placeholder (style guide §7: every field has a visible label; a placeholder is only an example)
+      - how a screen reader hears the no-match line
 - [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
 - [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
 
@@ -176,6 +224,9 @@ Where each sketched state is built:
 | After the name of a student with a suspended enrollment, the Students page shows "(Suspended)", even when another course reads Active | The admin sees why Copy leaves someone out, in the course page's access word (revisit after use) | "(Un-enrolled)" too (it no longer explains a left-out student; low); a pill like the course page's (a second look for one fact; low); no label (the count looks wrong; low) |
 | Beside Copy, on the Students page and the course page, "Show addresses" opens a popup with the same addresses, comma-separated, in a read-only box selected on open, with the Bcc warning | The owner wants a way that always works, whatever the browser does with the clipboard. Selecting on open leaves one copy keystroke | Only the red refused line (the admin has no way forward; low); the box always on the page (long lists push the students down; low) |
 | A search box above the lists narrows all three lists by name or email as the admin types, ignoring case, in the browser. Copy ignores the search | J2 and J3 start from an email reply, and phones have no easy find-in-page. If the copy followed the search, a forgotten search would trim the mail list silently (revisit after use) | Browser find only (phones lack it; low); Copy follows the search (silent loss of recipients; medium); an API search parameter (contract and tests for a small list; medium) |
+| While a search is on, every heading keeps its total, a list with no match hides (the Students list shows no rows), and one line "No one matches “…”." shows when no list matches | The heading counts agree with the Copy count, which ignores the search, and the admin sees only the people they looked for (revisit after use) | Counts follow the search ("Students (0)" beside "Copy 3 addresses"; low); every list keeps its heading with its own no-match line (a longer page while searching; low) |
+| The search text lives in the page's browser state, not the address; Unsubscribe and Resubscribe keep it, and a reload clears it | J2 and J3 click a button right after searching, and Next's refresh keeps browser state, so the person stays in view | A `?q=` in the address (a server load per keystroke, or extra code to sync the box; gives a reload-safe link nobody needs; medium) |
+| A match is a name or email containing the typed text, ignoring case and outer spaces. Accents count as different letters | Buyers type their own name in one form, and the admin searches from their email reply | Folding accents ("jose" finds "José", a few lines plus tests; low); matching word starts only (misses "example.com"; low); one check shared with the time zone picker (a one-line wrapper, and that check also reads `_` as a space; low) |
 | Unsubscribe and Resubscribe act on one click, with no dialog, and the page re-renders through Next's `refresh()`, as Un-enroll does in [unenroll-student.action.ts](../web/src/features/admin-courses/course-view/students/unenroll/unenroll-student.action.ts) | Each undoes the other, so a slip costs one click (revisit after use) | A confirm dialog like Un-enroll (a click per student for a reversible change; low); an Undo note where the row was (complexity for the first release; low) |
 | The admin nav sits in the `(signed-in)` layout, so only admin pages show it | The web app has no admin login yet, so the public header can't tell an admin from a visitor. Reading the cookie there would make the cached home page render per request | A Students link in the public header for signed-in admins (needs the login form first and per-request public pages; high) |
 | The admin and public headers share one nav row: the wordmark slot, the wide links and the phone menu. Each header owns its `<header>` and passes its own wordmark and links | A change to the frame, link style or breakpoint reaches both headers | A copied admin header (two to keep in step; low); one header with a sticky flag (a prop for one difference; low) |
@@ -344,19 +395,53 @@ Phone: each row stacks; the button runs full width under the email.
 
 - Why here: J2 and J3 start from an email reply, so the admin looks for one person. On a phone, scrolling a long list is the slowest part of both journeys.
 - Needs: 1 (and 4 for the Unsubscribed list).
+- Builds on:
+  - the page and its lists: [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx), [customer-groups.ts](../web/src/features/admin-students/lists/customer-groups.ts), [student-rows.tsx](../web/src/features/admin-students/lists/student-rows.tsx) and [unfinished-checkout-list.tsx](../web/src/features/admin-students/lists/unfinished-checkout-list.tsx);
+  - the Copy block, [copy-addresses.tsx](../web/src/features/copy-addresses/copy-addresses.tsx), which the search leaves alone;
+  - the time zone picker's search, [matches-time-zone-query.ts](../web/src/features/admin-courses/schedule/time-zone-picker/matches-time-zone-query.ts), the nearest twin.
 - **Sketch:**
 
 ```
-Students (5)
-[ Search by name or email          ]
-[ Copy 3 addresses ]  Show addresses      (count ignores the search)
-… only matching rows in each list …
-No match: No one matches “zzz”.
-Phone: the box is full width under the heading.
+Students (4)                               h1, total; never follows the search
+Search by name or email                    visible label (words set in 5c)
+[ dana                               ]     full width on phones
+[ Copy 3 addresses ]  Show addresses       count ignores the search
+                                           (no Students rows match: nothing here)
+Unsubscribed (1)                           total
+Dana Cohen / dana@example.com   [ Resubscribe ]
+                                           Unfinished checkouts: hidden, no match
+--- "zzz" ---
+Students (4) · box · Copy 3 addresses
+No one matches “zzz”.
+--- no students at all ---
+Students (0) · No students yet. · (no box, no Copy) · Unfinished checkouts (n)
 ```
 
-- Size: 2 commits: the match rule with its unit tests, then the box on the page with the no-match line.
-- Test data: milestone 1's fixture. No new fixture.
+- Size: 3 commits (5a to 5c) in the Status list. The first planning pass (`/plan-create-overview`) said 2. Moving the two student sections out of the page became its own mechanical commit (5b), so the search commit's diff shows only new behaviour.
+- Test data: milestone 1's fixture, with Dana unsubscribed from 4b. The browser test uses 4f's remembered store. No new fixture.
+- Flow *(temporary)*:
+
+```
+Admin opens /admin/students
+└── page loads every customer, splits them into groups          existing (1d, 4b)
+    ├── no students → "No students yet.", no box                existing (1d), 5c keeps
+    └── students → h1 (total) · box · Copy block · lists         5c
+        Admin types in the box
+        └── each list keeps the customers whose name or email   5a
+            contains the text, any case
+            ├── a list with matches → its rows, heading total    5c
+            ├── a list with none → hidden (main list: no rows)   5c
+            └── no list matches → "No one matches “…”."          5c
+        Admin clicks Unsubscribe / Resubscribe
+        └── server action + refresh: lists reload, box text kept existing (4g), 5c test
+```
+
+- Design notes *(temporary)*:
+  - Boundary: the page, a server component, keeps the load, the h1 and the Copy block. A client component owns the box's text and filters each list. The page passes Copy in as a slot, a prop that takes ready-made page content (Next's pattern in `web/node_modules/next/dist/docs/01-app/01-getting-started/05-server-and-client-components.md`). The search component never sees the copy's addresses, so it can't narrow them by mistake.
+  - State: the typed text lives in `useState`. Next's `router.refresh()` keeps client `useState` (`web/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-router.md`), so Unsubscribe keeps the search.
+  - Total-count prop: the number a section's heading shows, passed apart from the rows it lists, so a search can hide rows without changing the heading or the list's accessible name.
+  - Match: no debounce, since a small list filters at each keystroke. The time zone picker keeps its own one-line check, because it also reads `_` as a space.
+  - Folder counts: `features/admin-students/search/` holds 4 files after 5c, and `lists/` 7.
 - Done when: journey in `dev:mock` with `success`:
   - type "dana" → only Dana, in Unsubscribed;
   - type "TAL@" → only Tal, under Unfinished checkouts;
@@ -408,7 +493,6 @@ Phone: the label and menu wrap under the heading.
 
 ## Open questions
 
-- Milestone 5, can wait: the search box's words and its no-match line.
 - Milestone 7, can wait: whether Name A–Z sorts by the full name as typed. I recommend yes, since the shop stores one name field.
 
 ## Out of scope
