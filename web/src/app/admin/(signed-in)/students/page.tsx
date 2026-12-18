@@ -9,7 +9,11 @@ import {
   selectUnfinishedCheckouts,
   selectUnsubscribedStudents,
 } from "@/features/admin-students/lists/customer-groups";
-import { StudentRows } from "@/features/admin-students/lists/student-rows";
+import {
+  studentsHeadingId,
+  SubscribedRows,
+  UnsubscribedSection,
+} from "@/features/admin-students/lists/student-sections";
 import { UnfinishedCheckoutList } from "@/features/admin-students/lists/unfinished-checkout-list";
 import { goodStandingEmails } from "@/features/admin-students/standing/good-standing-emails";
 import { CopyAddresses } from "@/features/copy-addresses/copy-addresses";
@@ -20,9 +24,6 @@ export const metadata: Metadata = {
   title: "Students",
   robots: { index: false },
 };
-
-const studentsHeadingId = "students-heading";
-const unsubscribedHeadingId = "unsubscribed-heading";
 
 function addressCountWords(addressCount: number) {
   return addressCount === 1 ? "1 address" : `${addressCount} addresses`;
@@ -42,41 +43,6 @@ function StudentsCopy({ subscribed }: { subscribed: AdminCustomer[] }) {
         noneToCopyNote="No students in good standing to copy."
       />
     </div>
-  );
-}
-
-function UnsubscribedSection({
-  unsubscribed,
-}: {
-  unsubscribed: AdminCustomer[];
-}) {
-  if (unsubscribed.length === 0) return null;
-  return (
-    <section className="mt-12">
-      <h2 id={unsubscribedHeadingId} className="font-heading text-h3">
-        Unsubscribed ({unsubscribed.length})
-      </h2>
-      <StudentRows students={unsubscribed} headingId={unsubscribedHeadingId} />
-    </section>
-  );
-}
-
-function SubscribedRows({
-  subscribed,
-  allStudents,
-}: {
-  subscribed: AdminCustomer[];
-  allStudents: AdminCustomer[];
-}) {
-  if (subscribed.length > 0) {
-    return <StudentRows students={subscribed} headingId={studentsHeadingId} />;
-  }
-  return (
-    <p className="mt-6 text-muted-foreground">
-      {allStudents.length === 0
-        ? "No students yet."
-        : "No subscribed students."}
-    </p>
   );
 }
 

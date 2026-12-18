@@ -48,15 +48,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page.
 - [ ] **5. The admin finds a student by typing part of their name or email.**
   - [x] **5a.** Developers can ask whether a customer matches typed search text, by name or email, ignoring case and outer spaces. Not used until 5c.
-  - [ ] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search. *(mechanical)* **Next**
-    - *Behaviours*: none change; `page.test.tsx` passes unchanged.
-    - *New shared pieces*: none
-    - *Files*:
-      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (`SubscribedRows` and `UnsubscribedSection` leave)
-      - `web/src/features/admin-students/lists/student-sections.tsx` (new; `lists/` goes from 6 to 7 files)
-    - *Settled*: CLAUDE.md *Conventions* (folders by topic)
-    - *Done when*: the page tests pass unchanged and `check:changed` is green.
-  - [ ] **5c.** The admin types in a search box above Copy, and the three lists show only matching people, with "No one matches “zzz”." when none do.
+  - [x] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search.
+  - [ ] **5c.** The admin types in a search box above Copy, and the three lists show only matching people, with "No one matches “zzz”." when none do. **Next**
     - *Behaviours*:
       - on first load the box is empty and every list shows in full
       - typing narrows Students, Unsubscribed and Unfinished checkouts at each keystroke
