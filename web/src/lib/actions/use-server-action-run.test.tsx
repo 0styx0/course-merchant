@@ -34,6 +34,15 @@ describe("useServerActionRun", () => {
     expect(result.current.problem).toBeNull();
   });
 
+  it("succeeds with no onSuccess given", async () => {
+    const { result } = renderHook(() => useServerActionRun(threwProblem));
+
+    await act(async () => result.current.runServerAction(async () => success));
+
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    expect(result.current.problem).toBeNull();
+  });
+
   it("sets the API problem when the action fails", async () => {
     const onSuccess = vi.fn();
     const { result } = renderHook(() => useServerActionRun(threwProblem));

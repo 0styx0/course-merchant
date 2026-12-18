@@ -8,7 +8,8 @@ export function selectStudents(customers: AdminCustomer[]): AdminCustomer[] {
   return customers.filter((customer) => customer.enrollments.length > 0);
 }
 
-function hasUnsubscribed(student: AdminCustomer) {
+/** True when the student unsubscribed from bulk email. */
+export function hasUnsubscribed(student: AdminCustomer) {
   return student.bulkEmailUnsubscribedAt !== null;
 }
 

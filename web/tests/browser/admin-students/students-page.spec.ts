@@ -1,4 +1,7 @@
 import { listCustomersAsAdminHandlers } from "@/mocks/handlers/admin-students/list-customers-as-admin";
+import { makeRememberedCustomers } from "@/mocks/handlers/admin-students/remembered-customers";
+import { makeRememberedListHandler } from "@/mocks/handlers/admin-students/list-customers-as-admin";
+import { makeRememberedUnsubscribeHandler } from "@/mocks/handlers/admin-students/unsubscribe-customer-from-bulk-email";
 import msw from "next/experimental/testmode/playwright/msw.js";
 
 const { test, expect } = msw;
@@ -28,4 +31,29 @@ test("dates an unfinished checkout in the admin's own day, with no hydration war
     page.getByRole("listitem").filter({ hasText: "Tal Ben" }),
   ).toHaveText("Tal Ben · tal@example.com · Nov 4, 2026");
   expect(hydrationWarnings).toEqual([]);
+});
+
+// jsdom can't run a Server Action or Next's refresh, so only a browser shows the row move after the click.
+test("moves Sam to Unsubscribed and drops the Copy count after Unsubscribe", async ({
+  page,
+  msw,
+}) => {
+  const store = makeRememberedCustomers();
+  msw.use(
+    makeRememberedListHandler(store),
+    makeRememberedUnsubscribeHandler(store),
+  );
+  await page.goto("/admin/students");
+  await expect(
+    page.getByRole("button", { name: "Copy 3 addresses" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Unsubscribe Sam Ortiz" }).click();
+
+  await expect(
+    page.getByRole("button", { name: "Resubscribe Sam Ortiz" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copy 2 addresses" }),
+  ).toBeVisible();
 });

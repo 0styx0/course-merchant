@@ -69,6 +69,19 @@ describe("UnfinishedCheckoutList", () => {
     expect(row.textContent).toBe("Tal · tal@example.com");
   });
 
+  it("renders no button, so an unfinished checkout cannot be unsubscribed", () => {
+    render(
+      <UnfinishedCheckoutList
+        customers={[makeUnfinishedCustomer("Tal", "2026-11-03T16:00:00Z")]}
+      />,
+    );
+
+    expect(
+      within(screen.getByRole("list")).getByRole("listitem"),
+    ).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("renders nothing for nobody", () => {
     const { container } = render(<UnfinishedCheckoutList customers={[]} />);
 

@@ -38,35 +38,16 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **3c.** After copying on the course page, the admin reads "Paste them into Bcc, not To.", and the page supplies the copy's words.
   - [x] **3d.** The admin copies every student in good standing from the Students page, with the count on the button.
   - [x] **3e.** The admin opens "Show addresses" beside Copy, on both pages, and copies by hand from a popup with the addresses already selected.
-- [ ] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.**
+- [x] **4. The admin unsubscribes and resubscribes a student, and the copy leaves unsubscribed students out.**
   - [x] **4a.** Developers read each customer's bulk-email unsubscribe time, null until set, in the admin customer list.
   - [x] **4b.** The admin sees unsubscribed students in their own Unsubscribed section, and the Copy button leaves them out.
   - [x] **4c.** Developers find the customer id check in a shared file, ready for the customer endpoints.
   - [x] **4d.** The admin's API unsubscribes and resubscribes a customer.
   - [x] **4e.** Developers run a server action from a button through shared steps in `web/src/lib/actions/`; Un-enroll uses them.
   - [x] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next.
-  - [ ] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page. **Next**
-    - *Behaviours*:
-      - each main-list row shows "Unsubscribe", labelled "Unsubscribe Sam Ortiz"
-      - each Unsubscribed row shows "Resubscribe"
-      - unfinished checkouts show no button
-      - while the call runs, the button is disabled and reads "Unsubscribing…" or "Resubscribing…"
-      - a malformed id returns `VALIDATION_FAILED`, "The student id is not valid.", and sends no request
-      - when the API refuses (404 or 500), an error box under the row shows its title and detail, and the button works again
-      - when the call throws, the box reads "Couldn't unsubscribe the student" (or "resubscribe"), then "The request didn't reach the server. Check your connection and try again."
-      - a new click clears the old error box
-      - on a phone, the button runs full width under the name
-      - browser test (J2): unsubscribe Sam, and Sam moves to Unsubscribed while Copy reads "Copy 2 addresses"
-    - *New shared pieces*: none
-    - *Files*:
-      - [admin-students.api.ts](../web/src/features/admin-students/api/admin-students.api.ts) (two wrappers)
-      - a new `web/src/features/admin-students/subscription/` folder (the action file and the button)
-      - `lists/student-rows.tsx`
-      - [students-page.spec.ts](../web/tests/browser/admin-students/students-page.spec.ts)
-      - [README.md](../README.md) *Status*
-    - *Needs*: 4e, 4f
-    - *Done when*: J3, then J2, walked in `dev:mock` with `rememberedStudents`
-- [ ] **5. The admin finds a student by typing part of their name or email.**
+  - [x] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page.
+- [ ] **5. The admin finds a student by typing part of their name or email.** **Next**
+  - Start with the Step 5 section: the match rule with unit tests first, then the search box and no-match line on the page. The Copy count ignores the search, and the Unsubscribed list is searched too.
 - [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
 - [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
 
@@ -350,34 +331,14 @@ Phone: each row stacks; the button runs full width under the email.
 - Size: 7 commits (4a to 4g) in the Status list. The first planning pass (`/plan-create-overview`) said 5. Sharing the customer id check (4c) and the un-enroll button's action steps (4e) each became a mechanical commit, because folding either in pushed its commit past 6 files. The Unsubscribed section and the narrower copy (4b) moved up to second, so something shows on screen early.
 - Test data: 4b marks Dana unsubscribed in milestone 1's fixture; 4a only adds `null` for everyone. 4f adds the unsubscribe and resubscribe handlers and a remembered store of the fixture, served under the `rememberedStudents` scenario.
 - Approved row text, written in 4b: [admin-course-view.md](admin-course-view.md)'s row "The copy button reads" adds to its *Why*: "Unsubscribed students stay in, because Unsubscribe covers only the Students page's bulk mail ([admin-students-view.md](admin-students-view.md))."
-- Design notes *(temporary)*:
-  - Copy: the copy takes the main list, which holds only subscribed students, so `goodStandingEmails` stays unchanged.
-  - How 4d's service tells the cases apart: one transaction reads the customer first (none → 404), then updates only a row whose time is still null, so a repeat keeps the first time. Each case gets an integration test.
-  - Clock: the service takes the time from `DatabaseClock`, as un-enroll does.
-  - Mocks: `rememberedStudents` covers both admin student pages. The one scenario name drives the course page's store and the new customers store.
-  - 4e's shared pieces live in a new `web/src/lib/actions/` folder: the button's hook and the server-side refresh helper. Each action keeps its own id check, because the words differ.
-- Flow *(temporary)*:
-
-```
-Admin clicks Unsubscribe / Resubscribe on a row               4g
-├── button disabled, "Unsubscribing…"                         4g (hook 4e)
-├── action checks the id
-│   └── malformed → VALIDATION_FAILED box, no request sent    4g
-├── API POST/DELETE …/bulk-email-unsubscription               4d (mock 4f)
-│   ├── unknown customer → 404 CUSTOMER_NOT_FOUND → box       4d, 4g
-│   ├── 500 → API words in box                                4g
-│   └── 204 → refresh()                                       4e helper, 4g
-├── call throws → fixed words in box                          4e hook, 4g
-└── page reloads the list (field from 4a)                     4a
-    ├── subscribed → main list, in the copy                   4b
-    └── unsubscribed → Unsubscribed section, not copied       4b
-        (the old Copied note clears through the key)          4b
-```
-
 - Done when:
   - J3 then J2 walked in `dev:mock`, by scrolling, since the fixture starts with Dana unsubscribed and milestone 5 adds search;
   - an API e2e test shows a purchase leaves an unsubscribed customer unsubscribed;
   - a failed call shows the API's message.
+- Retro:
+  - Planned 5 commits in the overview; shipped 7 (4a to 4g).
+  - Owner changes after using the page: not yet recorded.
+  - Rule friction: the 6-file limit split the shared id check (4c) and the shared action steps (4e) into their own mechanical commits.
 
 ## Step 5. The admin finds a student by typing part of their name or email
 

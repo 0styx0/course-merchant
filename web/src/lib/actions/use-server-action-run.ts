@@ -29,10 +29,13 @@ export function useServerActionRun(threwProblem: ShownProblem) {
   const [isPending, startTransition] = useTransition();
   const [problem, setProblem] = useState<ShownProblem | null>(null);
 
-  /** Runs `action`; calls `onSuccess` (for example, closing a dialog) only when it succeeds. */
+  /**
+   * Runs `action`; calls `onSuccess` (for example, closing a dialog) only when
+   * it succeeds. Leave it out when the refreshed page shows the change alone.
+   */
   function runServerAction(
     action: () => Promise<Result<unknown, ProblemDetails>>,
-    onSuccess: () => void,
+    onSuccess: () => void = () => {},
   ) {
     setProblem(null);
     startTransition(async () => {

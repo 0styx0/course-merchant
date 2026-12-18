@@ -45,10 +45,10 @@ describe("AdminStudentsPage", () => {
     const studentList = screen.getByRole("list", { name: "Students (4)" });
     const rows = within(studentList).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
-      "Sam Ortizsam@example.com",
-      "Noa Levinoa@example.com",
-      "Lee Park (Suspended)lee@example.com",
-      "Ben Shawben@example.com",
+      "Sam Ortizsam@example.comUnsubscribe",
+      "Noa Levinoa@example.comUnsubscribe",
+      "Lee Park (Suspended)lee@example.comUnsubscribe",
+      "Ben Shawben@example.comUnsubscribe",
     ]);
     expect(within(studentList).queryByText("Tal Ben")).not.toBeInTheDocument();
   });
@@ -80,7 +80,7 @@ describe("AdminStudentsPage", () => {
       within(unsubscribedList)
         .getAllByRole("listitem")
         .map((row) => row.textContent),
-    ).toEqual(["Dana Cohendana@example.com"]);
+    ).toEqual(["Dana Cohendana@example.comResubscribe"]);
   });
 
   it("labels a suspended student in the Unsubscribed section", async () => {
@@ -102,8 +102,8 @@ describe("AdminStudentsPage", () => {
         .getAllByRole("listitem")
         .map((row) => row.textContent),
     ).toEqual([
-      "Lee Park (Suspended)lee@example.com",
-      "Dana Cohendana@example.com",
+      "Lee Park (Suspended)lee@example.comResubscribe",
+      "Dana Cohendana@example.comResubscribe",
     ]);
   });
 
@@ -141,17 +141,17 @@ describe("AdminStudentsPage", () => {
       screen.getByRole("heading", { level: 1, name: "Students (0)" }),
     ).toBeInTheDocument();
     expect(screen.getByText("No subscribed students.")).toBeInTheDocument();
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Copy/ })).toBeNull();
     expect(
       within(screen.getByRole("list", { name: "Unsubscribed (5)" }))
         .getAllByRole("listitem")
         .map((row) => row.textContent),
     ).toEqual([
-      "Sam Ortizsam@example.com",
-      "Noa Levinoa@example.com",
-      "Lee Park (Suspended)lee@example.com",
-      "Ben Shawben@example.com",
-      "Dana Cohendana@example.com",
+      "Sam Ortizsam@example.comResubscribe",
+      "Noa Levinoa@example.comResubscribe",
+      "Lee Park (Suspended)lee@example.comResubscribe",
+      "Ben Shawben@example.comResubscribe",
+      "Dana Cohendana@example.comResubscribe",
     ]);
   });
 
