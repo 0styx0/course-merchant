@@ -22,10 +22,11 @@ describe("UnfinishedCheckoutList", () => {
   it("counts the customers and says they never paid, in grey", () => {
     render(
       <UnfinishedCheckoutList
-        customers={[
+        matchingCustomers={[
           makeUnfinishedCustomer("Tal", "2026-11-03T16:00:00Z"),
           makeUnfinishedCustomer("Moe", "2026-10-01T09:00:00Z"),
         ]}
+        totalCount={2}
       />,
     );
 
@@ -43,10 +44,11 @@ describe("UnfinishedCheckoutList", () => {
   it("reads each row as name, email and the checkout day in the browser's zone", () => {
     render(
       <UnfinishedCheckoutList
-        customers={[
+        matchingCustomers={[
           makeUnfinishedCustomer("Tal", "2026-11-03T16:00:00Z"),
           makeUnfinishedCustomer("Moe", "2026-10-01T09:00:00Z"),
         ]}
+        totalCount={2}
       />,
     );
 
@@ -61,7 +63,8 @@ describe("UnfinishedCheckoutList", () => {
   it("shows no date for a customer with no checkout time", () => {
     render(
       <UnfinishedCheckoutList
-        customers={[makeUnfinishedCustomer("Tal", null)]}
+        matchingCustomers={[makeUnfinishedCustomer("Tal", null)]}
+        totalCount={1}
       />,
     );
 
@@ -72,7 +75,10 @@ describe("UnfinishedCheckoutList", () => {
   it("renders no button, so an unfinished checkout cannot be unsubscribed", () => {
     render(
       <UnfinishedCheckoutList
-        customers={[makeUnfinishedCustomer("Tal", "2026-11-03T16:00:00Z")]}
+        matchingCustomers={[
+          makeUnfinishedCustomer("Tal", "2026-11-03T16:00:00Z"),
+        ]}
+        totalCount={1}
       />,
     );
 
@@ -82,9 +88,27 @@ describe("UnfinishedCheckoutList", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("renders nothing for nobody", () => {
-    const { container } = render(<UnfinishedCheckoutList customers={[]} />);
+  it("renders nothing when no customer is given, even with a total", () => {
+    const { container } = render(
+      <UnfinishedCheckoutList matchingCustomers={[]} totalCount={3} />,
+    );
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("heads the list with the total count while listing only the customers given", () => {
+    render(
+      <UnfinishedCheckoutList
+        matchingCustomers={[
+          makeUnfinishedCustomer("Tal", "2026-11-03T16:00:00Z"),
+        ]}
+        totalCount={5}
+      />,
+    );
+
+    expect(
+      screen.getByRole("list", { name: "Unfinished checkouts (5)" }),
+    ).toHaveTextContent("Tal");
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 });

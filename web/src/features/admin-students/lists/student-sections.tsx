@@ -4,39 +4,59 @@ import type { AdminCustomer } from "@/lib/types";
 export const studentsHeadingId = "students-heading";
 const unsubscribedHeadingId = "unsubscribed-heading";
 
-/** The Students page's unsubscribed list under its own heading, hidden when empty. */
+/**
+ * The Students page's unsubscribed list under its own heading, hidden when no
+ * rows are given. The heading shows `totalCount`, which a search can leave
+ * above the rows listed.
+ */
 export function UnsubscribedSection({
-  unsubscribed,
+  matchingUnsubscribed,
+  totalCount,
 }: {
-  unsubscribed: AdminCustomer[];
+  matchingUnsubscribed: AdminCustomer[];
+  totalCount: number;
 }) {
-  if (unsubscribed.length === 0) return null;
+  if (matchingUnsubscribed.length === 0) return null;
   return (
     <section className="mt-12">
       <h2 id={unsubscribedHeadingId} className="font-heading text-h3">
-        Unsubscribed ({unsubscribed.length})
+        Unsubscribed ({totalCount})
       </h2>
-      <StudentRows students={unsubscribed} headingId={unsubscribedHeadingId} />
+      <StudentRows
+        students={matchingUnsubscribed}
+        headingId={unsubscribedHeadingId}
+      />
     </section>
   );
 }
 
-/** The Students page's subscribed rows, or a note when there are none. */
-export function SubscribedRows({
-  subscribed,
-  allStudents,
-}: {
-  subscribed: AdminCustomer[];
-  allStudents: AdminCustomer[];
-}) {
-  if (subscribed.length > 0) {
-    return <StudentRows students={subscribed} headingId={studentsHeadingId} />;
-  }
+function NoSubscribedNote({ allStudents }: { allStudents: AdminCustomer[] }) {
   return (
     <p className="mt-6 text-muted-foreground">
       {allStudents.length === 0
         ? "No students yet."
         : "No subscribed students."}
     </p>
+  );
+}
+
+/**
+ * The Students page's subscribed rows. A note says when the data holds no
+ * subscribed students. Nothing shows when subscribed students exist but a
+ * search matched none of them.
+ */
+export function SubscribedRows({
+  matchingSubscribed,
+  totalCount,
+  allStudents,
+}: {
+  matchingSubscribed: AdminCustomer[];
+  totalCount: number;
+  allStudents: AdminCustomer[];
+}) {
+  if (totalCount === 0) return <NoSubscribedNote allStudents={allStudents} />;
+  if (matchingSubscribed.length === 0) return null;
+  return (
+    <StudentRows students={matchingSubscribed} headingId={studentsHeadingId} />
   );
 }

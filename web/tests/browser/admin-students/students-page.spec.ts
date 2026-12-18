@@ -2,6 +2,7 @@ import { listCustomersAsAdminHandlers } from "@/mocks/handlers/admin-students/li
 import { makeRememberedCustomers } from "@/mocks/handlers/admin-students/remembered-customers";
 import { makeRememberedListHandler } from "@/mocks/handlers/admin-students/list-customers-as-admin";
 import { makeRememberedUnsubscribeHandler } from "@/mocks/handlers/admin-students/unsubscribe-customer-from-bulk-email";
+import { makeRememberedResubscribeHandler } from "@/mocks/handlers/admin-students/resubscribe-customer-to-bulk-email";
 import msw from "next/experimental/testmode/playwright/msw.js";
 
 const { test, expect } = msw;
@@ -55,5 +56,44 @@ test("moves Sam to Unsubscribed and drops the Copy count after Unsubscribe", asy
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Copy 2 addresses" }),
+  ).toBeVisible();
+});
+
+// jsdom can't run a Server Action or Next's refresh, so only a browser shows the search text survive the reload that moves Dana.
+test("keeps the typed search and lists Dana under Students after Resubscribe", async ({
+  page,
+  msw,
+}) => {
+  const store = makeRememberedCustomers();
+  msw.use(
+    makeRememberedListHandler(store),
+    makeRememberedUnsubscribeHandler(store),
+    makeRememberedResubscribeHandler(store),
+  );
+  await page.goto("/admin/students");
+  // Tal's checkout date appears only after hydration, so typing now reaches React.
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Tal Ben" }),
+  ).toContainText("2026");
+  const searchBox = page.getByLabel("Search by name or email");
+  await searchBox.fill("dana");
+  await expect(page.getByRole("button", { name: /^Copy/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Students (4)" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Resubscribe Dana Cohen" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Students (5)" }),
+  ).toBeVisible();
+  await expect(searchBox).toHaveValue("dana");
+  await expect(
+    page.getByRole("button", { name: "Copy 1 matching address" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("list", { name: "Students (5)" })
+      .getByText("Dana Cohen", { exact: true }),
   ).toBeVisible();
 });

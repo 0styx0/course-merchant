@@ -60,25 +60,28 @@ function UnfinishedCheckoutRow({
  * Customers who started a checkout and never paid, in the order given (the
  * page orders them with `selectUnfinishedCheckouts`), each with the
  * day of their latest checkout in the browser's time zone. Shows nothing for
- * an empty list.
+ * an empty list. The heading shows `totalCount`, which a search can leave
+ * above the rows listed.
  */
 export function UnfinishedCheckoutList({
-  customers,
+  matchingCustomers,
+  totalCount,
 }: {
-  customers: UnfinishedCustomer[];
+  matchingCustomers: UnfinishedCustomer[];
+  totalCount: number;
 }) {
   const visitorTimeZone = useVisitorTimeZone();
-  if (customers.length === 0) return null;
+  if (matchingCustomers.length === 0) return null;
   return (
     <section className="mt-12">
       <h2 id={unfinishedHeadingId} className="font-heading text-h3">
-        Unfinished checkouts ({customers.length})
+        Unfinished checkouts ({totalCount})
       </h2>
       <p className="mt-2 text-muted-foreground">
         Started a checkout and never paid.
       </p>
       <ul aria-labelledby={unfinishedHeadingId} className="mt-4 space-y-3">
-        {customers.map((customer) => (
+        {matchingCustomers.map((customer) => (
           <UnfinishedCheckoutRow
             key={customer.id}
             customer={customer}

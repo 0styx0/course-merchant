@@ -322,9 +322,9 @@ describe("AdminStudentsPage", () => {
       await expect(navigator.clipboard.readText()).resolves.toBe(
         "sam@example.com, noa@example.com, ben@example.com",
       );
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "Copied 3 addresses. Paste them into Bcc, not To.",
-      );
+      expect(
+        screen.getByText("Copied 3 addresses. Paste them into Bcc, not To."),
+      ).toBeVisible();
     });
 
     it("says it copied 1 address, to paste it into Bcc, for one student", async () => {
@@ -334,9 +334,9 @@ describe("AdminStudentsPage", () => {
 
       await user.click(screen.getByRole("button", { name: "Copy 1 address" }));
 
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "Copied 1 address. Paste it into Bcc, not To.",
-      );
+      expect(
+        screen.getByText("Copied 1 address. Paste it into Bcc, not To."),
+      ).toBeVisible();
     });
 
     it("disables the button and says why when every student is suspended", async () => {
@@ -347,9 +347,9 @@ describe("AdminStudentsPage", () => {
       expect(
         screen.getByRole("button", { name: "Copy 0 addresses" }),
       ).toBeDisabled();
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "No students in good standing to copy.",
-      );
+      expect(
+        screen.getByText("No students in good standing to copy."),
+      ).toBeVisible();
     });
 
     it("clears the Copied note when the addresses change", async () => {
