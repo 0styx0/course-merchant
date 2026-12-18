@@ -47,21 +47,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **4f.** Developers get mock answers for Unsubscribe and Resubscribe that, in the `rememberedStudents` scenario, change what the Students page loads next.
   - [x] **4g.** The admin unsubscribes and resubscribes a student with one click on the Students page.
 - [ ] **5. The admin finds a student by typing part of their name or email.**
-  - [ ] **5a.** Developers can ask whether a customer matches typed search text, by name or email, ignoring case and outer spaces. Not used until 5c. **Next**
-    - *Behaviours*:
-      - matches part of the name in any case ("DAN" finds Dana Cohen)
-      - matches part of the email ("TAL@" finds tal@example.com)
-      - blank or spaces-only text matches everyone
-      - outer spaces are ignored (" dana " finds Dana)
-      - text in neither name nor email matches no one ("zzz")
-      - an accent is a different letter ("jose" does not find "José")
-    - *New shared pieces*:
-      - `matchesCustomerSearch(customer, searchText)`, taking `{ name, email }`, because the student rows and the unfinished-checkout rows both use it in 5c
-    - *Files*:
-      - `web/src/features/admin-students/search/matches-customer-search.ts` (new folder, plus its test)
-    - *Settled*: rows "A search box above the lists narrows all three lists…" and "A match is a name or email containing the typed text…"
-    - *Done when*: the unit tests pass and `yarn --cwd web check:changed` is green.
-  - [ ] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search. *(mechanical)*
+  - [x] **5a.** Developers can ask whether a customer matches typed search text, by name or email, ignoring case and outer spaces. Not used until 5c.
+  - [ ] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search. *(mechanical)* **Next**
     - *Behaviours*: none change; `page.test.tsx` passes unchanged.
     - *New shared pieces*: none
     - *Files*:
