@@ -54,7 +54,51 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **6a.** Developers format admin and shop dates from one shared file: one helper for a day ("Nov 9, 2026") and one for a date and time ("Jan 3, 2027, 9:00 AM"), so every page writes them alike.
   - [x] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones.
   - [x] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark.
-- [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.** **Next**
+- [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
+  - [ ] **7a.** Developers find the "Sort by" menu in a shared folder. It takes each page's order names, so the Students page can reuse it. *(mechanical)* **Next**
+    - *Behaviours*:
+      - the course page's menu reads, offers and reports its four orders as today (its test file passes unchanged).
+    - *New shared pieces*: a "Sort by" menu generic over the caller's order names, taking their labels and menu order, because two pages each name four orders.
+    - *Files*:
+      - `web/src/features/sort-by-menu/sort-by-menu.tsx` (new; the body of today's menu)
+      - [student-order-menu.tsx](../web/src/features/admin-courses/course-view/students/sort/student-order-menu.tsx) (keeps its labels and list, renders the shared menu)
+    - *Settled*: [admin-course-view.md](admin-course-view.md) row "The Sort menu is shadcn's Base UI `select`".
+    - *Done when*: `yarn --cwd web check:changed` passes with the course page's menu and list tests unchanged.
+  - [ ] **7b.** The Students and Unsubscribed lists show the newest enrolled student first, and the page can put them in three other orders.
+    - *Behaviours*:
+      - Newest enrolled first orders by each student's newest enrollment, so a returning buyer rises above a newer customer.
+      - students with the same newest enrollment time keep the API's order.
+      - Most courses first counts every enrollment; equal counts go newest enrolled first.
+      - Name A–Z compares full names in English collation: "ben" sorts with "Ben", "Élodie" among the E's; equal names go newest enrolled first.
+      - Good standing first lists students with no suspended enrollment, then the rest, each group newest enrolled first.
+      - the given list stays as it was.
+    - *New shared pieces*: a helper giving a student's newest enrollment, because the order and the row's Last enrolled both rely on "the API lists enrollments newest first".
+    - *Files*:
+      - `web/src/features/admin-students/sort/` (new: the order function and its test; names distinct from the course page's `StudentOrder`)
+      - [enrolled-courses/](../web/src/features/admin-students/enrolled-courses/) (the newest-enrollment helper)
+      - [student-rows.tsx](../web/src/features/admin-students/lists/student-rows.tsx) (reads the helper)
+      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (passes the students newest enrolled first)
+      - [page.test.tsx](../web/src/app/admin/(signed-in)/students/page.test.tsx) (a returning buyer listed first; the "API's order" test renamed)
+    - *Settled*: rows "One menu sorts the Students and Unsubscribed lists", "The count and Last enrolled take every enrollment", "Last enrolled and the course list read the answer's enrollment order" and "Name A–Z compares full names".
+    - *Done when*: `yarn --cwd web check:changed` passes.
+  - [ ] **7c.** The admin picks an order from a "Sort by" menu beside the Students heading, and both student lists follow it.
+    - *Behaviours*:
+      - the menu reads "Newest enrolled first" on first load and after a reload.
+      - it sits beside "Students (n)" from `md`, and under it on phones.
+      - picking an order reorders the Students and Unsubscribed rows; Unfinished checkouts keep newest checkout first.
+      - typing a search narrows the rows and keeps the chosen order.
+      - Copy and Show addresses take the shown order, so a re-sort clears an earlier Copied note.
+      - with no students, no menu; with everyone unsubscribed, the menu shows and orders Unsubscribed.
+    - *New shared pieces*: none.
+    - *Files*:
+      - `web/src/features/admin-students/sort/` (the menu with this page's four labels, and its test)
+      - `web/src/features/admin-students/lists/students-overview.tsx` (new, browser-side: the heading with `studentsHeadingId`, the menu and the order state)
+      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (loads and frames only)
+      - [README.md](../README.md) *Status* (sorting built; "student sorting" leaves *Next*)
+      - folders: `lists/` grows to 9 files, `sort/` holds 4
+    - *Needs*: 7a, 7b.
+    - *Settled*: rows "The search text lives in the page's browser state" and "The sort orders every student before the search narrows them"; [admin-course-view.md](admin-course-view.md) rows "The Sort menu is shadcn's Base UI `select`" and "The chosen order lives in the page's browser state".
+    - *Done when*: `yarn --cwd web check:changed` passes and the milestone's journey is walked in `dev:mock`.
 
 ## Terms
 
@@ -199,6 +243,8 @@ Where each sketched state is built:
 | Last enrolled and the course list read the answer's enrollment order, which the contract promises newest first and the API's repository test pins | One place owns the order; a browser re-sort would be a second rule to keep in step | Sorting again in the browser (duplicate rule; low) |
 | The course count opens the student's courses for every student, one course included. Each line reads the course name and enrolled day, plus a grey "Suspended" or "Un-enrolled" from the shared access check | One behaviour on every row, and the admin sees which course a mark belongs to (revisit after use) | The one course by name in place (two kinds of row; low); name and day only (the admin opens the course page to find the mark; low); always open (long rows on phones; low) |
 | The opener is the browser's own `<details>` and `<summary>` | Keyboard use, the open or closed state for screen readers, and opening before the script loads come from the browser, with no state of ours | [base-ui Collapsible](https://base-ui.com/react/components/collapsible) (a new ui file and an animation for the same result; low); a button with our own open state (code and tests for what the browser gives; low) |
+| Name A–Z compares full names, first name first as typed, in English collation (`localeCompare` with `"en"`), so case and accents sort with their letter | The shop stores one name field, "élodie" after "Zoe" reads as a bug, and a fixed language gives every browser and test one order (revisit after use) | Last name first (guessing where a surname starts; low); the browser's own language (order varies by machine; low); plain code-point order (lower-case and accented names after Z; low) |
+| The sort orders every student before the search narrows them, so Copy and Show addresses take the shown order, and a re-sort clears an earlier Copied note | One order for rows and copy, and the search lists keep their code (revisit after use) | Copy in the API's order like the course page (the note survives a re-sort; an order prop through the search lists; low) |
 
 ## Step 1. The admin opens the Students page and sees every student's name and email, with unfinished checkouts in their own list
 
@@ -416,36 +462,66 @@ Students (0) · No students yet. · (no box, no Copy) · Unfinished checkouts (n
 
 - Why here: two of its four orders read milestone 6's count and date, so the admin sees why a row sits where it does. Good standing first reads milestone 3's check. The course page's sort menu names that page's four orders today, so it becomes shared first.
 - Needs: 1, 3, 6 (and 4 for the Unsubscribed list).
+- Builds on:
+  - the course page's menu and order, [student-order-menu.tsx](../web/src/features/admin-courses/course-view/students/sort/student-order-menu.tsx) and [students-in-order.ts](../web/src/features/admin-courses/course-view/students/sort/students-in-order.ts), whose rank-then-newest shape the Students page copies;
+  - the page and its lists, [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) and [searchable-student-lists.tsx](../web/src/features/admin-students/search/searchable-student-lists.tsx);
+  - the good standing check, [student-standing.ts](../web/src/features/admin-students/standing/student-standing.ts);
+  - the newest enrollment read in [student-rows.tsx](../web/src/features/admin-students/lists/student-rows.tsx).
 - **Sketch:**
 
 ```
 Students (4)                       Sort by [ Newest enrolled first ▾ ]
-[ Search by name or email          ]
+Search by name or email
+[                                    ]
 [ Copy 3 addresses ]  Show addresses
-Sam · Noa · Lee · Ben
-Unsubscribed (1)  — in the same order
-Unfinished checkouts — always newest checkout first
+Sam · Noa · Lee (Suspended) · Ben
+Unsubscribed (1)  — same order
+Dana
+Unfinished checkouts (1) — newest checkout first, always
 Menu: Newest enrolled first · Most courses first · Name A–Z · Good standing first
-Good standing first: Sam · Noa · Ben, then Lee (Suspended)
-Phone: the label and menu wrap under the heading.
+Name A–Z: Ben · Lee · Noa · Sam     Good standing first: Sam · Noa · Ben · Lee
+Phone: heading, then "Sort by" and the menu on the next line.
+Empty: "Students (0)", "No students yet.", no menu, no box, no Copy.
 ```
 
-- Size: 3 commits:
-  - share the menu, a mechanical change that leaves the course page unchanged;
-  - the order function with its tie-breaker;
-  - the menu on the page.
-- Test data: milestone 1's fixture. No new fixture.
+- Size: 3 commits (7a to 7c) in the Status list, as the overview planned.
+- Test data: milestone 1's fixture, unchanged. Only Sam has more than one course, so in `dev:mock` Most courses first looks like the default; the order function's unit tests prove the difference with their own customers.
+- Design notes *(temporary)*:
+  - The order state lives in a new browser-side overview, which owns the h1 so the menu sits beside it. The page keeps the load, `connection()` and the frame.
+  - The overview sorts all students once, before the search lists split them, so the search code stays as is.
+  - The rank-then-newest comparer is written again, not shared with the course page: the shared part is one `||` expression over different types.
+  - No new browser test:
+    - jsdom drives Base UI's select, as the course page's tests do;
+    - the course page's spec already proves the shared menu fits a 400px phone;
+    - Next keeps browser state through `refresh()` ([use-router docs](../web/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-router.md)), which the search spec already shows for this page.
+- Flow *(temporary)*:
+
+```
+Admin opens /admin/students
+└── page loads customers, splits students / unfinished        existing (1d)
+    └── overview: heading + menu, order = newest              7c (default from 7b)
+        ├── no students → "No students yet.", no menu          existing, 7c
+        └── students put in the chosen order                   7b
+            └── search lists filter, order kept                existing (5c)
+                ├── Students rows + Copy, shown order          existing, 7c wiring
+                ├── Unsubscribed rows                          existing
+                └── Unfinished checkouts, newest checkout      existing (1e)
+Admin picks an order                                           7a (shared), 7c
+└── lists re-render; Unsubscribe's refresh keeps it; reload resets
+```
+
 - Done when: journey in `dev:mock` with `success`:
   - open `/admin/students` → Sam first;
-  - pick Most courses first → Sam (3) first;
-  - pick Name A–Z → both student lists alphabetical;
+  - pick Most courses first → Sam (3) first, then the rest newest enrolled first;
+  - pick Name A–Z → Ben, Lee, Noa, Sam;
   - pick Good standing first → Lee last;
   - Unfinished checkouts keep their order throughout;
+  - Unsubscribe Sam → the chosen order stays;
   - reload → back to Newest enrolled first.
 
 ## Open questions
 
-- Milestone 7, can wait: whether Name A–Z sorts by the full name as typed. I recommend yes, since the shop stores one name field.
+- None.
 
 ## Out of scope
 
