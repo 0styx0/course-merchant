@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -78,6 +78,20 @@ function renderLists(students = allStudents, unfinished = unfinishedCheckouts) {
   return userEvent.setup();
 }
 
+// A student row's opened courses are list items too, so count only each
+// section list's own rows.
+function rowsShown() {
+  return screen
+    .queryAllByRole("list", {
+      name: /^(Students|Unsubscribed|Unfinished checkouts) \(/,
+    })
+    .flatMap((list) =>
+      within(list)
+        .getAllByRole("listitem")
+        .filter((row) => row.parentElement === list),
+    );
+}
+
 function searchBox() {
   return screen.getByRole("textbox", { name: "Search by name or email" });
 }
@@ -87,7 +101,7 @@ describe("SearchableStudentLists", () => {
     renderLists();
 
     expect(searchBox()).toHaveValue("");
-    expect(screen.getAllByRole("listitem")).toHaveLength(rowCount);
+    expect(rowsShown()).toHaveLength(rowCount);
     expect(
       screen.getByRole("heading", { name: "Unsubscribed (1)" }),
     ).toBeInTheDocument();
@@ -112,7 +126,7 @@ describe("SearchableStudentLists", () => {
 
     await user.type(searchBox(), "dana");
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(rowsShown()).toHaveLength(1);
     expect(
       screen.getByRole("list", { name: "Unsubscribed (1)" }),
     ).toHaveTextContent("Dana Cohen");
@@ -124,7 +138,7 @@ describe("SearchableStudentLists", () => {
 
     await user.type(searchBox(), "TAL@");
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(rowsShown()).toHaveLength(1);
     expect(
       screen.getByRole("list", { name: "Unfinished checkouts (1)" }),
     ).toHaveTextContent("Tal Ben");
@@ -134,7 +148,7 @@ describe("SearchableStudentLists", () => {
     const user = renderLists();
 
     await user.type(searchBox(), "noa levi");
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(rowsShown()).toHaveLength(1);
     expect(
       screen.getByRole("list", { name: studentsHeading }),
     ).toHaveTextContent("Noa Levi");
@@ -144,7 +158,7 @@ describe("SearchableStudentLists", () => {
     expect(
       screen.getByRole("list", { name: studentsHeading }),
     ).toHaveTextContent("Lee Park");
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(rowsShown()).toHaveLength(1);
   });
 
   it("trims outer spaces from the typed text", async () => {
@@ -152,8 +166,8 @@ describe("SearchableStudentLists", () => {
 
     await user.type(searchBox(), "  sam  ");
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByRole("listitem")).toHaveTextContent("Sam Ortiz");
+    expect(rowsShown()).toHaveLength(1);
+    expect(rowsShown()[0]).toHaveTextContent("Sam Ortiz");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
@@ -162,7 +176,7 @@ describe("SearchableStudentLists", () => {
 
     await user.type(searchBox(), "   ");
 
-    expect(screen.getAllByRole("listitem")).toHaveLength(rowCount);
+    expect(rowsShown()).toHaveLength(rowCount);
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
@@ -181,14 +195,14 @@ describe("SearchableStudentLists", () => {
     expect(
       screen.getByRole("heading", { name: "Unsubscribed (2)" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(rowsShown()).toHaveLength(1);
 
     await user.clear(searchBox());
     await user.type(searchBox(), "uri");
     expect(
       screen.getByRole("heading", { name: "Unfinished checkouts (2)" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(rowsShown()).toHaveLength(1);
   });
 
   it("shows only the no-match line for text that matches no one", async () => {
@@ -196,7 +210,7 @@ describe("SearchableStudentLists", () => {
 
     await user.type(searchBox(), "  zzz ");
 
-    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(rowsShown()).toHaveLength(0);
     expect(screen.queryByRole("heading", { name: /Unsubscribed/ })).toBeNull();
     expect(
       screen.queryByRole("heading", { name: /Unfinished checkouts/ }),
@@ -214,7 +228,7 @@ describe("SearchableStudentLists", () => {
     await user.clear(searchBox());
 
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
-    expect(screen.getAllByRole("listitem")).toHaveLength(rowCount);
+    expect(rowsShown()).toHaveLength(rowCount);
   });
 
   it("says no subscribed students, then the no-match line, when everyone unsubscribed and nothing matches", async () => {

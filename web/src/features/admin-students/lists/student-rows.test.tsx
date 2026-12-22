@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useVisitorTimeZone } from "@/features/courses/course-time/use-visitor-time-zone";
@@ -89,5 +90,16 @@ describe("StudentRows", () => {
 
     expect(rowOf("Dana Cohen")).toHaveTextContent("2 courses");
     expect(rowOf("Dana Cohen")).toHaveTextContent("Last enrolled Nov 2, 2026");
+  });
+
+  it("opens the course list on both a subscribed and an unsubscribed row", async () => {
+    renderRows(["Sam Ortiz", "Dana Cohen"]);
+
+    await userEvent.click(within(rowOf("Sam Ortiz")).getByText("3 courses"));
+    await userEvent.click(within(rowOf("Dana Cohen")).getByText("2 courses"));
+    expect(within(rowOf("Sam Ortiz")).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(rowOf("Dana Cohen")).getAllByRole("listitem")).toHaveLength(
+      2,
+    );
   });
 });

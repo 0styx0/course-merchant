@@ -69,7 +69,7 @@ The web app calls the API only from the server, never from the browser.
   - the web course page's enroll form (free and paid) and the Stripe return page;
   - the site header with a phone menu, the footer and the Page not found page;
   - the admin header with links to New course and Students, and a phone menu;
-  - the admin Students page: each student's name and email, and the unfinished checkouts (customers who never paid) with their dates, copying every student in good standing's address, unsubscribing and resubscribing a student, and finding a student by name or email.
+  - the admin Students page: each student's name and email, and the unfinished checkouts (customers who never paid) with their dates, copying every student in good standing's address, unsubscribing and resubscribing a student, finding a student by name or email, and seeing each student's course count, last enrolled date and courses.
 - **Next:** the course page layout, student sorting, the other admin pages and the login form.
 - **Later:** a job that cleans up old sessions, and handling refunds and disputes made in Stripe.
 

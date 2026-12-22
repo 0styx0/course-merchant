@@ -2,18 +2,16 @@
 
 import { useVisitorTimeZone } from "@/features/courses/course-time/use-visitor-time-zone";
 import { StudentIdentity } from "@/features/admin-courses/course-view/students/student-fields";
+import { EnrolledCourseList } from "@/features/admin-students/enrolled-courses/enrolled-course-list";
 import { isInGoodStanding } from "@/features/admin-students/standing/student-standing";
 import { SubscriptionButton } from "@/features/admin-students/subscription/subscription-button";
 import type { AdminCustomer } from "@/lib/types";
 import { formatAdminDay } from "@/lib/utils/formatters";
 
-function courseCountWords(courseCount: number) {
-  return courseCount === 1 ? "1 course" : `${courseCount} courses`;
-}
-
 /**
  * How many courses the student enrolled in, every enrollment counted, and the
- * day of the newest one. The day waits for the visitor's time zone.
+ * day of the newest one. The count opens to the courses. The day waits for
+ * the visitor's time zone.
  */
 function StudentCourseSummary({
   student,
@@ -25,8 +23,11 @@ function StudentCourseSummary({
   // The API lists enrollments newest first.
   const newestEnrollment = student.enrollments[0];
   return (
-    <div className="text-sm text-muted-foreground">
-      <p>{courseCountWords(student.enrollments.length)}</p>
+    <div className="min-w-0 text-sm text-muted-foreground">
+      <EnrolledCourseList
+        enrollments={student.enrollments}
+        timeZone={timeZone}
+      />
       {timeZone && newestEnrollment && (
         <p>
           Last enrolled {formatAdminDay(newestEnrollment.enrolledAt, timeZone)}
@@ -50,13 +51,14 @@ export function StudentRows({
   headingId: string;
 }) {
   const timeZone = useVisitorTimeZone();
-  // The middle column's 11rem fits "Last enrolled Nov 10, 2026" on one line.
+  // The middle column's 12.5rem fits "Last enrolled Oct 30, 2026" and the
+  // indented "Oct 30, 2026 · Suspended" on one line each, with room to spare.
   return (
     <ul aria-labelledby={headingId} className="mt-6 space-y-4">
       {students.map((student) => (
         <li
           key={student.id}
-          className="grid gap-3 md:grid-cols-[1fr_11rem_auto] md:items-start md:gap-x-4"
+          className="grid gap-3 md:grid-cols-[1fr_12.5rem_auto] md:items-start md:gap-x-4"
         >
           <StudentIdentity
             customer={student}

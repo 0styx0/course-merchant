@@ -50,26 +50,11 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **5a.** Developers can ask whether a customer matches typed search text, by name or email, ignoring case and outer spaces. Not used until 5c.
   - [x] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search.
   - [x] **5c.** The admin types in a search box above Copy, and the three lists show only matching people, with "No one matches “zzz”." when none do. Copy follows the search.
-- [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
+- [x] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
   - [x] **6a.** Developers format admin and shop dates from one shared file: one helper for a day ("Nov 9, 2026") and one for a date and time ("Jan 3, 2027, 9:00 AM"), so every page writes them alike.
   - [x] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones.
-  - [ ] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark. **Next**
-    - *Behaviours*:
-      - the opener is closed on load; a click, Enter or Space opens it, and the same again closes it
-      - each line reads "Name · day", in the answer's order
-      - Suspended or Un-enrolled adds a grey word after the day; Active adds nothing; an enrollment both suspended and revoked reads Suspended
-      - a one-course student opens the same way
-      - before the zone is known, the lines omit the day
-      - the opener is at least 44px tall ([style-guide.md](style-guide.md) §10)
-    - *New shared pieces*: none
-    - *Files*:
-      - `web/src/features/admin-students/enrolled-courses/enrolled-course-list.tsx` (+ test, in a new folder; `<details>` and `<summary>`; lines keyed by course id, unique per student by the schema's `@@unique([courseId, customerId])`)
-      - [student-rows.tsx](../web/src/features/admin-students/lists/student-rows.tsx) (the count becomes the opener)
-      - docs: this file's tick and Retro, and [README.md](../README.md)'s *Status* line on the Students page
-    - *Needs*: 6b
-    - *Settled*: rows "The course count opens the student's courses" and "The opener is the browser's own `<details>`"
-    - *Done when*: the Step 6 journey, plus Sam's opened list wraps inside its column at `md` and at 400px
-- [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
+  - [x] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark.
+- [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.** **Next**
 
 ## Terms
 
@@ -415,58 +400,17 @@ Students (0) · No students yet. · (no box, no Copy) · Unfinished checkouts (n
   - the checkout date's browser-zone pattern in [unfinished-checkout-list.tsx](../web/src/features/admin-students/lists/unfinished-checkout-list.tsx), with [use-visitor-time-zone.ts](../web/src/features/courses/course-time/use-visitor-time-zone.ts);
   - the access word from [student-access.ts](../web/src/features/student-access/student-access.ts);
   - the contract's `AdminCustomer.enrollments`, newest first, pinned by the repository's integration test "gives every enrollment with its course and its three times".
-- **Sketch** *(temporary)*:
-
-```
-Students (4)
-[ Search by name or email                         ]
-[ Copy 3 addresses ]  Show addresses
-Sam Ortiz            ▸ 3 courses   Last enrolled Nov 9, 2026    [ Unsubscribe ]
- sam@example.com
-Noa Levi             ▸ 1 course    Last enrolled Nov 7, 2026    [ Unsubscribe ]
-Lee Park (Suspended) ▾ 1 course    Last enrolled Oct 30, 2026   [ Unsubscribe ]
-                       Intro to TypeScript · Oct 30, 2026 · Suspended  (grey)
-Ben Shaw             ▾ 1 course    Last enrolled Oct 27, 2026   [ Unsubscribe ]
-                       CSS Layout · Oct 27, 2026 · Un-enrolled         (grey)
-Unsubscribed (1)
-Dana Cohen           ▸ 2 courses   Last enrolled Nov 2, 2026    [ Resubscribe ]
-Unfinished checkouts (1)  … unchanged
-Before hydration: "▸ 3 courses" with no Last enrolled line.
-Phone: name / email / ▸ 3 courses / Last enrolled … / [ Unsubscribe ] full width.
-```
-
 - Size: 3 commits (6a to 6c) in the Status list. The first planning pass said 2; sharing the date format became its own mechanical commit (6a), because the format is copied in two files today and 6b would add a third.
 - Test data: milestone 1's fixture, which already has Sam's three courses, Lee's suspended and Ben's un-enrolled enrollment. No new fixture.
-- **Flow** *(temporary)*:
-
-```
-Admin opens /admin/students                                  existing (1d)
-└── each row in Students and Unsubscribed                     existing (4b)
-    ├── "N course(s)" from every enrollment                   6b
-    ├── browser zone known?
-    │   ├── no  → no Last enrolled line; course lines no day  6b, 6c
-    │   └── yes → "Last enrolled <day>"                       6b (format 6a)
-    └── admin opens "▸ N courses"                             6c
-        ├── one line per course, newest first                 6c
-        │   ├── Active → "Name · day"                         6c
-        │   └── Suspended / Un-enrolled → + grey word         6c (existing studentAccess)
-        └── opens again → closes                              6c
-Unfinished checkouts date: same text, shared formatter        6a
-```
-
-- Design notes *(temporary)*:
-  - Terms: the **opener** is the "▸ 3 courses" control that shows or hides a student's course list. **Before the zone is known** means the server render and the first browser pass, when `useVisitorTimeZone` returns `undefined`.
-  - Zone: `StudentRows` calls `useVisitorTimeZone` once and passes `timeZone | undefined` down, as `UnfinishedCheckoutList` does.
-  - Layout: each `<li>` is its own grid, so from `md` the columns use `minmax(0, …fr)` widths plus a fixed button width. `auto` columns would size per row and misalign. The opened list wraps inside its `min-w-0` cell.
-  - Opener: jsdom 30 toggles `open` on a summary click (`_activationBehavior` in jsdom's `HTMLElement-impl.js`), so unit tests cover opening and closing. A lucide chevron turns with Tailwind's `group-open:`.
-  - Course names are plain text, because the answer carries no deleted flag to decide a link.
-  - No browser test: the new dates use the hook whose hydration [students-page.spec.ts](../web/tests/browser/admin-students/students-page.spec.ts) already pins, and jsdom opens `<details>`.
-  - Unit tests run in Pacific/Chatham, so Sam's Nov 9 15:05 UTC reads Nov 10 there.
 - Done when: journey in `dev:mock` with `success`:
   - open `/admin/students` → Sam reads "3 courses" and "Last enrolled Nov 9, 2026", and Lee "1 course" and "Last enrolled Oct 30, 2026";
   - open Sam's count → his three courses, newest first;
   - open Lee's → "Suspended" in grey after the day;
   - narrow to phone width → each row stacks, with the count and date under the name.
+- Retro:
+  - Planned 3 commits (6a to 6c); shipped 3.
+  - Owner changes after using the page: not yet recorded.
+  - Rule friction: none recorded.
 
 ## Step 7. The admin sorts both student lists by newest enrolled, most courses, name or good standing
 

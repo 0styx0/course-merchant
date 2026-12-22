@@ -97,3 +97,19 @@ test("keeps the typed search and lists Dana under Students after Resubscribe", a
       .getByText("Dana Cohen", { exact: true }),
   ).toBeVisible();
 });
+
+// jsdom doesn't toggle a <details> from the keyboard; the browser does.
+test("opens and closes a student's course count from the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/admin/students");
+  const samsRow = page.getByRole("listitem").filter({ hasText: "Sam Ortiz" });
+  const samsFirstCourse = samsRow.getByText(/^React Fundamentals/);
+
+  await samsRow.getByText("3 courses", { exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(samsFirstCourse).toBeVisible();
+
+  await page.keyboard.press("Space");
+  await expect(samsFirstCourse).toBeHidden();
+});

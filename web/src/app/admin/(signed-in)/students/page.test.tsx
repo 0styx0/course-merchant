@@ -17,6 +17,15 @@ vi.mock("server-only", () => ({}));
 // `connection()` throws outside a Next request, so the test only watches the call.
 vi.mock("next/server", () => ({ connection: vi.fn() }));
 
+// A student row's opened courses are list items too, so read only the list's
+// own rows.
+function rowTextsOf(list: HTMLElement) {
+  return within(list)
+    .getAllByRole("listitem")
+    .filter((row) => row.parentElement === list)
+    .map((row) => row.textContent);
+}
+
 function answerWithCustomers(customers: readonly AdminCustomer[]) {
   server.use(
     http.get(`${MOCK_API_BASE_URL}/v1/admin/customers`, () =>
@@ -43,12 +52,11 @@ describe("AdminStudentsPage", () => {
       screen.getByRole("heading", { level: 1, name: "Students (4)" }),
     ).toBeInTheDocument();
     const studentList = screen.getByRole("list", { name: "Students (4)" });
-    const rows = within(studentList).getAllByRole("listitem");
-    expect(rows.map((row) => row.textContent)).toEqual([
-      "Sam Ortizsam@example.com3 coursesLast enrolled Nov 10, 2026Unsubscribe",
-      "Noa Levinoa@example.com1 courseLast enrolled Nov 7, 2026Unsubscribe",
-      "Lee Park (Suspended)lee@example.com1 courseLast enrolled Oct 31, 2026Unsubscribe",
-      "Ben Shawben@example.com1 courseLast enrolled Oct 28, 2026Unsubscribe",
+    expect(rowTextsOf(studentList)).toEqual([
+      "Sam Ortizsam@example.com3 coursesReact FundamentalsNov 10, 2026Intro to TypeScriptOct 3, 2026CSS LayoutSep 2, 2026Last enrolled Nov 10, 2026Unsubscribe",
+      "Noa Levinoa@example.com1 courseReact FundamentalsNov 7, 2026Last enrolled Nov 7, 2026Unsubscribe",
+      "Lee Park (Suspended)lee@example.com1 courseIntro to TypeScriptOct 31, 2026 · SuspendedLast enrolled Oct 31, 2026Unsubscribe",
+      "Ben Shawben@example.com1 courseCSS LayoutOct 28, 2026 · Un-enrolledLast enrolled Oct 28, 2026Unsubscribe",
     ]);
     expect(within(studentList).queryByText("Tal Ben")).not.toBeInTheDocument();
   });
@@ -76,12 +84,8 @@ describe("AdminStudentsPage", () => {
     const unsubscribedList = screen.getByRole("list", {
       name: "Unsubscribed (1)",
     });
-    expect(
-      within(unsubscribedList)
-        .getAllByRole("listitem")
-        .map((row) => row.textContent),
-    ).toEqual([
-      "Dana Cohendana@example.com2 coursesLast enrolled Nov 2, 2026Resubscribe",
+    expect(rowTextsOf(unsubscribedList)).toEqual([
+      "Dana Cohendana@example.com2 coursesReact FundamentalsNov 2, 2026CSS LayoutSep 15, 2026Last enrolled Nov 2, 2026Resubscribe",
     ]);
   });
 
@@ -99,13 +103,9 @@ describe("AdminStudentsPage", () => {
     const unsubscribedList = screen.getByRole("list", {
       name: "Unsubscribed (2)",
     });
-    expect(
-      within(unsubscribedList)
-        .getAllByRole("listitem")
-        .map((row) => row.textContent),
-    ).toEqual([
-      "Lee Park (Suspended)lee@example.com1 courseLast enrolled Oct 31, 2026Resubscribe",
-      "Dana Cohendana@example.com2 coursesLast enrolled Nov 2, 2026Resubscribe",
+    expect(rowTextsOf(unsubscribedList)).toEqual([
+      "Lee Park (Suspended)lee@example.com1 courseIntro to TypeScriptOct 31, 2026 · SuspendedLast enrolled Oct 31, 2026Resubscribe",
+      "Dana Cohendana@example.com2 coursesReact FundamentalsNov 2, 2026CSS LayoutSep 15, 2026Last enrolled Nov 2, 2026Resubscribe",
     ]);
   });
 
@@ -145,15 +145,13 @@ describe("AdminStudentsPage", () => {
     expect(screen.getByText("No subscribed students.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Copy/ })).toBeNull();
     expect(
-      within(screen.getByRole("list", { name: "Unsubscribed (5)" }))
-        .getAllByRole("listitem")
-        .map((row) => row.textContent),
+      rowTextsOf(screen.getByRole("list", { name: "Unsubscribed (5)" })),
     ).toEqual([
-      "Sam Ortizsam@example.com3 coursesLast enrolled Nov 10, 2026Resubscribe",
-      "Noa Levinoa@example.com1 courseLast enrolled Nov 7, 2026Resubscribe",
-      "Lee Park (Suspended)lee@example.com1 courseLast enrolled Oct 31, 2026Resubscribe",
-      "Ben Shawben@example.com1 courseLast enrolled Oct 28, 2026Resubscribe",
-      "Dana Cohendana@example.com2 coursesLast enrolled Nov 2, 2026Resubscribe",
+      "Sam Ortizsam@example.com3 coursesReact FundamentalsNov 10, 2026Intro to TypeScriptOct 3, 2026CSS LayoutSep 2, 2026Last enrolled Nov 10, 2026Resubscribe",
+      "Noa Levinoa@example.com1 courseReact FundamentalsNov 7, 2026Last enrolled Nov 7, 2026Resubscribe",
+      "Lee Park (Suspended)lee@example.com1 courseIntro to TypeScriptOct 31, 2026 · SuspendedLast enrolled Oct 31, 2026Resubscribe",
+      "Ben Shawben@example.com1 courseCSS LayoutOct 28, 2026 · Un-enrolledLast enrolled Oct 28, 2026Resubscribe",
+      "Dana Cohendana@example.com2 coursesReact FundamentalsNov 2, 2026CSS LayoutSep 15, 2026Last enrolled Nov 2, 2026Resubscribe",
     ]);
   });
 
