@@ -52,25 +52,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **5c.** The admin types in a search box above Copy, and the three lists show only matching people, with "No one matches “zzz”." when none do. Copy follows the search.
 - [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
   - [x] **6a.** Developers format admin and shop dates from one shared file: one helper for a day ("Nov 9, 2026") and one for a date and time ("Jan 3, 2027, 9:00 AM"), so every page writes them alike.
-  - [ ] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones. **Next**
-    - *Behaviours*:
-      - "1 course" singular, "3 courses" plural
-      - the count takes every enrollment: un-enrolled (Ben 1), suspended (Lee 1), in a deleted course
-      - "Last enrolled <day>" is the first (newest) enrollment's day in the browser's zone (Sam: the newest of three)
-      - before the zone is known, the Last enrolled line is absent (tested with the hook mocked to `undefined`)
-      - Unsubscribed rows show the same (Dana: 2 courses)
-      - Unfinished checkouts rows stay unchanged
-    - *New shared pieces*: none (the newest enrollment is read inline; milestone 7 extracts it if its sort needs it)
-    - *Files*:
-      - [student-rows.tsx](../web/src/features/admin-students/lists/student-rows.tsx) (gains `"use client"`; reads the zone once per list; count, date and the column rule from `md`)
-      - [page.test.tsx](../web/src/app/admin/(signed-in)/students/page.test.tsx) (row text grows)
-    - *Needs*: 6a
-    - *Settled*: rows "Each student row reads its own words", "The count and Last enrolled take every enrollment" and "Last enrolled and the course list read the answer's enrollment order"
-    - *Done when*:
-      - unit tests pass;
-      - `dev:mock` with `success` → Sam reads "3 courses" and "Last enrolled Nov 9, 2026", Lee "1 course" and "Last enrolled Oct 30, 2026";
-      - the columns line up across rows from `md`, and each row stacks on a phone.
-  - [ ] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark.
+  - [x] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones.
+  - [ ] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark. **Next**
     - *Behaviours*:
       - the opener is closed on load; a click, Enter or Space opens it, and the same again closes it
       - each line reads "Name · day", in the answer's order

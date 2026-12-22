@@ -45,10 +45,10 @@ describe("AdminStudentsPage", () => {
     const studentList = screen.getByRole("list", { name: "Students (4)" });
     const rows = within(studentList).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
-      "Sam Ortizsam@example.comUnsubscribe",
-      "Noa Levinoa@example.comUnsubscribe",
-      "Lee Park (Suspended)lee@example.comUnsubscribe",
-      "Ben Shawben@example.comUnsubscribe",
+      "Sam Ortizsam@example.com3 coursesLast enrolled Nov 10, 2026Unsubscribe",
+      "Noa Levinoa@example.com1 courseLast enrolled Nov 7, 2026Unsubscribe",
+      "Lee Park (Suspended)lee@example.com1 courseLast enrolled Oct 31, 2026Unsubscribe",
+      "Ben Shawben@example.com1 courseLast enrolled Oct 28, 2026Unsubscribe",
     ]);
     expect(within(studentList).queryByText("Tal Ben")).not.toBeInTheDocument();
   });
@@ -80,7 +80,9 @@ describe("AdminStudentsPage", () => {
       within(unsubscribedList)
         .getAllByRole("listitem")
         .map((row) => row.textContent),
-    ).toEqual(["Dana Cohendana@example.comResubscribe"]);
+    ).toEqual([
+      "Dana Cohendana@example.com2 coursesLast enrolled Nov 2, 2026Resubscribe",
+    ]);
   });
 
   it("labels a suspended student in the Unsubscribed section", async () => {
@@ -102,8 +104,8 @@ describe("AdminStudentsPage", () => {
         .getAllByRole("listitem")
         .map((row) => row.textContent),
     ).toEqual([
-      "Lee Park (Suspended)lee@example.comResubscribe",
-      "Dana Cohendana@example.comResubscribe",
+      "Lee Park (Suspended)lee@example.com1 courseLast enrolled Oct 31, 2026Resubscribe",
+      "Dana Cohendana@example.com2 coursesLast enrolled Nov 2, 2026Resubscribe",
     ]);
   });
 
@@ -147,11 +149,11 @@ describe("AdminStudentsPage", () => {
         .getAllByRole("listitem")
         .map((row) => row.textContent),
     ).toEqual([
-      "Sam Ortizsam@example.comResubscribe",
-      "Noa Levinoa@example.comResubscribe",
-      "Lee Park (Suspended)lee@example.comResubscribe",
-      "Ben Shawben@example.comResubscribe",
-      "Dana Cohendana@example.comResubscribe",
+      "Sam Ortizsam@example.com3 coursesLast enrolled Nov 10, 2026Resubscribe",
+      "Noa Levinoa@example.com1 courseLast enrolled Nov 7, 2026Resubscribe",
+      "Lee Park (Suspended)lee@example.com1 courseLast enrolled Oct 31, 2026Resubscribe",
+      "Ben Shawben@example.com1 courseLast enrolled Oct 28, 2026Resubscribe",
+      "Dana Cohendana@example.com2 coursesLast enrolled Nov 2, 2026Resubscribe",
     ]);
   });
 

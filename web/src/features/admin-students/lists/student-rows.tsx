@@ -1,12 +1,46 @@
+"use client";
+
+import { useVisitorTimeZone } from "@/features/courses/course-time/use-visitor-time-zone";
 import { StudentIdentity } from "@/features/admin-courses/course-view/students/student-fields";
 import { isInGoodStanding } from "@/features/admin-students/standing/student-standing";
 import { SubscriptionButton } from "@/features/admin-students/subscription/subscription-button";
 import type { AdminCustomer } from "@/lib/types";
+import { formatAdminDay } from "@/lib/utils/formatters";
+
+function courseCountWords(courseCount: number) {
+  return courseCount === 1 ? "1 course" : `${courseCount} courses`;
+}
+
+/**
+ * How many courses the student enrolled in, every enrollment counted, and the
+ * day of the newest one. The day waits for the visitor's time zone.
+ */
+function StudentCourseSummary({
+  student,
+  timeZone,
+}: {
+  student: AdminCustomer;
+  timeZone: string | undefined;
+}) {
+  // The API lists enrollments newest first.
+  const newestEnrollment = student.enrollments[0];
+  return (
+    <div className="text-sm text-muted-foreground">
+      <p>{courseCountWords(student.enrollments.length)}</p>
+      {timeZone && newestEnrollment && (
+        <p>
+          Last enrolled {formatAdminDay(newestEnrollment.enrolledAt, timeZone)}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /**
  * One row per student, name over email, with "(Suspended)" beside anyone
- * not in good standing, and a button to unsubscribe or resubscribe them. The
- * button sits under the name on a phone and beside it from md up.
+ * not in good standing, their course count and last enrolled day, and a
+ * button to unsubscribe or resubscribe them. All three stack under the name
+ * on a phone and line up in columns from md up.
  */
 export function StudentRows({
   students,
@@ -15,17 +49,20 @@ export function StudentRows({
   students: AdminCustomer[];
   headingId: string;
 }) {
+  const timeZone = useVisitorTimeZone();
+  // The middle column's 11rem fits "Last enrolled Nov 10, 2026" on one line.
   return (
     <ul aria-labelledby={headingId} className="mt-6 space-y-4">
       {students.map((student) => (
         <li
           key={student.id}
-          className="grid gap-3 md:grid-cols-[1fr_auto] md:items-start md:gap-x-4"
+          className="grid gap-3 md:grid-cols-[1fr_11rem_auto] md:items-start md:gap-x-4"
         >
           <StudentIdentity
             customer={student}
             nameNote={isInGoodStanding(student) ? undefined : "(Suspended)"}
           />
+          <StudentCourseSummary student={student} timeZone={timeZone} />
           <SubscriptionButton student={student} />
         </li>
       ))}
