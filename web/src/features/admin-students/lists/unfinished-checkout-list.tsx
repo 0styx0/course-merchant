@@ -2,7 +2,7 @@
 
 import { useVisitorTimeZone } from "@/features/courses/course-time/use-visitor-time-zone";
 import type { AdminCustomer } from "@/lib/types";
-import { dateOnlyFormatter } from "@/lib/utils/formatters";
+import { formatAdminDay } from "@/lib/utils/formatters";
 
 type UnfinishedCustomer = Pick<
   AdminCustomer,
@@ -10,11 +10,6 @@ type UnfinishedCustomer = Pick<
 >;
 
 const unfinishedHeadingId = "unfinished-checkouts-heading";
-
-// en-US like the course page's dates, so the admin reads one date style.
-function formatCheckoutDay(isoTime: string, timeZone: string) {
-  return dateOnlyFormatter(timeZone, "en-US").format(new Date(isoTime));
-}
 
 // Shown only once the browser's zone is known, so the server's HTML and the
 // first browser render match.
@@ -29,7 +24,7 @@ function CheckoutDay({
   return (
     <>
       <span aria-hidden="true">{" · "}</span>
-      <span>{formatCheckoutDay(startedAt, timeZone)}</span>
+      <span>{formatAdminDay(startedAt, timeZone)}</span>
     </>
   );
 }

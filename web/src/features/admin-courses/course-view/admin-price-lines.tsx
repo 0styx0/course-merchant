@@ -1,6 +1,6 @@
 import { formatCents } from "@/features/admin-courses/price/price-summary";
 import { storedPriceStartMs } from "@/features/admin-courses/price/split-prices-by-start";
-import { formatMoment } from "@/features/admin-courses/schedule/summary/format-moment";
+import { formatDateTime } from "@/lib/utils/formatters";
 import type { AdminCourse } from "@/lib/types";
 
 type AdminCoursePrice = AdminCourse["prices"][number];
@@ -39,7 +39,7 @@ function ScheduledPriceList({
         {scheduledPrices.map((price) => (
           <li key={price.id}>
             {formatCents(price.amount)} from{" "}
-            {formatMoment(storedPriceStartMs(price), timeZone)}
+            {formatDateTime(storedPriceStartMs(price), timeZone)}
           </li>
         ))}
       </ul>

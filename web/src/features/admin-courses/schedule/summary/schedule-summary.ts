@@ -2,7 +2,7 @@ import { formatCourseLength } from "@/lib/time/format-course-length";
 import { toUtcMs } from "@/lib/time/wall-clock-time";
 
 import type { CourseFormValues } from "../../validation/course-form-schema";
-import { formatMoment } from "./format-moment";
+import { formatDateTime } from "@/lib/utils/formatters";
 
 type Schedule = CourseFormValues["schedule"];
 
@@ -33,7 +33,7 @@ export function scheduleSentence(
   endMs: number,
   timeZone: string,
 ): string {
-  return `Runs ${formatMoment(startMs, timeZone)} to ${formatMoment(endMs, timeZone)} (${timeZone}). Lasts ${formatCourseLength(endMs - startMs)}.`;
+  return `Runs ${formatDateTime(startMs, timeZone)} to ${formatDateTime(endMs, timeZone)} (${timeZone}). Lasts ${formatCourseLength(endMs - startMs)}.`;
 }
 
 /**

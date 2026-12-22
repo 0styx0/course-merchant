@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { dateOnlyFormatter, formatPrice } from "./formatters";
+import {
+  dateOnlyFormatter,
+  formatAdminDay,
+  formatDateTime,
+  formatPrice,
+} from "./formatters";
 
 describe("formatPrice", () => {
   it.each([
@@ -18,6 +23,14 @@ describe("formatPrice", () => {
   });
 });
 
+describe("formatDateTime", () => {
+  it("writes the moment in the given zone with a plain space before PM", () => {
+    expect(
+      formatDateTime(Date.parse("2030-10-01T18:00:00Z"), "America/New_York"),
+    ).toBe("Oct 1, 2030, 2:00 PM");
+  });
+});
+
 describe("dateOnlyFormatter", () => {
   const moment = new Date("2030-10-02T02:00:00Z");
 
@@ -32,4 +45,13 @@ describe("dateOnlyFormatter", () => {
       );
     },
   );
+});
+
+describe("formatAdminDay", () => {
+  it.each([
+    ["America/New_York", "Nov 9, 2026"],
+    ["Europe/London", "Nov 10, 2026"],
+  ])("writes the day in %s as %s", (timeZone, expected) => {
+    expect(formatAdminDay("2026-11-10T02:00:00Z", timeZone)).toBe(expected);
+  });
 });

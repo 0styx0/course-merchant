@@ -3,17 +3,12 @@ import { CircleAlert } from "lucide-react";
 import { StatusPill } from "@/components/status-pill";
 import type { AdminCourse } from "@/lib/types";
 import { studentAccess } from "@/features/student-access/student-access";
-import { dateOnlyFormatter, formatPrice } from "@/lib/utils/formatters";
+import { formatAdminDay, formatPrice } from "@/lib/utils/formatters";
 
 import { paymentWords } from "./words/payment-words";
 
 type Enrollment = AdminCourse["enrollments"][number];
 type PaymentProps = { payment: Enrollment["payment"] };
-
-// en-US like the side panel's times, so the page reads in one date style.
-function formatCourseDate(isoTime: string, timeZone: string) {
-  return dateOnlyFormatter(timeZone, "en-US").format(new Date(isoTime));
-}
 
 /**
  * The student's name with their email under it, on the course page and the
@@ -48,7 +43,7 @@ export function EnrolledDate({
   enrolledAt: string;
   timeZone: string;
 }) {
-  return <>{formatCourseDate(enrolledAt, timeZone)}</>;
+  return <>{formatAdminDay(enrolledAt, timeZone)}</>;
 }
 
 type AccessPillProps = {
@@ -64,7 +59,7 @@ export function AccessPill({ enrollmentDates, timeZone }: AccessPillProps) {
       <StatusPill colourPair={access.colourPair}>{access.word}</StatusPill>
       {access.word === "Suspended" && (
         <span className="text-muted-foreground">
-          {formatCourseDate(access.suspendedAt, timeZone)}
+          {formatAdminDay(access.suspendedAt, timeZone)}
         </span>
       )}
     </span>

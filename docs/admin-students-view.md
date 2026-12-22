@@ -51,18 +51,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **5b.** Developers find the Students page's subscribed and unsubscribed sections in the lists folder, ready for the search.
   - [x] **5c.** The admin types in a search box above Copy, and the three lists show only matching people, with "No one matches “zzz”." when none do. Copy follows the search.
 - [ ] **6. The admin sees each student's course count, last enrolled date and courses, newest first.**
-  - [ ] **6a.** Developers format an admin date ("Nov 9, 2026") from one shared helper, ready for the Last enrolled date. *(mechanical)* **Next**
-    - *Behaviours*:
-      - the course page's Enrolled date reads as before (pinned in `student-table.test.tsx`)
-      - the course page's Suspended date reads as before (pinned in `student-fields.test.tsx`)
-      - the Unfinished checkouts date reads as before (pinned in `unfinished-checkout-list.test.tsx`)
-    - *New shared pieces*: a day formatter in `formatters.ts` (working name `formatAdminDay`), because both admin pages, 6b and 6c show the same en-US date
-    - *Files*:
-      - [formatters.ts](../web/src/lib/utils/formatters.ts) (+ test)
-      - [student-fields.tsx](../web/src/features/admin-courses/course-view/students/student-fields.tsx) (drops `formatCourseDate`)
-      - [unfinished-checkout-list.tsx](../web/src/features/admin-students/lists/unfinished-checkout-list.tsx) (drops `formatCheckoutDay`)
-    - *Done when*: `yarn --cwd web check:changed` passes with the existing tests unchanged
-  - [ ] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones.
+  - [x] **6a.** Developers format admin and shop dates from one shared file: one helper for a day ("Nov 9, 2026") and one for a date and time ("Jan 3, 2027, 9:00 AM"), so every page writes them alike.
+  - [ ] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones. **Next**
     - *Behaviours*:
       - "1 course" singular, "3 courses" plural
       - the count takes every enrollment: un-enrolled (Ben 1), suspended (Lee 1), in a deleted course

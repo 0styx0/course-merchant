@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 import { storedPriceStartMs } from "./split-prices-by-start";
-import { formatMoment } from "../schedule/summary/format-moment";
+import { formatDateTime } from "@/lib/utils/formatters";
 import type { LoadedPrice } from "../validation/edit-course-form-schema";
 import { formatCents } from "./price-summary";
 
@@ -13,7 +13,7 @@ type PricesInEffectProps = {
 /** "$99.00 from Oct 15, 2026, 2:31 PM": one stored price as the list shows it. */
 function priceInEffectText(price: LoadedPrice, timeZone: string): string {
   const amount = formatCents(price.amount);
-  return `${amount} from ${formatMoment(storedPriceStartMs(price), timeZone)}`;
+  return `${amount} from ${formatDateTime(storedPriceStartMs(price), timeZone)}`;
 }
 
 /**

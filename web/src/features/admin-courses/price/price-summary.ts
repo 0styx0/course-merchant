@@ -9,7 +9,7 @@ import {
   type PriceStartProblem,
 } from "../validation/price-row-issues";
 import { normalizeDollars, toDollarText } from "./dollar-amount";
-import { formatMoment } from "../schedule/summary/format-moment";
+import { formatDateTime } from "@/lib/utils/formatters";
 
 /** "$79.50", "$99.00" or "Free": the typed amount, with a comma read as the decimal mark. */
 function formatDollars(typed: string): string {
@@ -72,7 +72,7 @@ function startPart(
   if (problem) return errorPart(START_PROBLEM_WORDS[problem]);
   if (claimedMs === undefined) return errorPart("same start as another price");
   if (claimedMs === -Infinity) return textPart(textForEmptyStart);
-  return textPart(formatMoment(claimedMs, timeZone));
+  return textPart(formatDateTime(claimedMs, timeZone));
 }
 
 /** The start, or nothing if an earlier row already starts then. */

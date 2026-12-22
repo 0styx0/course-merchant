@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { editCoursePath } from "@/features/admin-courses/addresses/admin-course-path";
-import { formatMoment } from "@/features/admin-courses/schedule/summary/format-moment";
+import { formatDateTime } from "@/lib/utils/formatters";
 import {
   splitPricesByStart,
   storedPriceStartMs,
@@ -26,10 +26,10 @@ function ScheduleLines({ schedule }: { schedule: AdminCourse["schedule"] }) {
   return (
     <div className="mt-3">
       <p className="font-medium">
-        Starts {formatMoment(Date.parse(startTime), timeZone)}
+        Starts {formatDateTime(Date.parse(startTime), timeZone)}
       </p>
       <p className="font-medium">
-        Ends {formatMoment(Date.parse(endTime), timeZone)}
+        Ends {formatDateTime(Date.parse(endTime), timeZone)}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">Times in {timeZone}</p>
     </div>
