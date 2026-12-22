@@ -55,16 +55,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones.
   - [x] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark.
 - [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
-  - [ ] **7a.** Developers find the "Sort by" menu in a shared folder. It takes each page's order names, so the Students page can reuse it. *(mechanical)* **Next**
-    - *Behaviours*:
-      - the course page's menu reads, offers and reports its four orders as today (its test file passes unchanged).
-    - *New shared pieces*: a "Sort by" menu generic over the caller's order names, taking their labels and menu order, because two pages each name four orders.
-    - *Files*:
-      - `web/src/features/sort-by-menu/sort-by-menu.tsx` (new; the body of today's menu)
-      - [student-order-menu.tsx](../web/src/features/admin-courses/course-view/students/sort/student-order-menu.tsx) (keeps its labels and list, renders the shared menu)
-    - *Settled*: [admin-course-view.md](admin-course-view.md) row "The Sort menu is shadcn's Base UI `select`".
-    - *Done when*: `yarn --cwd web check:changed` passes with the course page's menu and list tests unchanged.
-  - [ ] **7b.** The Students and Unsubscribed lists show the newest enrolled student first, and the page can put them in three other orders.
+  - [x] **7a.** Developers find the "Sort by" menu in a shared folder. It takes each page's order names, so the Students page can reuse it.
+  - [ ] **7b.** The Students and Unsubscribed lists show the newest enrolled student first, and the page can put them in three other orders. **Next**
     - *Behaviours*:
       - Newest enrolled first orders by each student's newest enrollment, so a returning buyer rises above a newer customer.
       - students with the same newest enrollment time keep the API's order.
