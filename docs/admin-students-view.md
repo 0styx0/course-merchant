@@ -56,24 +56,8 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark.
 - [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
   - [x] **7a.** Developers find the "Sort by" menu in a shared folder. It takes each page's order names, so the Students page can reuse it.
-  - [ ] **7b.** The Students and Unsubscribed lists show the newest enrolled student first, and the page can put them in three other orders. **Next**
-    - *Behaviours*:
-      - Newest enrolled first orders by each student's newest enrollment, so a returning buyer rises above a newer customer.
-      - students with the same newest enrollment time keep the API's order.
-      - Most courses first counts every enrollment; equal counts go newest enrolled first.
-      - Name A–Z compares full names in English collation: "ben" sorts with "Ben", "Élodie" among the E's; equal names go newest enrolled first.
-      - Good standing first lists students with no suspended enrollment, then the rest, each group newest enrolled first.
-      - the given list stays as it was.
-    - *New shared pieces*: a helper giving a student's newest enrollment, because the order and the row's Last enrolled both rely on "the API lists enrollments newest first".
-    - *Files*:
-      - `web/src/features/admin-students/sort/` (new: the order function and its test; names distinct from the course page's `StudentOrder`)
-      - [enrolled-courses/](../web/src/features/admin-students/enrolled-courses/) (the newest-enrollment helper)
-      - [student-rows.tsx](../web/src/features/admin-students/lists/student-rows.tsx) (reads the helper)
-      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (passes the students newest enrolled first)
-      - [page.test.tsx](../web/src/app/admin/(signed-in)/students/page.test.tsx) (a returning buyer listed first; the "API's order" test renamed)
-    - *Settled*: rows "One menu sorts the Students and Unsubscribed lists", "The count and Last enrolled take every enrollment", "Last enrolled and the course list read the answer's enrollment order" and "Name A–Z compares full names".
-    - *Done when*: `yarn --cwd web check:changed` passes.
-  - [ ] **7c.** The admin picks an order from a "Sort by" menu beside the Students heading, and both student lists follow it.
+  - [x] **7b.** The Students and Unsubscribed lists show the newest enrolled student first, and the page can put them in three other orders.
+  - [ ] **7c.** The admin picks an order from a "Sort by" menu beside the Students heading, and both student lists follow it. **Next**
     - *Behaviours*:
       - the menu reads "Newest enrolled first" on first load and after a reload.
       - it sits beside "Students (n)" from `md`, and under it on phones.

@@ -10,6 +10,7 @@ import {
 } from "@/features/admin-students/lists/customer-groups";
 import { studentsHeadingId } from "@/features/admin-students/lists/student-sections";
 import { SearchableStudentLists } from "@/features/admin-students/search/searchable-student-lists";
+import { studentsInListOrder } from "@/features/admin-students/sort/students-in-list-order";
 import { AdminPageFrame } from "@/features/site-layout/page-frame/admin-page-frame";
 import type { AdminCustomer } from "@/lib/types";
 
@@ -49,7 +50,10 @@ export default async function AdminStudentsPage() {
         <ProblemAlert problem={result.error} />
       ) : (
         <StudentsOverview
-          allStudents={selectStudents(result.data.customers)}
+          allStudents={studentsInListOrder(
+            selectStudents(result.data.customers),
+            "newest",
+          )}
           unfinishedCheckouts={selectUnfinishedCheckouts(result.data.customers)}
         />
       )}

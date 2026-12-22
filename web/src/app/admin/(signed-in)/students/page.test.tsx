@@ -43,8 +43,9 @@ describe("AdminStudentsPage", () => {
     expect(metadata).toEqual({ title: "Students", robots: { index: false } });
   });
 
-  it("counts the subscribed students and lists each name over its email in the API's order", async () => {
-    server.use(listCustomersAsAdminHandlers.success);
+  it("counts the subscribed students and lists each name over its email, newest enrolled first", async () => {
+    // Reversed, so the page's own sort decides the order.
+    answerWithCustomers(adminCustomers.toReversed());
 
     await renderPage();
 
@@ -59,6 +60,40 @@ describe("AdminStudentsPage", () => {
       "Ben Shawben@example.com1 courseCSS LayoutOct 28, 2026 · Un-enrolledLast enrolled Oct 28, 2026Unsubscribe",
     ]);
     expect(within(studentList).queryByText("Tal Ben")).not.toBeInTheDocument();
+  });
+
+  it("orders students by their newest enrollment, so a returning buyer lists first", async () => {
+    const [sam, noa] = adminCustomers;
+    const returningNoa = {
+      ...noa,
+      enrollments: [
+        { ...noa.enrollments[0], enrolledAt: "2026-11-20T10:05:00Z" },
+        { ...noa.enrollments[0], enrolledAt: "2026-08-01T10:05:00Z" },
+      ],
+    };
+    const unsubscribedSam = {
+      ...sam,
+      bulkEmailUnsubscribedAt: "2026-11-21T09:00:00Z",
+    };
+    const unsubscribedNoa = {
+      ...returningNoa,
+      bulkEmailUnsubscribedAt: "2026-11-21T09:00:00Z",
+    };
+    answerWithCustomers([sam, returningNoa, unsubscribedSam, unsubscribedNoa]);
+
+    await renderPage();
+
+    const studentList = screen.getByRole("list", { name: "Students (2)" });
+    expect(rowTextsOf(studentList).map((row) => row?.slice(0, 8))).toEqual([
+      "Noa Levi",
+      "Sam Orti",
+    ]);
+    const unsubscribedList = screen.getByRole("list", {
+      name: "Unsubscribed (2)",
+    });
+    expect(rowTextsOf(unsubscribedList).map((row) => row?.slice(0, 8))).toEqual(
+      ["Noa Levi", "Sam Orti"],
+    );
   });
 
   it("labels only the student with a suspended enrollment, in grey", async () => {
@@ -104,8 +139,8 @@ describe("AdminStudentsPage", () => {
       name: "Unsubscribed (2)",
     });
     expect(rowTextsOf(unsubscribedList)).toEqual([
-      "Lee Park (Suspended)lee@example.com1 courseIntro to TypeScriptOct 31, 2026 · SuspendedLast enrolled Oct 31, 2026Resubscribe",
       "Dana Cohendana@example.com2 coursesReact FundamentalsNov 2, 2026CSS LayoutSep 15, 2026Last enrolled Nov 2, 2026Resubscribe",
+      "Lee Park (Suspended)lee@example.com1 courseIntro to TypeScriptOct 31, 2026 · SuspendedLast enrolled Oct 31, 2026Resubscribe",
     ]);
   });
 
@@ -149,9 +184,9 @@ describe("AdminStudentsPage", () => {
     ).toEqual([
       "Sam Ortizsam@example.com3 coursesReact FundamentalsNov 10, 2026Intro to TypeScriptOct 3, 2026CSS LayoutSep 2, 2026Last enrolled Nov 10, 2026Resubscribe",
       "Noa Levinoa@example.com1 courseReact FundamentalsNov 7, 2026Last enrolled Nov 7, 2026Resubscribe",
+      "Dana Cohendana@example.com2 coursesReact FundamentalsNov 2, 2026CSS LayoutSep 15, 2026Last enrolled Nov 2, 2026Resubscribe",
       "Lee Park (Suspended)lee@example.com1 courseIntro to TypeScriptOct 31, 2026 · SuspendedLast enrolled Oct 31, 2026Resubscribe",
       "Ben Shawben@example.com1 courseCSS LayoutOct 28, 2026 · Un-enrolledLast enrolled Oct 28, 2026Resubscribe",
-      "Dana Cohendana@example.com2 coursesReact FundamentalsNov 2, 2026CSS LayoutSep 15, 2026Last enrolled Nov 2, 2026Resubscribe",
     ]);
   });
 

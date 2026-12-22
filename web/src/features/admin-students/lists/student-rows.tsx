@@ -3,6 +3,7 @@
 import { useVisitorTimeZone } from "@/features/courses/course-time/use-visitor-time-zone";
 import { StudentIdentity } from "@/features/admin-courses/course-view/students/student-fields";
 import { EnrolledCourseList } from "@/features/admin-students/enrolled-courses/enrolled-course-list";
+import { newestEnrollmentOf } from "@/features/admin-students/enrolled-courses/newest-enrollment";
 import { isInGoodStanding } from "@/features/admin-students/standing/student-standing";
 import { SubscriptionButton } from "@/features/admin-students/subscription/subscription-button";
 import type { AdminCustomer } from "@/lib/types";
@@ -20,8 +21,7 @@ function StudentCourseSummary({
   student: AdminCustomer;
   timeZone: string | undefined;
 }) {
-  // The API lists enrollments newest first.
-  const newestEnrollment = student.enrollments[0];
+  const newestEnrollment = newestEnrollmentOf(student);
   return (
     <div className="min-w-0 text-sm text-muted-foreground">
       <EnrolledCourseList
