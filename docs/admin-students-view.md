@@ -54,27 +54,10 @@ A commit line's fields (*Behaviours*, *New shared pieces*, *Files*, *Needs*, *Se
   - [x] **6a.** Developers format admin and shop dates from one shared file: one helper for a day ("Nov 9, 2026") and one for a date and time ("Jan 3, 2027, 9:00 AM"), so every page writes them alike.
   - [x] **6b.** The admin sees each student's course count and last enrolled date on the Students and Unsubscribed rows, stacked under the name on phones.
   - [x] **6c.** The admin opens a student's course count to see their courses, newest first, each with its day and any Suspended or Un-enrolled mark.
-- [ ] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
+- [x] **7. The admin sorts both student lists by newest enrolled, most courses, name or good standing.**
   - [x] **7a.** Developers find the "Sort by" menu in a shared folder. It takes each page's order names, so the Students page can reuse it.
   - [x] **7b.** The Students and Unsubscribed lists show the newest enrolled student first, and the page can put them in three other orders.
-  - [ ] **7c.** The admin picks an order from a "Sort by" menu beside the Students heading, and both student lists follow it. **Next**
-    - *Behaviours*:
-      - the menu reads "Newest enrolled first" on first load and after a reload.
-      - it sits beside "Students (n)" from `md`, and under it on phones.
-      - picking an order reorders the Students and Unsubscribed rows; Unfinished checkouts keep newest checkout first.
-      - typing a search narrows the rows and keeps the chosen order.
-      - Copy and Show addresses take the shown order, so a re-sort clears an earlier Copied note.
-      - with no students, no menu; with everyone unsubscribed, the menu shows and orders Unsubscribed.
-    - *New shared pieces*: none.
-    - *Files*:
-      - `web/src/features/admin-students/sort/` (the menu with this page's four labels, and its test)
-      - `web/src/features/admin-students/lists/students-overview.tsx` (new, browser-side: the heading with `studentsHeadingId`, the menu and the order state)
-      - [page.tsx](../web/src/app/admin/(signed-in)/students/page.tsx) (loads and frames only)
-      - [README.md](../README.md) *Status* (sorting built; "student sorting" leaves *Next*)
-      - folders: `lists/` grows to 9 files, `sort/` holds 4
-    - *Needs*: 7a, 7b.
-    - *Settled*: rows "The search text lives in the page's browser state" and "The sort orders every student before the search narrows them"; [admin-course-view.md](admin-course-view.md) rows "The Sort menu is shadcn's Base UI `select`" and "The chosen order lives in the page's browser state".
-    - *Done when*: `yarn --cwd web check:changed` passes and the milestone's journey is walked in `dev:mock`.
+  - [x] **7c.** The admin picks an order from a "Sort by" menu beside the Students heading, and both student lists follow it.
 
 ## Terms
 
@@ -462,30 +445,6 @@ Empty: "Students (0)", "No students yet.", no menu, no box, no Copy.
 
 - Size: 3 commits (7a to 7c) in the Status list, as the overview planned.
 - Test data: milestone 1's fixture, unchanged. Only Sam has more than one course, so in `dev:mock` Most courses first looks like the default; the order function's unit tests prove the difference with their own customers.
-- Design notes *(temporary)*:
-  - The order state lives in a new browser-side overview, which owns the h1 so the menu sits beside it. The page keeps the load, `connection()` and the frame.
-  - The overview sorts all students once, before the search lists split them, so the search code stays as is.
-  - The rank-then-newest comparer is written again, not shared with the course page: the shared part is one `||` expression over different types.
-  - No new browser test:
-    - jsdom drives Base UI's select, as the course page's tests do;
-    - the course page's spec already proves the shared menu fits a 400px phone;
-    - Next keeps browser state through `refresh()` ([use-router docs](../web/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/use-router.md)), which the search spec already shows for this page.
-- Flow *(temporary)*:
-
-```
-Admin opens /admin/students
-└── page loads customers, splits students / unfinished        existing (1d)
-    └── overview: heading + menu, order = newest              7c (default from 7b)
-        ├── no students → "No students yet.", no menu          existing, 7c
-        └── students put in the chosen order                   7b
-            └── search lists filter, order kept                existing (5c)
-                ├── Students rows + Copy, shown order          existing, 7c wiring
-                ├── Unsubscribed rows                          existing
-                └── Unfinished checkouts, newest checkout      existing (1e)
-Admin picks an order                                           7a (shared), 7c
-└── lists re-render; Unsubscribe's refresh keeps it; reload resets
-```
-
 - Done when: journey in `dev:mock` with `success`:
   - open `/admin/students` → Sam first;
   - pick Most courses first → Sam (3) first, then the rest newest enrolled first;
@@ -494,6 +453,10 @@ Admin picks an order                                           7a (shared), 7c
   - Unfinished checkouts keep their order throughout;
   - Unsubscribe Sam → the chosen order stays;
   - reload → back to Newest enrolled first.
+- Retro:
+  - Planned 3 commits (7a to 7c); shipped 3.
+  - Owner changes after using the page: not yet recorded.
+  - Rule friction: none recorded.
 
 ## Open questions
 

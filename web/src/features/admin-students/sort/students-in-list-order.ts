@@ -61,7 +61,8 @@ const compareListStudentsByOrder: Record<
 /**
  * A new list of the students in the chosen order; the input stays as it was.
  * Students who tie on every rule keep the given order, because the sort is
- * stable.
+ * stable. Every student needs at least one enrollment, because the newest
+ * enrolled rule reads it; `selectStudents` gives only such customers.
  */
 export function studentsInListOrder(
   students: readonly AdminCustomer[],
