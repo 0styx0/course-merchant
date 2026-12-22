@@ -10,6 +10,7 @@ Add an entry when a review or a decision accepts a known gap. Remove it when the
 - [ ] **Newsletter signup.**
 - [ ] **Discounted prices.**
 - [ ] **Dark admin palette.**
+- [ ] **Admin course list page.**
 
 ## Entries
 
@@ -71,3 +72,13 @@ Add an entry when a review or a decision accepts a known gap. Remove it when the
   - Add the dark tokens and switch the dark variant in `globals.css` to `prefers-color-scheme`. It costs about one commit plus walking every admin page in dark mode.
 - **Build it when:** the owner asks for it, after [course-page.md](course-page.md) milestone 1 has landed the light tokens.
 - **Where it matters:** `web/src/app/globals.css`, the admin pages.
+
+### Admin course list page
+
+- **What goes wrong:** the admin has no page that lists every course. They reach a course's page or edit page only by its address, and after signing in they land on New course instead of a list.
+- **How likely:** certain, from the first day the shop has more than one course.
+- **Today's handling:** the admin keeps the addresses of their courses. The API already answers `listCoursesAsAdmin` with every course, but nothing in the web calls it, and no mock serves it.
+- **Options:**
+  - A page at `/admin/courses` that lists each course with links to its admin page and edit page. It costs a new area with its own plan, a mock handler and a nav link.
+- **Build it when:** right after [admin-login.md](admin-login.md) ships, as the owner asked. Sign-in then lands on this page.
+- **Where it matters:** [admin-login.md](admin-login.md)'s first Decision row, [admin-course-view.md](admin-course-view.md) (the list links to the course page), [course-edit.md](course-edit.md), and the "missing image" item in [courses.md](courses.md).

@@ -284,7 +284,7 @@ Phone:     heading, then Sort, then a full-width Copy button
 ## Out of scope
 
 - Lifting a suspension.
-- The admin login form.
+- The admin login form ([admin-login.md](admin-login.md)).
 - The admin course list, built after this area; it links here and to the edit page.
 - Server-sent bulk email and a `mailto:` link.
 - A `--warning` colour token; it waits for its first reachable use.

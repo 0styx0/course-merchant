@@ -464,7 +464,7 @@ Empty: "Students (0)", "No students yet.", no menu, no box, no Copy.
 
 ## Out of scope
 
-- The admin login form and logout. The nav has no Sign out until the login form lands.
+- The admin login form and logout ([admin-login.md](admin-login.md)). The nav has no Sign out until the login form lands.
 - An admin course list.
 - Sending bulk email from the server, a newsletter, and an unsubscribe link in emails ([future-milestones.md](future-milestones.md) *Newsletter signup*).
 - A CSV export. The client sends from a mail app, not a mail service.

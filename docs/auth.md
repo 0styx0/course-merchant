@@ -73,9 +73,9 @@ Each step is one commit. Every step's tests are part of the step.
 | `API_BASE_URL` must be `https://` in production, except `localhost`, `127.0.0.1` and `[::1]`; the check lives in `validateApiBaseUrl`, called when `client.ts` loads | Admin tokens go in a header from the web server to the API; a plain-HTTP setting would send them readable. A startup error beats a silent leak. Same-machine http stays allowed for single-host setups | Always requiring https (breaks local `next start`); a note in the docs only |
 | Drop `403` from the contract | A logged-in caller is always an admin | Keeping a response that can't happen |
 
-## Follow-ups (not planned yet)
+## Follow-ups
 
-- Web login page (design decisions in [web.md](web.md)). Belongs with the web admin pages.
+- Web login page: planned in [admin-login.md](admin-login.md), which builds on these notes (other design decisions in [web.md](web.md)).
   - A server action stores the token in a `__Host-admin_session` cookie: `httpOnly; Secure; SameSite=Lax; Path=/`, with `Max-Age` matching `absoluteExpiresAt`. Logout deletes it with the same options it was set with (deleting by name alone drops `Secure`, and browsers then ignore it for a `__Host-` name).
   - Pass `Authorization` on each call (read from `cookies()`), never through shared module state; keep admin fetches uncached.
   - A `401` while a page renders only redirects to login, because cookies can't change during rendering; the stale cookie is replaced at the next login. A `401` inside an action may also delete the cookie.

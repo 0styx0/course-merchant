@@ -10,7 +10,7 @@ Keep this file current **in the same commit as the work**.
 - [x] API, admin: list, get, create (`POST`) and update (`PUT`).
 - [x] Web: home page with the course list, and the course page.
 - [x] Admin authentication: every admin route requires a login (see [auth.md](auth.md)).
-- [ ] Web admin pages. The create and edit pages are built, with description toolbar and image; the edit page has no status change yet, and there is no login form or admin course list.
+- [ ] Web admin pages. The create and edit pages are built, with description toolbar and image; the edit page has no status change yet, and there is no login form ([admin-login.md](admin-login.md)) or admin course list ([future-milestones.md](future-milestones.md)).
 - [ ] Estimated payout under the admin price field (payments step 8).
 - [ ] **Admin course view.** A page like the public course page, with a "Students" list underneath: each student's access, email status and payment, the "Refund owed" mark (`refundStatus`, payments step 7a) and an Un-enroll button (payments step 7d). Planned in [admin-course-view.md](admin-course-view.md) (6 milestones; milestones 1 to 5 are done, milestone 6 is **Next**).
 - [ ] **Course images** (design in *Course images* below):

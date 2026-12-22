@@ -239,7 +239,7 @@ Retro:
 
 - The admin course list and navigation to the edit page.
 - Drag-and-drop for the image (the native file input stays).
-- The web login.
+- The web login ([admin-login.md](admin-login.md)).
 - The payout estimate under the price.
 - A Playwright test comparing the image preview with the saved image.
 

@@ -21,7 +21,10 @@ Each doc has a status checklist (what's next), principles and decisions with rej
   - [docs/payments/email.md](docs/payments/email.md) — outbox, worker, templates, sender.
   - [docs/payments/refunds.md](docs/payments/refunds.md) — refunds, disputes, access, sweeper.
 - [docs/courses.md](docs/courses.md) — creating, editing and browsing courses: who sees what, `PUT` semantics, validation.
-- [docs/course-creation.md](docs/course-creation.md) — the admin "create course" page and its rich-text (Tiptap) description.- [docs/course-edit.md](docs/course-edit.md) — the admin "edit course" page: prefill, full PUT, schedule and price rules, image, status.- [docs/auth.md](docs/auth.md) — admin login, logout, sessions, the auth guard, the command that creates admins.
+- [docs/course-creation.md](docs/course-creation.md) — the admin "create course" page and its rich-text (Tiptap) description.
+- [docs/course-edit.md](docs/course-edit.md) — the admin "edit course" page: prefill, full PUT, schedule and price rules, image, status.
+- [docs/auth.md](docs/auth.md) — admin login, logout, sessions, the auth guard, the command that creates admins.
+- [docs/admin-login.md](docs/admin-login.md) — the web side of admin login: the login page, the session cookie, the sign-in check on admin pages and actions, Sign out, and the return to the asked-for page.
 - [docs/admin-course-view.md](docs/admin-course-view.md) — the admin page for one course: its details, the Students list, Un-enroll and Copy addresses.
 - [docs/admin-students-view.md](docs/admin-students-view.md) — the admin Students page: everyone the shop has an email for, copying buyers' addresses, Unsubscribe and Resubscribe, search, sorting, and the admin nav.
 - [docs/course-page.md](docs/course-page.md) — the public course page: buy panel, enrollment form, Stripe return page, site header and footer, times; matches [the wireframe](docs/wireframes/course-page.html).
