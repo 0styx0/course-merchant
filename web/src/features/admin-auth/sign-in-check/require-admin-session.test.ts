@@ -41,4 +41,18 @@ describe("requireAdminSession", () => {
       "redirected to /admin/login?next=%2Fadmin%2Fstudents",
     );
   });
+
+  it("returns the admin with no page address when the caller gives none", async () => {
+    stubAdminLoginCookie("tok");
+
+    await expect(requireAdminSession()).resolves.toEqual({ token: "tok" });
+  });
+
+  it("redirects to the plain login page when the caller gives no address", async () => {
+    stubAdminLoginCookie();
+
+    await expect(requireAdminSession()).rejects.toThrow(
+      /^redirected to \/admin\/login$/,
+    );
+  });
 });

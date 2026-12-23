@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { redirect } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ProblemDetails, Result } from "@/lib/types";
@@ -66,6 +67,21 @@ describe("useServerActionRun", () => {
     );
 
     await waitFor(() => expect(result.current.problem).toEqual(threwProblem));
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("shows no problem and skips onSuccess when the action redirects, so the router navigates", async () => {
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() => useServerActionRun(threwProblem));
+
+    await act(async () =>
+      result.current.runServerAction(async () => {
+        redirect("/admin/login");
+      }, onSuccess),
+    );
+
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    expect(result.current.problem).toBeNull();
     expect(onSuccess).not.toHaveBeenCalled();
   });
 

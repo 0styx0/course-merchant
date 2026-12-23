@@ -4,18 +4,41 @@ import { useState, useTransition } from "react";
 
 import type { ProblemDetails, Result } from "@/lib/types";
 
+import { isNextNavigationThrow } from "./is-next-navigation-throw";
+
 export type ShownProblem = Pick<ProblemDetails, "title" | "detail">;
 
-/** Runs the action and returns its API refusal, the fixed words when the call threw, or null on success. */
-async function problemFromRunningAction(
+/**
+ * How a run ended: the action succeeded, Next is navigating away (the action
+ * redirected), or there is a problem to show.
+ */
+type ActionRunOutcome =
+  | { kind: "succeeded" }
+  | { kind: "navigating" }
+  | { kind: "problem"; problem: ShownProblem };
+
+/** The outcome of a call that threw: Next's own navigation, or the fixed words. */
+function outcomeOfThrow(
+  error: unknown,
+  threwProblem: ShownProblem,
+): ActionRunOutcome {
+  if (isNextNavigationThrow(error)) return { kind: "navigating" };
+  return { kind: "problem", problem: threwProblem };
+}
+
+/** Runs the action and returns how it ended; an API refusal is its problem. */
+async function outcomeOfRunningAction(
   action: () => Promise<Result<unknown, ProblemDetails>>,
   threwProblem: ShownProblem,
-) {
+): Promise<ActionRunOutcome> {
   try {
     const result = await action();
-    return result.state === "failure" ? result.error : null;
-  } catch {
-    return threwProblem;
+    if (result.state === "failure") {
+      return { kind: "problem", problem: result.error };
+    }
+    return { kind: "succeeded" };
+  } catch (error) {
+    return outcomeOfThrow(error, threwProblem);
   }
 }
 
@@ -30,6 +53,15 @@ export function useServerActionRun(threwProblem: ShownProblem) {
   const [problem, setProblem] = useState<ShownProblem | null>(null);
 
   /**
+   * Calls `onSuccess` or shows the problem. When Next is navigating, the
+   * router shows the next page, so the run shows nothing.
+   */
+  function showRunOutcome(outcome: ActionRunOutcome, onSuccess: () => void) {
+    if (outcome.kind === "succeeded") onSuccess();
+    if (outcome.kind === "problem") setProblem(outcome.problem);
+  }
+
+  /**
    * Runs `action`; calls `onSuccess` (for example, closing a dialog) only when
    * it succeeds. Leave it out when the refreshed page shows the change alone.
    */
@@ -39,16 +71,11 @@ export function useServerActionRun(threwProblem: ShownProblem) {
   ) {
     setProblem(null);
     startTransition(async () => {
-      const problemToShow = await problemFromRunningAction(
-        action,
-        threwProblem,
-      );
+      const outcome = await outcomeOfRunningAction(action, threwProblem);
       // React drops the outer transition at the await, so without a second
       // one the dialog would close or show the problem before the refreshed
       // page arrives (React's useTransition docs).
-      startTransition(() =>
-        problemToShow === null ? onSuccess() : setProblem(problemToShow),
-      );
+      startTransition(() => showRunOutcome(outcome, onSuccess));
     });
   }
 

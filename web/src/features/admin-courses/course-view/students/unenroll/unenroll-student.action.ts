@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { actionResultAfterRefresh } from "@/lib/actions/action-result-after-refresh";
 import { isUuid } from "@/lib/ids/is-uuid";
 import type { ProblemDetails, Result } from "@/lib/types";
@@ -23,10 +24,12 @@ export async function unenrollStudentAction(
   courseId: string,
   customerId: string,
 ): Promise<UnenrollStudentResult> {
-  // Anyone can call a Server Action with anything, so check again here.
+  // Anyone can call a Server Action with anything, so check the sign-in
+  // first, then the ids again.
+  const signedInAdmin = await requireAdminSession();
   if (!isUuid(courseId) || !isUuid(customerId)) {
     return { state: "failure", error: invalidIdsProblem };
   }
-  const result = await revokeEnrollment(courseId, customerId);
+  const result = await revokeEnrollment(signedInAdmin, courseId, customerId);
   return actionResultAfterRefresh(result);
 }

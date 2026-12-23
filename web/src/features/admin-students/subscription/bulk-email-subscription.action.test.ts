@@ -1,12 +1,19 @@
 import { http } from "msw";
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bulkEmailUnsubscriptionUrl } from "@/mocks/handlers/admin-students/unsubscribe-customer-from-bulk-email";
 import { resubscribeCustomerToBulkEmailHandlers } from "@/mocks/handlers/admin-students/resubscribe-customer-to-bulk-email";
 import { unsubscribeCustomerFromBulkEmailHandlers } from "@/mocks/handlers/admin-students/unsubscribe-customer-from-bulk-email";
+import { unauthorizedResponse } from "@/mocks/handlers/admin-auth/unauthorized-response";
 import { problemResponse } from "@/mocks/problem-response";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import {
+  REDIRECT_SENTINEL,
+  stubRedirectToThrow,
+} from "@/test/stub-redirect-to-throw";
 
 import {
   resubscribeToBulkEmailAction,
@@ -17,6 +24,13 @@ import {
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// `stubRedirectToThrow` makes it throw, as the real `redirect` does to stop the action.
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+const TOKEN = "secret-admin-token";
 const customerId = "7c9e6679-7425-40de-944b-e07fc1f90ae7";
 const expectedPath = `/v1/admin/customers/${customerId}/bulk-email-unsubscription`;
 
@@ -35,7 +49,7 @@ type Direction = {
     customerId: string,
   ) => ReturnType<typeof unsubscribeFromBulkEmailAction>;
   method: "post" | "delete";
-  handlers: typeof unsubscribeCustomerFromBulkEmailHandlers;
+  handlers: typeof resubscribeCustomerToBulkEmailHandlers;
 };
 
 const directions: Direction[] = [
@@ -54,10 +68,14 @@ const directions: Direction[] = [
 ];
 
 function captureRequests(direction: Direction) {
-  const sent = { urls: [] as string[] };
+  const sent = {
+    urls: [] as string[],
+    authorizations: [] as (string | null)[],
+  };
   server.use(
     http[direction.method](bulkEmailUnsubscriptionUrl, ({ request }) => {
       sent.urls.push(new URL(request.url).pathname);
+      sent.authorizations.push(request.headers.get("Authorization"));
       return new Response(null, { status: 204 });
     }),
   );
@@ -66,6 +84,8 @@ function captureRequests(direction: Direction) {
 
 beforeEach(() => {
   vi.mocked(refresh).mockClear();
+  stubRedirectToThrow();
+  stubAdminLoginCookie(TOKEN);
 });
 
 describe.each(directions)("$name", (direction) => {
@@ -79,6 +99,52 @@ describe.each(directions)("$name", (direction) => {
 
     expect(sent.urls).toEqual([expectedPath]);
     expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("sends the token from the login cookie to the API", async () => {
+    const sent = captureRequests(direction);
+
+    await direction.run(customerId);
+
+    expect(sent.authorizations).toEqual([`Bearer ${TOKEN}`]);
+  });
+
+  // The malformed id shows the sign-in check runs before the id check.
+  it.each([
+    { signedOut: "no login cookie", token: undefined, id: customerId },
+    { signedOut: "an empty login cookie", token: "", id: customerId },
+    {
+      signedOut: "no login cookie and a malformed id",
+      token: undefined,
+      id: "not-a-uuid",
+    },
+  ])(
+    "sends a caller with $signedOut to the plain login page, with no API request",
+    async ({ token, id }) => {
+      stubAdminLoginCookie(token);
+      const sent = captureRequests(direction);
+
+      await expect(direction.run(id)).rejects.toThrow(REDIRECT_SENTINEL);
+
+      expect(redirect).toHaveBeenCalledExactlyOnceWith("/admin/login");
+      expect(sent.urls).toEqual([]);
+    },
+  );
+
+  it("sends the admin to the plain login page when the API answers UNAUTHORIZED, and keeps the cookie", async () => {
+    const cookieStore = stubAdminLoginCookie(TOKEN);
+    server.use(
+      http[direction.method](bulkEmailUnsubscriptionUrl, () =>
+        unauthorizedResponse(),
+      ),
+    );
+
+    await expect(direction.run(customerId)).rejects.toThrow(REDIRECT_SENTINEL);
+
+    expect(redirect).toHaveBeenCalledExactlyOnceWith("/admin/login");
+    expect(cookieStore.delete).not.toHaveBeenCalled();
+    expect(cookieStore.set).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("refuses a malformed id without a request or a refresh", async () => {

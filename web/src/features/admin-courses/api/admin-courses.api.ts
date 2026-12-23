@@ -62,15 +62,18 @@ export async function updateCourse(
 }
 
 export async function revokeEnrollment(
+  signedInAdmin: SignedInAdmin,
   courseId: string,
   customerId: string,
 ): Promise<Result<undefined, ProblemDetails>> {
-  return toResult(
-    await api.POST(
-      "/admin/courses/{courseId}/enrollments/{customerId}/revocation",
-      { params: { path: { courseId, customerId } } },
-    ),
+  const answer = await api.POST(
+    "/admin/courses/{courseId}/enrollments/{customerId}/revocation",
+    {
+      params: { path: { courseId, customerId } },
+      headers: makeAuthorizationHeaders(signedInAdmin),
+    },
   );
+  return toResultOrLogin(answer, signedInAdmin);
 }
 
 // The generated type calls the file a string; the serializer sends the real file.

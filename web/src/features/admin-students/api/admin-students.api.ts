@@ -2,7 +2,6 @@ import "server-only";
 
 import type { AdminCustomer, ProblemDetails, Result } from "@/lib/types";
 import { api } from "@/lib/api/client";
-import { toResult } from "@/lib/api/to-result";
 import {
   makeAuthorizationHeaders,
   type SignedInAdmin,
@@ -19,24 +18,29 @@ export async function listCustomersAsAdmin(
 }
 
 export async function unsubscribeCustomerFromBulkEmail(
+  signedInAdmin: SignedInAdmin,
   customerId: string,
 ): Promise<Result<undefined, ProblemDetails>> {
-  return toResult(
-    await api.POST("/admin/customers/{customerId}/bulk-email-unsubscription", {
+  const answer = await api.POST(
+    "/admin/customers/{customerId}/bulk-email-unsubscription",
+    {
       params: { path: { customerId } },
-    }),
+      headers: makeAuthorizationHeaders(signedInAdmin),
+    },
   );
+  return toResultOrLogin(answer, signedInAdmin);
 }
 
 export async function resubscribeCustomerToBulkEmail(
+  signedInAdmin: SignedInAdmin,
   customerId: string,
 ): Promise<Result<undefined, ProblemDetails>> {
-  return toResult(
-    await api.DELETE(
-      "/admin/customers/{customerId}/bulk-email-unsubscription",
-      {
-        params: { path: { customerId } },
-      },
-    ),
+  const answer = await api.DELETE(
+    "/admin/customers/{customerId}/bulk-email-unsubscription",
+    {
+      params: { path: { customerId } },
+      headers: makeAuthorizationHeaders(signedInAdmin),
+    },
   );
+  return toResultOrLogin(answer, signedInAdmin);
 }

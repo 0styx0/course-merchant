@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { actionResultAfterRefresh } from "@/lib/actions/action-result-after-refresh";
 import { isUuid } from "@/lib/ids/is-uuid";
 import type { ProblemDetails, Result } from "@/lib/types";
@@ -27,10 +28,12 @@ const invalidIdFailure: BulkEmailSubscriptionResult = {
 export async function unsubscribeFromBulkEmailAction(
   customerId: string,
 ): Promise<BulkEmailSubscriptionResult> {
-  // Anyone can call a Server Action with anything, so check again here.
+  // Anyone can call a Server Action with anything, so check the sign-in
+  // first, then the id again.
+  const signedInAdmin = await requireAdminSession();
   if (!isUuid(customerId)) return invalidIdFailure;
   return actionResultAfterRefresh(
-    await unsubscribeCustomerFromBulkEmail(customerId),
+    await unsubscribeCustomerFromBulkEmail(signedInAdmin, customerId),
   );
 }
 
@@ -41,9 +44,11 @@ export async function unsubscribeFromBulkEmailAction(
 export async function resubscribeToBulkEmailAction(
   customerId: string,
 ): Promise<BulkEmailSubscriptionResult> {
-  // Anyone can call a Server Action with anything, so check again here.
+  // Anyone can call a Server Action with anything, so check the sign-in
+  // first, then the id again.
+  const signedInAdmin = await requireAdminSession();
   if (!isUuid(customerId)) return invalidIdFailure;
   return actionResultAfterRefresh(
-    await resubscribeCustomerToBulkEmail(customerId),
+    await resubscribeCustomerToBulkEmail(signedInAdmin, customerId),
   );
 }

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { MOCK_API_BASE_URL } from "../../mock-api";
+import { unauthorizedResponse } from "../admin-auth/unauthorized-response";
 import {
   customerNotFoundResponse,
   customerUpdateErrorResponse,
@@ -31,4 +32,7 @@ export const unsubscribeCustomerFromBulkEmailHandlers = {
     customerNotFoundResponse(String(params.customerId)),
   ),
   error: http.post(bulkEmailUnsubscriptionUrl, customerUpdateErrorResponse),
+  unauthorized: http.post(bulkEmailUnsubscriptionUrl, () =>
+    unauthorizedResponse(),
+  ),
 };

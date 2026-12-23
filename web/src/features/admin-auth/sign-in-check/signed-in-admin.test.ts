@@ -17,6 +17,12 @@ describe("signed-in admin", () => {
     });
   });
 
+  it("holds only the token when the caller gives no page address", async () => {
+    stubAdminLoginCookie("tok");
+
+    await expect(readSignedInAdmin()).resolves.toEqual({ token: "tok" });
+  });
+
   it("returns undefined when there is no login cookie", async () => {
     await expect(readSignedInAdmin("/admin/students")).resolves.toBeUndefined();
   });

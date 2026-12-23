@@ -28,27 +28,11 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in.
   - [x] **2c.** The Students page needs a sign-in. It sends the admin's token, and a signed-out or expired admin lands on the login page.
   - [x] **2d.** New course, the course view and the edit page need a sign-in, and the course image answers 401 to a signed-out request.
-  - [ ] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words. **Next**
-    - *Behaviours*:
-      - no cookie → redirect to `/admin/login` before the id check, with no API request
-      - each call sends the token; API 401 → redirect to `/admin/login`, and the cookie stays
-      - the action-run hook recognises Next's redirect and shows no fixed words, while the router navigates
-      - other refusals and throws behave as today; checkout doesn't use this hook
-    - *New shared pieces*: `isNextNavigationThrow(error)`, built on [`unstable_rethrow`](../web/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/unstable_rethrow.md). The 2e and 2f hooks use it
-    - *Files*:
-      - [bulk-email-subscription.action.ts](../web/src/features/admin-students/subscription/bulk-email-subscription.action.ts)
-      - [unenroll-student.action.ts](../web/src/features/admin-courses/course-view/students/unenroll/unenroll-student.action.ts)
-      - [admin-students.api.ts](../web/src/features/admin-students/api/admin-students.api.ts) and [admin-courses.api.ts](../web/src/features/admin-courses/api/admin-courses.api.ts) (the three calls)
-      - [use-server-action-run.ts](../web/src/lib/actions/use-server-action-run.ts), plus the new helper in `web/src/lib/actions/` (still under the folder limit)
-      - mock: an `unauthorized` scenario on unsubscribe
-      - a browser test in `sign-in-check.spec.ts`: press Unsubscribe → login page
-    - *Needs*: 2c
-    - *Settled*: the decision rows on the sign-in check and on a 401 inside an action
-    - *Done when*: the tests pass, and the browser test shows the login page with no "couldn't reach" words
-  - [ ] **2f.** Saving a new or edited course and uploading its image need a sign-in, and a 401 lands on the login page.
+  - [x] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words.
+  - [ ] **2f.** Saving a new or edited course and uploading its image need a sign-in, and a 401 lands on the login page. **Next**
     - *Behaviours*:
       - create, retry-draft, save-edited and upload follow 2e's rules, with the check before the form schema
-      - the save-steps hook recognises the redirect and shows no thrown-step words
+      - the save-steps hook recognises the redirect with [`isNextNavigationThrow`](../web/src/lib/actions/is-next-navigation-throw.ts) and shows no thrown-step words
     - *New shared pieces*: none
     - *Files*:
       - [create-course.action.ts](../web/src/features/admin-courses/save-course/create/create-course.action.ts)
@@ -241,7 +225,7 @@ The login page has no empty state, since a form is never empty. Its other states
 - Size: 7 commits, all in `web/` (2a to 2g in *Status*), against the overview's 4 to 5:
   - the owner added the login-words commit (2a);
   - every wrapper's signature changes, so pages and actions split into groups under the 6-file cap.
-- Risk: Next navigates and then rejects a called action's promise when the action redirects. This is read from Next's source, not run. The unit test and the browser test in 2e show it.
+- Risk: Next navigates and then rejects a called action's promise when the action redirects. The 2e browser test shows it running.
 - Test data:
   - an `unauthorized` (401) scenario for `listCustomersAsAdmin` (2c) and for unsubscribe (2e), both built on one `unauthorizedResponse()`;
   - a `noProblemBody` scenario for `createAdminSession` (2a);
