@@ -1,9 +1,9 @@
 import { toResult, type ApiAnswer } from "@/lib/api/to-result";
-import { redirectToLogin } from "./require-admin-session";
+import { redirectToLogin } from "./redirect-to-login";
 import type { SignedInAdmin } from "./signed-in-admin";
 
 /** `toResult`, except an UNAUTHORIZED problem sends the admin to the login page. */
-export function toAdminResult<T>(
+export function toResultOrLogin<T>(
   answer: ApiAnswer<T>,
   signedInAdmin: SignedInAdmin,
 ) {

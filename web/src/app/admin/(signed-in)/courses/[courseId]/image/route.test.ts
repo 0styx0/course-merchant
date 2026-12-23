@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { draftedAdminCourse } from "@/mocks/fixtures/admin-courses";
 import { mockCourseImageBytes } from "@/mocks/fixtures/mock-course-image";
@@ -10,13 +10,18 @@ import {
   courseImageAsAdminSuccess,
   courseImageAsAdminUrl,
 } from "@/mocks/handlers/admin-courses/get-course-image-as-admin";
+import { unauthorizedResponse } from "@/mocks/handlers/admin-auth/unauthorized-response";
 import { problemResponse } from "@/mocks/problem-response";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
 
 import { GET } from "./route";
 
 // Its default export throws outside a React Server Component build
 vi.mock("server-only", () => ({}));
+
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
 
 const courseId = draftedAdminCourse.id;
 
@@ -27,6 +32,10 @@ function requestImageOf(id: string): Promise<Response> {
 }
 
 describe("GET /admin/courses/[courseId]/image", () => {
+  beforeEach(() => {
+    stubAdminLoginCookie("tok");
+  });
+
   it("serves the stored image as private, revalidated WebP", async () => {
     server.use(courseImageAsAdminSuccess);
 
@@ -98,6 +107,51 @@ describe("GET /admin/courses/[courseId]/image", () => {
     await expect(requestImageOf(courseId)).rejects.toMatchObject({
       name: "TypeError",
       message: "Failed to fetch",
+    });
+  });
+
+  describe("sign-in check", () => {
+    function captureImageRequestHeaders() {
+      const requestHeaders: Headers[] = [];
+      server.use(
+        http.get(courseImageAsAdminUrl, ({ request }) => {
+          requestHeaders.push(request.headers);
+          return new HttpResponse(mockCourseImageBytes);
+        }),
+      );
+      return requestHeaders;
+    }
+
+    it.each([courseId, "not-a-uuid"])(
+      "answers an empty 401 with no API request when signed out, for id %s",
+      async (id) => {
+        stubAdminLoginCookie();
+        const requestHeaders = captureImageRequestHeaders();
+
+        const response = await requestImageOf(id);
+
+        expect(response.status).toBe(401);
+        expect(await response.text()).toBe("");
+        expect(requestHeaders).toHaveLength(0);
+      },
+    );
+
+    it("sends the token from the login cookie to the API", async () => {
+      const requestHeaders = captureImageRequestHeaders();
+
+      await requestImageOf(courseId);
+
+      expect(requestHeaders).toHaveLength(1);
+      expect(requestHeaders[0].get("Authorization")).toBe("Bearer tok");
+    });
+
+    it("answers an empty 401, not a redirect or 502, when the API answers UNAUTHORIZED", async () => {
+      server.use(http.get(courseImageAsAdminUrl, () => unauthorizedResponse()));
+
+      const response = await requestImageOf(courseId);
+
+      expect(response.status).toBe(401);
+      expect(await response.text()).toBe("");
     });
   });
 });

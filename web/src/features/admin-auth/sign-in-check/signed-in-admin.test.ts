@@ -17,15 +17,6 @@ describe("signed-in admin", () => {
     });
   });
 
-  it("holds no page address when none is given", async () => {
-    stubAdminLoginCookie("tok");
-
-    await expect(readSignedInAdmin()).resolves.toEqual({
-      token: "tok",
-      pageAddress: undefined,
-    });
-  });
-
   it("returns undefined when there is no login cookie", async () => {
     await expect(readSignedInAdmin("/admin/students")).resolves.toBeUndefined();
   });

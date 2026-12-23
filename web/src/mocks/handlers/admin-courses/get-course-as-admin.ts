@@ -90,3 +90,16 @@ export const getCourseAsAdminHandlers = {
   invalidId: adminCourseByIdInvalidId,
   error: adminCourseByIdError,
 };
+
+/**
+ * A handler that answers with `course` and a list that fills with the headers
+ * of each request it receives, so a test can check what the page sent.
+ */
+export function makeHeaderRecordingCourseHandler(course: AdminCourse) {
+  const requestHeaders: Headers[] = [];
+  const handler = http.get(adminCourseByIdUrl, ({ request }) => {
+    requestHeaders.push(request.headers);
+    return HttpResponse.json(course);
+  });
+  return { handler, requestHeaders };
+}

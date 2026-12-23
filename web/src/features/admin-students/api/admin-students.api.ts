@@ -7,7 +7,7 @@ import {
   makeAuthorizationHeaders,
   type SignedInAdmin,
 } from "@/features/admin-auth/sign-in-check/signed-in-admin";
-import { toAdminResult } from "@/features/admin-auth/sign-in-check/to-admin-result";
+import { toResultOrLogin } from "@/features/admin-auth/sign-in-check/to-result-or-login";
 
 export async function listCustomersAsAdmin(
   signedInAdmin: SignedInAdmin,
@@ -15,7 +15,7 @@ export async function listCustomersAsAdmin(
   const answer = await api.GET("/admin/customers", {
     headers: makeAuthorizationHeaders(signedInAdmin),
   });
-  return toAdminResult(answer, signedInAdmin);
+  return toResultOrLogin(answer, signedInAdmin);
 }
 
 export async function unsubscribeCustomerFromBulkEmail(

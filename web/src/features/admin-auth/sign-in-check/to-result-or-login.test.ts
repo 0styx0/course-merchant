@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { toAdminResult } from "./to-admin-result";
+import { toResultOrLogin } from "./to-result-or-login";
 
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((address: string) => {
@@ -18,7 +18,7 @@ function problemAnswer(status: number, code: string) {
   };
 }
 
-describe("toAdminResult", () => {
+describe("toResultOrLogin", () => {
   beforeEach(() => {
     vi.mocked(redirect).mockClear();
   });
@@ -26,7 +26,7 @@ describe("toAdminResult", () => {
   it("returns a success like toResult does", () => {
     const answer = { data: { ok: true }, response: new Response(null) };
 
-    expect(toAdminResult(answer, signedInAdmin)).toEqual({
+    expect(toResultOrLogin(answer, signedInAdmin)).toEqual({
       state: "success",
       data: { ok: true },
     });
@@ -34,13 +34,13 @@ describe("toAdminResult", () => {
 
   it("redirects to login with the page address on an UNAUTHORIZED problem", () => {
     expect(() =>
-      toAdminResult(problemAnswer(401, "UNAUTHORIZED"), signedInAdmin),
+      toResultOrLogin(problemAnswer(401, "UNAUTHORIZED"), signedInAdmin),
     ).toThrow("redirected to /admin/login?next=%2Fadmin%2Fstudents");
   });
 
   it("returns a 401 with another code as a failure, with no redirect", () => {
     expect(
-      toAdminResult(problemAnswer(401, "INVALID_CREDENTIALS"), signedInAdmin),
+      toResultOrLogin(problemAnswer(401, "INVALID_CREDENTIALS"), signedInAdmin),
     ).toEqual({
       state: "failure",
       error: { title: "Title", detail: "Detail", code: "INVALID_CREDENTIALS" },
@@ -50,7 +50,10 @@ describe("toAdminResult", () => {
 
   it("returns another problem as a failure, with no redirect", () => {
     expect(
-      toAdminResult(problemAnswer(500, "INTERNAL_SERVER_ERROR"), signedInAdmin),
+      toResultOrLogin(
+        problemAnswer(500, "INTERNAL_SERVER_ERROR"),
+        signedInAdmin,
+      ),
     ).toMatchObject({ state: "failure" });
     expect(redirect).not.toHaveBeenCalled();
   });
@@ -62,7 +65,7 @@ describe("toAdminResult", () => {
     });
     const answer = { error: "plain text", response };
 
-    expect(() => toAdminResult(answer, signedInAdmin)).toThrow(
+    expect(() => toResultOrLogin(answer, signedInAdmin)).toThrow(
       /without a problem body/,
     );
   });

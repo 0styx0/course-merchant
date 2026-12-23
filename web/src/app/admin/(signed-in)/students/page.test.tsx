@@ -12,6 +12,10 @@ import { MOCK_API_BASE_URL } from "@/mocks/mock-api";
 import { ApiAnswerWithoutProblemError } from "@/lib/api/to-result";
 import { server } from "@/mocks/server";
 import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import {
+  REDIRECT_SENTINEL,
+  stubRedirectToThrow,
+} from "@/test/stub-redirect-to-throw";
 import AdminStudentsPage, { metadata } from "./page";
 
 // Its default export throws outside a React Server Component build
@@ -23,13 +27,8 @@ vi.mock("next/server", () => ({ connection: vi.fn() }));
 // The cookie store comes from `stubAdminLoginCookie`.
 vi.mock("next/headers");
 
-// The real `redirect` throws to stop the page, so this one does too.
-const REDIRECT_SENTINEL = "redirect stopped the page";
-vi.mock("next/navigation", () => ({
-  redirect: vi.fn(() => {
-    throw new Error(REDIRECT_SENTINEL);
-  }),
-}));
+// `stubRedirectToThrow` makes it throw, as the real `redirect` does to stop the page.
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 const LOGIN_ADDRESS = "/admin/login?next=%2Fadmin%2Fstudents";
 const TOKEN = "secret-admin-token";
@@ -57,7 +56,7 @@ async function renderPage() {
 
 describe("AdminStudentsPage", () => {
   beforeEach(() => {
-    vi.mocked(redirect).mockClear();
+    stubRedirectToThrow();
     stubAdminLoginCookie(TOKEN);
   });
 

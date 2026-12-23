@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { ProblemAlert } from "@/components/problem-alert";
+import { adminCourseViewPath } from "@/features/admin-courses/addresses/admin-course-path";
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { CourseAdminPanel } from "@/features/admin-courses/course-view/course-admin-panel";
 import { AdminCourseImage } from "@/features/admin-courses/course-view/admin-course-image";
 import { StudentList } from "@/features/admin-courses/course-view/students/student-list";
@@ -49,7 +51,10 @@ export default async function AdminCoursePage({
   params,
 }: AdminCoursePageProps) {
   const { courseId } = await params;
-  const result = await getAdminCourseOrNotFound(courseId);
+  const signedInAdmin = await requireAdminSession(
+    adminCourseViewPath(courseId),
+  );
+  const result = await getAdminCourseOrNotFound(signedInAdmin, courseId);
   const renderMs = readRequestTime();
 
   return (

@@ -9,6 +9,11 @@ import type {
 } from "@/lib/types";
 import { api } from "@/lib/api/client";
 import { toResult } from "@/lib/api/to-result";
+import {
+  makeAuthorizationHeaders,
+  type SignedInAdmin,
+} from "@/features/admin-auth/sign-in-check/signed-in-admin";
+import { toResultOrLogin } from "@/features/admin-auth/sign-in-check/to-result-or-login";
 
 export type SaveCourseResult = Result<AdminCourse, ProblemDetails>;
 
@@ -19,21 +24,26 @@ export async function createCourse(
 }
 
 export async function getCourseAsAdmin(
+  signedInAdmin: SignedInAdmin,
   courseId: string,
 ): Promise<SaveCourseResult> {
-  return toResult(
-    await api.GET("/admin/courses/{courseId}", {
-      params: { path: { courseId } },
-    }),
-  );
+  const answer = await api.GET("/admin/courses/{courseId}", {
+    params: { path: { courseId } },
+    headers: makeAuthorizationHeaders(signedInAdmin),
+  });
+  return toResultOrLogin(answer, signedInAdmin);
 }
 
+// Keeps `toResult`, not `toResultOrLogin`: the browser loads this as an image,
+// so the route answers 401 itself and a redirect would fetch the login page as a picture.
 export async function getCourseImageAsAdmin(
+  adminToken: Pick<SignedInAdmin, "token">,
   courseId: string,
 ): Promise<Result<ArrayBuffer, ProblemDetails>> {
   return toResult(
     await api.GET("/admin/courses/{courseId}/image", {
       params: { path: { courseId } },
+      headers: makeAuthorizationHeaders(adminToken),
       parseAs: "arrayBuffer",
     }),
   );

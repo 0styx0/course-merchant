@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { CreateCourseForm } from "@/features/admin-courses/create-course/create-course-form";
 
 export const metadata: Metadata = {
@@ -7,7 +8,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function NewCoursePage() {
+export default async function NewCoursePage() {
+  await requireAdminSession("/admin/courses/new");
+
   // The list is built here so the server and the browser render the same one.
   const timeZones = Intl.supportedValuesOf("timeZone");
 

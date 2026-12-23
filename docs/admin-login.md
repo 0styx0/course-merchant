@@ -27,26 +27,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2a.** The login page says "The server had a problem" when the API answers an error without giving a reason, and keeps "Can't reach the server" for a network failure or timeout.
   - [x] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in.
   - [x] **2c.** The Students page needs a sign-in. It sends the admin's token, and a signed-out or expired admin lands on the login page.
-  - [ ] **2d.** New course, the course view and the edit page need a sign-in, and the course image answers 401 to a signed-out request. **Next**
-    - *Behaviours*:
-      - no cookie redirects with the page's address as `next`: `/admin/courses/new`, `/admin/courses/<id>` or `/admin/courses/<id>/edit`
-        - edit drops `?saved=draft`, so a return never shows "Saved as a draft" again
-      - with a cookie, New course renders with no API request
-      - with a cookie, the course read sends the token; a 401 redirects; an unknown course still shows 404
-      - image route: no cookie → an empty 401 with no API request
-      - image route: API `UNAUTHORIZED` → 401, not 502; its other answers are unchanged
-    - *New shared pieces*: none
-    - *Files*:
-      - `web/src/app/admin/(signed-in)/courses/new/page.tsx`
-      - `web/src/app/admin/(signed-in)/courses/[courseId]/page.tsx`
-      - `web/src/app/admin/(signed-in)/courses/[courseId]/edit/page.tsx`
-      - [get-admin-course-or-not-found.ts](../web/src/features/admin-courses/api/get-admin-course-or-not-found.ts)
-      - [admin-courses.api.ts](../web/src/features/admin-courses/api/admin-courses.api.ts) (the get and image calls)
-      - `web/src/app/admin/(signed-in)/courses/[courseId]/image/route.ts`
-    - *Needs*: 2c
-    - *Settled*: the decision rows on the sign-in check and the image route
-    - *Done when*: the tests pass, and `dev:mock` with no cookie shows the login page for each of the three pages
-  - [ ] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words.
+  - [x] **2d.** New course, the course view and the edit page need a sign-in, and the course image answers 401 to a signed-out request.
+  - [ ] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words. **Next**
     - *Behaviours*:
       - no cookie → redirect to `/admin/login` before the id check, with no API request
       - each call sends the token; API 401 → redirect to `/admin/login`, and the cookie stays
@@ -192,7 +174,7 @@ The login page has no empty state, since a form is never empty. Its other states
 | The login page shows the admin wordmark with no links (revisit after use) | Every admin link needs a sign-in. "· Admin" tells the owner where they are | The admin nav (its links bounce back to login; none); the public header (shop links; low) |
 | After a refused try the email stays and the password empties | Retyping the email is friction. Keeping the password would send it back to the browser | Keep both (password in page state; low); keep neither (more typing; none) |
 | The login form builds its fields and button from shadcn's `Field`, `Input` and `Button` | Login has no field messages, hints or retry words, so the checkout's pieces would bring unused props and checkout names | Moving `CheckoutTextField` and `SendButton` to `components/form/` with generic props (a refactor commit, and that folder is at 10 files; medium) |
-| `requireAdminSession(pageAddress?)` returns the signed-in admin (token and page address). Every admin wrapper takes it first and, through `toAdminResult`, redirects to login on `UNAUTHORIZED` | TypeScript refuses an admin call that skipped the check, and the 401 redirect knows the page's address from one place | Each wrapper reads the cookie itself (a skipped check compiles, and every call site repeats the redirect; low) |
+| `requireAdminSession(pageAddress?)` returns the signed-in admin (token and page address). Every admin wrapper takes it first and, through `toResultOrLogin`, redirects to login on `UNAUTHORIZED` | TypeScript refuses an admin call that skipped the check, and the 401 redirect knows the page's address from one place | Each wrapper reads the cookie itself (a skipped check compiles, and every call site repeats the redirect; low) |
 | A 401 inside an action redirects to `/admin/login` and keeps the cookie | Milestone 3 builds the delete with matching options. The next sign-in replaces a stale cookie, and the login page never redirects on a cookie, so nothing loops | Deleting it now (builds milestone 3's helper early; low) |
 | The image route answers 401 when there is no cookie or the API answers `UNAUTHORIZED` | The browser loads it as an image, so a redirect would fetch the login page's HTML as a picture | Redirect (same broken image, plus a login page render; none) |
 | An API error with no problem body shows "The server had a problem. It answered without saying what went wrong…" on the login page, apart from "Can't reach the server" (revisit after use) | The owner can tell an API bug from a network outage | One message for both (today's; none) |
@@ -276,11 +258,11 @@ The login page has no empty state, since a form is never empty. Its other states
 
 ### Design notes *(temporary)*
 
-- Boundaries: the check, `toAdminResult` and the cookie read live in `features/admin-auth/`. The wrappers import them, and `lib/api/` stays free of login code.
+- Boundaries: the check, `toResultOrLogin` and the cookie read live in `features/admin-auth/`. The wrappers import them, and `lib/api/` stays free of login code.
 - Token safety:
   - the signed-in admin stays in server code, and no client component prop receives it (pinned by the 2c page test);
   - actions read the cookie themselves, and never take a token from the browser.
-- Pages redirect from `toAdminResult`, the way `getAdminCourseOrNotFound` calls `notFound()`. No server-side `try` wraps an admin wrapper.
+- Pages redirect from `toResultOrLogin`, the way `getAdminCourseOrNotFound` calls `notFound()`. No server-side `try` wraps an admin wrapper.
 - Client hooks:
   - Next 16 navigates, then rejects the called action's promise with the redirect ([server-action-reducer.js](../web/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js));
   - `use-save-steps` runs from `handleSubmit`, outside a transition, so rethrowing there would become an unhandled rejection;
@@ -312,7 +294,7 @@ Admin opens an admin page
 │       ├── New course: renders, no API request          2d
 │       └── wrapper sends Bearer token                   2c / 2d
 │           ├── 2xx → page                               existing
-│           ├── 401 UNAUTHORIZED → /admin/login?next=…   2c (toAdminResult)
+│           ├── 401 UNAUTHORIZED → /admin/login?next=…   2c (toResultOrLogin)
 │           └── other problem / no answer → as today     existing
 Browser loads a course image
 ├── readSignedInAdmin: none → 401, no API request        2d

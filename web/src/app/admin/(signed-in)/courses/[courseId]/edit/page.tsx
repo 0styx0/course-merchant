@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { ProblemAlert } from "@/components/problem-alert";
+import { editCoursePath } from "@/features/admin-courses/addresses/admin-course-path";
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { isShownInShop } from "@/features/admin-courses/shop-visibility/is-shown-in-shop";
 import { EditCourseForm } from "@/features/admin-courses/edit-course/edit-course-form";
 import { toEditFormPrefill } from "@/features/admin-courses/edit-course/edit-form-prefill";
@@ -41,7 +43,9 @@ export default async function EditCoursePage({
 }: EditCoursePageProps) {
   const { courseId } = await params;
   const { saved } = await searchParams;
-  const result = await getAdminCourseOrNotFound(courseId);
+  // The address leaves out `?saved=draft`, so a return never shows the note again.
+  const signedInAdmin = await requireAdminSession(editCoursePath(courseId));
+  const result = await getAdminCourseOrNotFound(signedInAdmin, courseId);
 
   if (result.state === "failure") {
     return (

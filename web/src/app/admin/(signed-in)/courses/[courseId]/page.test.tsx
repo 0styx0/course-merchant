@@ -1,21 +1,42 @@
 import { render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { redirect } from "next/navigation";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   adminCourseWithEnrollment,
   adminCourseWithImage,
 } from "@/mocks/fixtures/admin-courses";
-import { getCourseAsAdminHandlers } from "@/mocks/handlers/admin-courses/get-course-as-admin";
+import {
+  getCourseAsAdminHandlers,
+  makeHeaderRecordingCourseHandler,
+} from "@/mocks/handlers/admin-courses/get-course-as-admin";
 import { MOCK_API_BASE_URL } from "@/mocks/mock-api";
+import { unauthorizedResponse } from "@/mocks/handlers/admin-auth/unauthorized-response";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import {
+  REDIRECT_SENTINEL,
+  stubRedirectToThrow,
+} from "@/test/stub-redirect-to-throw";
 import AdminCoursePage, { metadata } from "./page";
 
 // Its default export throws outside a React Server Component build
 vi.mock("server-only", () => ({}));
 
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// `stubRedirectToThrow` makes it throw, as the real `redirect` does to stop the page.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  redirect: vi.fn(),
+}));
+
 const NOT_FOUND_DIGEST = "NEXT_HTTP_ERROR_FALLBACK;404";
 const courseId = adminCourseWithEnrollment.id;
+const LOGIN_ADDRESS = `/admin/login?next=%2Fadmin%2Fcourses%2F${courseId}`;
+const TOKEN = "secret-admin-token";
 
 async function renderPage() {
   const page = await AdminCoursePage({
@@ -25,6 +46,11 @@ async function renderPage() {
 }
 
 describe("AdminCoursePage", () => {
+  beforeEach(() => {
+    stubRedirectToThrow();
+    stubAdminLoginCookie(TOKEN);
+  });
+
   it("names the tab Course details and asks search engines not to index the page", () => {
     expect(metadata).toEqual({
       title: "Course details",
@@ -40,12 +66,10 @@ describe("AdminCoursePage", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: adminCourseWithEnrollment.name,
+        name: "React Fundamentals",
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(adminCourseWithEnrollment.summary),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Learn React")).toBeInTheDocument();
     expect(screen.getByText("Three small apps")).toBeInTheDocument();
     // jsdom draws the cards and the table both; the table is one to look in.
     const studentTable = within(screen.getByRole("table"));
@@ -138,4 +162,43 @@ describe("AdminCoursePage", () => {
       await expect(renderPage()).rejects.toThrow(NOT_FOUND_DIGEST);
     },
   );
+
+  describe("sign-in check", () => {
+    it("sends a signed-out admin to the login page, with no API request", async () => {
+      stubAdminLoginCookie();
+      const { handler, requestHeaders } = makeHeaderRecordingCourseHandler(
+        adminCourseWithEnrollment,
+      );
+      server.use(handler);
+
+      await expect(renderPage()).rejects.toThrow(REDIRECT_SENTINEL);
+
+      expect(redirect).toHaveBeenCalledExactlyOnceWith(LOGIN_ADDRESS);
+      expect(requestHeaders).toHaveLength(0);
+    });
+
+    it("sends the token from the login cookie to the API", async () => {
+      const { handler, requestHeaders } = makeHeaderRecordingCourseHandler(
+        adminCourseWithEnrollment,
+      );
+      server.use(handler);
+
+      await renderPage();
+
+      expect(requestHeaders).toHaveLength(1);
+      expect(requestHeaders[0].get("Authorization")).toBe(`Bearer ${TOKEN}`);
+    });
+
+    it("sends the admin to the login page when the API answers UNAUTHORIZED", async () => {
+      server.use(
+        http.get(`${MOCK_API_BASE_URL}/v1/admin/courses/:courseId`, () =>
+          unauthorizedResponse(),
+        ),
+      );
+
+      await expect(renderPage()).rejects.toThrow(REDIRECT_SENTINEL);
+
+      expect(redirect).toHaveBeenCalledExactlyOnceWith(LOGIN_ADDRESS);
+    });
+  });
 });
