@@ -278,6 +278,8 @@ The public never sees an enrollment count, in any format. Admin shows it.
 | Free form submit | `Email me the link →` |
 | Loading (paid) | `Opening payment…` |
 | Loading (free) | `Sending…` |
+| Admin login submit | `Sign in →` |
+| Loading (admin login) | `Signing in…` |
 | Payment failure | `Try again →` |
 | After "check your email" | *no button* |
 | Ended course | *no buy button*; the line `This course has ended.` plus a ghost `See current courses →` |

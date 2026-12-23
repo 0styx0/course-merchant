@@ -2,6 +2,11 @@ import type { ReactNode } from "react";
 
 import { AdminHeader } from "@/features/site-layout/header/admin-header";
 
+const ADMIN_DESTINATIONS = [
+  { href: "/admin/courses/new", label: "New course" },
+  { href: "/admin/students", label: "Students" },
+];
+
 // Each admin page renders its own <main>, so this layout adds only the header.
 export default function AdminSignedInLayout({
   children,
@@ -10,7 +15,7 @@ export default function AdminSignedInLayout({
 }) {
   return (
     <>
-      <AdminHeader />
+      <AdminHeader destinations={ADMIN_DESTINATIONS} />
       {children}
     </>
   );

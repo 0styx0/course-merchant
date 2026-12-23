@@ -21,25 +21,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
 
 - [ ] **1. The admin signs in.** The admin opens the login page, enters email and password, and lands on the new-course page. A wrong password or a lockout shows the API's message.
   - [x] **1a.** The Next server can sign the admin in: it sends the email and password to the API, keeps the token in the login cookie, and sends the admin to New course. Nothing calls it yet; 1b's form will.
-  - [ ] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page. **Next**
-    - *Behaviours*:
-      - the page renders its own `<main>` with the wordmark header (no links, no ☰), the heading `Sign in.`, Email, Password and `Sign in →`;
-      - a refusal shows `ProblemAlert` above the fields, keeps the email and empties the password;
-      - while it waits, the button reads `Signing in…` with `aria-busy`, and a second press sends nothing, because each try counts toward the API's limit of 5;
-      - the fields use `autoComplete` `username` and `current-password`, and the form has `noValidate`;
-      - the page reads no cookie, so a stale one can't loop it to an admin page;
-      - the signed-in admin pages still show New course and Students in the header and the phone sheet.
-    - *New shared pieces*: none
-    - *Files*:
-      - `web/src/app/admin/login/page.tsx` (title `Sign in`, `robots: { index: false }`)
-      - `web/src/features/admin-auth/sign-in/sign-in-form.tsx` (shadcn `Field`, `Input` and `Button`; form twin [enroll-form.tsx](../web/src/features/checkout/enroll-button/enroll-form.tsx))
-      - [header-nav.tsx](../web/src/features/site-layout/header/header-nav.tsx) (draws ☰ only when there are links)
-      - [admin-header.tsx](../web/src/features/site-layout/header/admin-header.tsx) (takes its links as a prop)
-      - [layout.tsx](../web/src/app/admin/(signed-in)/layout.tsx) (passes New course and Students)
-      - [style-guide.md](style-guide.md) section 9 (rows `Admin login submit` → `Sign in →` and `Loading (admin login)` → `Signing in…`)
-    - *Settled*: the Decisions rows on the login header, the kept email and the shadcn pieces.
-    - *Done when*: unit tests for the form, the page and the header pass, and the `dev:mock` journey in Step 1's *Done when* shows each screen.
-  - [ ] **1c.** A browser test signs in through the form, and the docs stop saying the web has no login.
+  - [x] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page.
+  - [ ] **1c.** A browser test signs in through the form, and the docs stop saying the web has no login. **Next**
     - *Behaviours*:
       - the test fills the form, lands on `/admin/courses/new`, and finds the cookie with `httpOnly`, `Secure` and `SameSite=Lax`.
     - *New shared pieces*: none

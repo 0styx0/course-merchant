@@ -3,6 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminHeader } from "./admin-header";
+import type { NavDestination } from "./phone-menu";
+
+const DESTINATIONS: NavDestination[] = [
+  { href: "/admin/courses/new", label: "New course" },
+  { href: "/admin/students", label: "Students" },
+];
 
 // usePathname returns null outside Next's router, so tests start there.
 let currentPathname: string | null = null;
@@ -10,6 +16,10 @@ let currentPathname: string | null = null;
 vi.mock("next/navigation", () => ({
   usePathname: () => currentPathname,
 }));
+
+function renderHeader(destinations: NavDestination[] = DESTINATIONS) {
+  return render(<AdminHeader destinations={destinations} />);
+}
 
 function banner() {
   return screen.getByRole("banner");
@@ -21,7 +31,7 @@ describe("AdminHeader", () => {
   });
 
   it("shows the site name and Admin as plain text, not a link", () => {
-    render(<AdminHeader />);
+    renderHeader();
 
     const wordmark = within(banner()).getByText("Embodying Emptiness · Admin");
     expect(wordmark.closest("a")).toBeNull();
@@ -30,8 +40,18 @@ describe("AdminHeader", () => {
     ).toBeNull();
   });
 
+  it("draws no links and no Menu button when it has no destinations", () => {
+    renderHeader([]);
+
+    expect(
+      within(banner()).getByText("Embodying Emptiness · Admin"),
+    ).toBeVisible();
+    expect(within(banner()).queryByRole("link")).toBeNull();
+    expect(within(banner()).queryByRole("button", { name: "Menu" })).toBeNull();
+  });
+
   it("links to New course then Students in the Main nav", () => {
-    render(<AdminHeader />);
+    renderHeader();
 
     const nav = within(banner()).getByRole("navigation", { name: "Main" });
     const links = within(nav).getAllByRole("link");
@@ -46,7 +66,7 @@ describe("AdminHeader", () => {
   });
 
   it("gives the wide links and the Menu button opposite md breakpoint classes", () => {
-    render(<AdminHeader />);
+    renderHeader();
 
     for (const name of ["New course", "Students"]) {
       expect(within(banner()).getByRole("link", { name })).toHaveClass(
@@ -63,7 +83,7 @@ describe("AdminHeader", () => {
 
   it("lists New course and Students in the phone sheet", async () => {
     const user = userEvent.setup();
-    render(<AdminHeader />);
+    renderHeader();
 
     await user.click(within(banner()).getByRole("button", { name: "Menu" }));
 
@@ -77,7 +97,7 @@ describe("AdminHeader", () => {
   });
 
   it("scrolls away with the page and stays out of the phone buy bar's lookup", () => {
-    render(<AdminHeader />);
+    renderHeader();
 
     expect(banner()).toHaveClass("h-14", "md:h-18", "bg-background");
     expect(banner()).not.toHaveClass("sticky");
@@ -85,14 +105,14 @@ describe("AdminHeader", () => {
   });
 
   it("holds no heading, so the page keeps one h1", () => {
-    render(<AdminHeader />);
+    renderHeader();
 
     expect(banner()).toBeVisible();
     expect(within(banner()).queryByRole("heading")).toBeNull();
   });
 
   it("makes the header links at least 44px tall", () => {
-    render(<AdminHeader />);
+    renderHeader();
 
     const links = within(banner()).getAllByRole("link");
     expect(links).toHaveLength(2);
@@ -103,7 +123,7 @@ describe("AdminHeader", () => {
 
   it("marks only Students as the current page on the Students page", () => {
     currentPathname = "/admin/students";
-    render(<AdminHeader />);
+    renderHeader();
 
     const studentsLink = within(banner()).getByRole("link", {
       name: "Students",
@@ -117,7 +137,7 @@ describe("AdminHeader", () => {
 
   it("marks New course as the current page on the New course page", () => {
     currentPathname = "/admin/courses/new";
-    render(<AdminHeader />);
+    renderHeader();
 
     expect(
       within(banner()).getByRole("link", { name: "New course" }),
@@ -126,7 +146,7 @@ describe("AdminHeader", () => {
 
   it("marks no link on a course's edit page", () => {
     currentPathname = "/admin/courses/abc/edit";
-    render(<AdminHeader />);
+    renderHeader();
 
     for (const link of within(banner()).getAllByRole("link")) {
       expect(link).not.toHaveAttribute("aria-current");
@@ -136,7 +156,7 @@ describe("AdminHeader", () => {
   it("marks the same link in the phone sheet", async () => {
     currentPathname = "/admin/students";
     const user = userEvent.setup();
-    render(<AdminHeader />);
+    renderHeader();
 
     await user.click(within(banner()).getByRole("button", { name: "Menu" }));
 

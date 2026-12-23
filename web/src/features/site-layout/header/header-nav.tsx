@@ -29,9 +29,11 @@ export function HeaderNav({
           {label}
         </HeaderNavLink>
       ))}
-      <div className="md:hidden">
-        <PhoneMenu destinations={destinations} />
-      </div>
+      {destinations.length > 0 && (
+        <div className="md:hidden">
+          <PhoneMenu destinations={destinations} />
+        </div>
+      )}
     </nav>
   );
 }
