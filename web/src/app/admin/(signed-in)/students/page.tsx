@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 
 import { ProblemAlert } from "@/components/problem-alert";
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { listCustomersAsAdmin } from "@/features/admin-students/api/admin-students.api";
 import {
   selectStudents,
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
 
 export default async function AdminStudentsPage() {
   await connection();
-  const result = await listCustomersAsAdmin();
+  const signedInAdmin = await requireAdminSession("/admin/students");
+  const result = await listCustomersAsAdmin(signedInAdmin);
 
   return (
     <AdminPageFrame>

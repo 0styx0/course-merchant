@@ -3,11 +3,19 @@ import "server-only";
 import type { AdminCustomer, ProblemDetails, Result } from "@/lib/types";
 import { api } from "@/lib/api/client";
 import { toResult } from "@/lib/api/to-result";
+import {
+  makeAuthorizationHeaders,
+  type SignedInAdmin,
+} from "@/features/admin-auth/sign-in-check/signed-in-admin";
+import { toAdminResult } from "@/features/admin-auth/sign-in-check/to-admin-result";
 
-export async function listCustomersAsAdmin(): Promise<
-  Result<{ customers: AdminCustomer[] }, ProblemDetails>
-> {
-  return toResult(await api.GET("/admin/customers"));
+export async function listCustomersAsAdmin(
+  signedInAdmin: SignedInAdmin,
+): Promise<Result<{ customers: AdminCustomer[] }, ProblemDetails>> {
+  const answer = await api.GET("/admin/customers", {
+    headers: makeAuthorizationHeaders(signedInAdmin),
+  });
+  return toAdminResult(answer, signedInAdmin);
 }
 
 export async function unsubscribeCustomerFromBulkEmail(

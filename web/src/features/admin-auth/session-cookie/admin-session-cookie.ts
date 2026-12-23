@@ -29,3 +29,9 @@ export async function saveAdminSessionCookie(session: AdminSession) {
     makeAdminSessionCookieOptions(session.absoluteExpiresAt, new Date()),
   );
 }
+
+/** The token held by the login cookie, or undefined when the cookie is missing or empty. */
+export async function readAdminSessionToken(): Promise<string | undefined> {
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value;
+  return token || undefined;
+}

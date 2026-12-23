@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import { adminCustomers } from "../../fixtures/admin-students";
 import { MOCK_API_BASE_URL } from "../../mock-api";
 import { problemResponse } from "../../problem-response";
+import { unauthorizedResponse } from "../admin-auth/unauthorized-response";
 import type { RememberedCustomers } from "./remembered-customers";
 
 type InternalServerErrorResponse =
@@ -28,6 +29,10 @@ const adminCustomersError = http.get(adminCustomersUrl, () => {
   return problemResponse(500, body);
 });
 
+const adminCustomersUnauthorized = http.get(adminCustomersUrl, () =>
+  unauthorizedResponse(),
+);
+
 /** Makes a handler that lists the customers in the store. */
 export function makeRememberedListHandler(remembered: RememberedCustomers) {
   return http.get(adminCustomersUrl, () =>
@@ -39,4 +44,5 @@ export const listCustomersAsAdminHandlers = {
   success: adminCustomersSuccess,
   empty: adminCustomersEmpty,
   error: adminCustomersError,
+  unauthorized: adminCustomersUnauthorized,
 };

@@ -4,16 +4,21 @@ import { FROZEN_NOW } from "@/test/frozen-now";
 import { ADMIN_SESSION_COOKIE_NAME } from "./admin-session-cookie-name";
 import {
   makeAdminSessionCookieOptions,
+  readAdminSessionToken,
   saveAdminSessionCookie,
 } from "./admin-session-cookie";
 
 const set = vi.fn();
-vi.mock("next/headers", () => ({ cookies: async () => ({ set }) }));
+const get = vi.fn();
+vi.mock("next/headers", () => ({ cookies: async () => ({ set, get }) }));
 
 const now = new Date("2030-01-01T00:00:00.000Z");
 
 describe("admin session cookie", () => {
-  beforeEach(() => set.mockClear());
+  beforeEach(() => {
+    set.mockClear();
+    get.mockReset();
+  });
 
   it("is named with the __Host- prefix", () => {
     expect(ADMIN_SESSION_COOKIE_NAME).toBe("__Host-admin_session");
@@ -59,5 +64,26 @@ describe("admin session cookie", () => {
         maxAge: 60,
       },
     );
+  });
+
+  describe("reading the token", () => {
+    it("returns the token held by the login cookie", async () => {
+      get.mockReturnValue({ name: ADMIN_SESSION_COOKIE_NAME, value: "tok" });
+
+      await expect(readAdminSessionToken()).resolves.toBe("tok");
+      expect(get).toHaveBeenCalledExactlyOnceWith("__Host-admin_session");
+    });
+
+    it("returns undefined when there is no login cookie", async () => {
+      get.mockReturnValue(undefined);
+
+      await expect(readAdminSessionToken()).resolves.toBeUndefined();
+    });
+
+    it("returns undefined when the login cookie is empty", async () => {
+      get.mockReturnValue({ name: ADMIN_SESSION_COOKIE_NAME, value: "" });
+
+      await expect(readAdminSessionToken()).resolves.toBeUndefined();
+    });
   });
 });

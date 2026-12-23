@@ -2,13 +2,16 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { connection } from "next/server";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { redirect } from "next/navigation";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { adminCustomers } from "@/mocks/fixtures/admin-students";
 import type { AdminCustomer } from "@/lib/types";
 import { listCustomersAsAdminHandlers } from "@/mocks/handlers/admin-students/list-customers-as-admin";
 import { MOCK_API_BASE_URL } from "@/mocks/mock-api";
+import { ApiAnswerWithoutProblemError } from "@/lib/api/to-result";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
 import AdminStudentsPage, { metadata } from "./page";
 
 // Its default export throws outside a React Server Component build
@@ -16,6 +19,20 @@ vi.mock("server-only", () => ({}));
 
 // `connection()` throws outside a Next request, so the test only watches the call.
 vi.mock("next/server", () => ({ connection: vi.fn() }));
+
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// The real `redirect` throws to stop the page, so this one does too.
+const REDIRECT_SENTINEL = "redirect stopped the page";
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(() => {
+    throw new Error(REDIRECT_SENTINEL);
+  }),
+}));
+
+const LOGIN_ADDRESS = "/admin/login?next=%2Fadmin%2Fstudents";
+const TOKEN = "secret-admin-token";
 
 // A student row's opened courses are list items too, so read only the list's
 // own rows.
@@ -39,6 +56,11 @@ async function renderPage() {
 }
 
 describe("AdminStudentsPage", () => {
+  beforeEach(() => {
+    vi.mocked(redirect).mockClear();
+    stubAdminLoginCookie(TOKEN);
+  });
+
   it("names the tab Students and asks search engines not to index the page", () => {
     expect(metadata).toEqual({ title: "Students", robots: { index: false } });
   });
@@ -312,6 +334,78 @@ describe("AdminStudentsPage", () => {
     expect(alert).toHaveTextContent(
       "We couldn't load the students right now. Please try again later.",
     );
+  });
+
+  describe("sign-in check", () => {
+    function countListRequests() {
+      const requestHeaders: Headers[] = [];
+      server.use(
+        http.get(`${MOCK_API_BASE_URL}/v1/admin/customers`, ({ request }) => {
+          requestHeaders.push(request.headers);
+          return HttpResponse.json({ customers: [] });
+        }),
+      );
+      return requestHeaders;
+    }
+
+    it("sends a signed-out admin to the login page, with no API request", async () => {
+      stubAdminLoginCookie();
+      const requestHeaders = countListRequests();
+
+      await expect(AdminStudentsPage()).rejects.toThrow(REDIRECT_SENTINEL);
+
+      expect(redirect).toHaveBeenCalledExactlyOnceWith(LOGIN_ADDRESS);
+      expect(requestHeaders).toHaveLength(0);
+    });
+
+    it("treats an empty login cookie as signed out", async () => {
+      stubAdminLoginCookie("");
+      const requestHeaders = countListRequests();
+
+      await expect(AdminStudentsPage()).rejects.toThrow(REDIRECT_SENTINEL);
+
+      expect(redirect).toHaveBeenCalledExactlyOnceWith(LOGIN_ADDRESS);
+      expect(requestHeaders).toHaveLength(0);
+    });
+
+    it("sends the token from the login cookie to the API", async () => {
+      const requestHeaders = countListRequests();
+
+      await renderPage();
+
+      expect(requestHeaders).toHaveLength(1);
+      expect(requestHeaders[0].get("Authorization")).toBe(`Bearer ${TOKEN}`);
+    });
+
+    it("sends the admin to the login page when the API answers UNAUTHORIZED", async () => {
+      server.use(listCustomersAsAdminHandlers.unauthorized);
+
+      await expect(AdminStudentsPage()).rejects.toThrow(REDIRECT_SENTINEL);
+
+      expect(redirect).toHaveBeenCalledExactlyOnceWith(LOGIN_ADDRESS);
+    });
+
+    it("fails the page when the API answers an error with no problem body", async () => {
+      server.use(
+        http.get(
+          `${MOCK_API_BASE_URL}/v1/admin/customers`,
+          () => new HttpResponse("boom", { status: 500 }),
+        ),
+      );
+
+      await expect(AdminStudentsPage()).rejects.toBeInstanceOf(
+        ApiAnswerWithoutProblemError,
+      );
+      expect(redirect).not.toHaveBeenCalled();
+    });
+
+    it("leaves the token out of the rendered HTML", async () => {
+      server.use(listCustomersAsAdminHandlers.success);
+
+      const { container } = await renderPage();
+
+      expect(container.innerHTML).not.toContain(TOKEN);
+    });
   });
 
   describe("copying addresses", () => {

@@ -1,6 +1,6 @@
 import type { ProblemDetails, Result } from "../types";
 
-type ApiAnswer<T> = {
+export type ApiAnswer<T> = {
   data?: T;
   error?: unknown;
   response: Response;
