@@ -38,6 +38,7 @@ import {
   resubscribeCustomerToBulkEmailHandlers,
 } from "./handlers/admin-students/resubscribe-customer-to-bulk-email";
 import { makeRememberedCustomers } from "./handlers/admin-students/remembered-customers";
+import { createAdminSessionHandlers } from "./handlers/admin-auth/create-admin-session";
 import { startCheckoutHandlers } from "./handlers/checkout/start-checkout";
 import { getCheckoutStatusHandlers } from "./handlers/checkout/get-checkout-status";
 import { makeRememberedCourse } from "./handlers/admin-courses/remembered-course";
@@ -123,6 +124,7 @@ const endpointScenarios: Record<string, Record<string, RequestHandler>> = {
   listCustomersAsAdmin: listCustomersAsAdminScenarios,
   unsubscribeCustomerFromBulkEmail: unsubscribeCustomerFromBulkEmailScenarios,
   resubscribeCustomerToBulkEmail: resubscribeCustomerToBulkEmailScenarios,
+  createAdminSession: createAdminSessionHandlers,
   startCheckout: startCheckoutHandlers,
   getCheckoutStatus: getCheckoutStatusHandlers,
 };

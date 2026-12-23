@@ -28,3 +28,4 @@ export type StartCheckoutResponse =
   components["schemas"]["StartCheckoutResponse"];
 export type CheckoutStatus = components["schemas"]["CheckoutStatus"];
 export type AdminCustomer = components["schemas"]["AdminCustomer"];
+export type AdminSession = components["schemas"]["AdminSession"];

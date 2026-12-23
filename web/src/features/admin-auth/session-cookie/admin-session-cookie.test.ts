@@ -1,0 +1,63 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { FROZEN_NOW } from "@/test/frozen-now";
+import {
+  ADMIN_SESSION_COOKIE_NAME,
+  makeAdminSessionCookieOptions,
+  saveAdminSessionCookie,
+} from "./admin-session-cookie";
+
+const set = vi.fn();
+vi.mock("next/headers", () => ({ cookies: async () => ({ set }) }));
+
+const now = new Date("2030-01-01T00:00:00.000Z");
+
+describe("admin session cookie", () => {
+  beforeEach(() => set.mockClear());
+
+  it("is named with the __Host- prefix", () => {
+    expect(ADMIN_SESSION_COOKIE_NAME).toBe("__Host-admin_session");
+  });
+
+  it("keeps script away, needs https, stays on the site and covers every path", () => {
+    expect(
+      makeAdminSessionCookieOptions("2030-01-02T00:00:00.000Z", now),
+    ).toMatchObject({
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+    });
+  });
+
+  it("lasts 604800 seconds for a session ending in 7 days", () => {
+    expect(
+      makeAdminSessionCookieOptions("2030-01-08T00:00:00.000Z", now).maxAge,
+    ).toBe(604800);
+  });
+
+  it("rounds the seconds down", () => {
+    expect(
+      makeAdminSessionCookieOptions("2030-01-01T00:00:10.999Z", now).maxAge,
+    ).toBe(10);
+  });
+
+  it("sets the cookie with the token and the options", async () => {
+    await saveAdminSessionCookie({
+      token: "tok",
+      absoluteExpiresAt: new Date(FROZEN_NOW + 60_000).toISOString(),
+    });
+
+    expect(set).toHaveBeenCalledExactlyOnceWith(
+      ADMIN_SESSION_COOKIE_NAME,
+      "tok",
+      {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60,
+      },
+    );
+  });
+});

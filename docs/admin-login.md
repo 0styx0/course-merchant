@@ -20,28 +20,8 @@ Keep this file current **in the same commit as the work**: tick the step, and ma
 Each milestone delivers one outcome. `/plan-create-implementation` splits a milestone into commit lines when it becomes the next one. Auth is a high-risk area ([project.md](../.claude/skills/_shared/project.md)), so each milestone's plan has a failure table ([architecture-checklist.md](../.claude/skills/plan-create-implementation/architecture-checklist.md) *Failure paths*: each way a step can be abused or fail, what the system does, and the test that pins it), and every commit gets `/security-review`.
 
 - [ ] **1. The admin signs in.** The admin opens the login page, enters email and password, and lands on the new-course page. A wrong password or a lockout shows the API's message.
-  - [ ] **1a.** The Next server can sign the admin in. It sends the email and password to the API, keeps the token in the login cookie, and sends the admin to New course. Not used yet; 1b's form calls it. **Next**
-    - *Behaviours*:
-      - a 201 sets `__Host-admin_session` with `httpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and `Max-Age` equal to the whole seconds from the request time to `absoluteExpiresAt`;
-      - a 201 then redirects to `/admin/courses/new`, and the returned state never holds the token;
-      - a 401 returns `Invalid credentials` / `The email or password is wrong.` and the typed email, and sets no cookie;
-      - a 429 returns the lockout title and detail and the typed email, and sets no cookie;
-      - a 400 returns its title and detail and the typed email, with no field errors;
-      - a network error, a timeout or an answer with no problem body returns `Can't reach the server` / `Type your password again and try in a moment.` and the email, and logs the error. The test captures the log and checks it never holds the password;
-      - a missing field or an uploaded file reads as "", so the API answers 400;
-      - the wrapper sends the email and password as typed.
-    - *New shared pieces*:
-      - the cookie's name and options, because milestone 2 reads the cookie and milestone 3 deletes it with the same options.
-    - *Files*:
-      - `web/src/features/admin-auth/api/admin-auth.api.ts` (twin of [start-checkout.api.ts](../web/src/features/checkout/start-checkout/start-checkout.api.ts))
-      - `web/src/features/admin-auth/session-cookie/admin-session-cookie.ts`
-      - `web/src/features/admin-auth/sign-in/sign-in.action.ts` (twin of [start-checkout.action.ts](../web/src/features/checkout/start-checkout/start-checkout.action.ts))
-      - `web/src/mocks/handlers/admin-auth/create-admin-session.ts` (the five scenarios in Step 1's *Test data*; the action's tests use them)
-      - [server.ts](../web/src/mocks/server.ts) (registers `createAdminSession`)
-      - [ARCHITECTURE.md](../ARCHITECTURE.md) (a `features/admin-auth/` row)
-    - *Settled*: [auth.md](auth.md) *Follow-ups*, and the Decisions rows on where sign-in lands and on `useActionState`.
-    - *Done when*: `yarn --cwd web check:changed` passes, with unit tests for the wrapper, the cookie options and every action branch.
-  - [ ] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page.
+  - [x] **1a.** The Next server can sign the admin in: it sends the email and password to the API, keeps the token in the login cookie, and sends the admin to New course. Nothing calls it yet; 1b's form will.
+  - [ ] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page. **Next**
     - *Behaviours*:
       - the page renders its own `<main>` with the wordmark header (no links, no ☰), the heading `Sign in.`, Email, Password and `Sign in →`;
       - a refusal shows `ProblemAlert` above the fields, keeps the email and empties the password;
