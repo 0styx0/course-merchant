@@ -5,10 +5,12 @@ import { getCourseAsAdminHandlers } from "@/mocks/handlers/admin-courses/get-cou
 import { coursesSuccess } from "@/mocks/handlers/courses/list-courses";
 
 import { openFormPage } from "./open-form-page";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   mswHandlers: [[coursesSuccess], { scope: "test" }],
 });
 

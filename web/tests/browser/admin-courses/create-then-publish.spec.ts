@@ -10,10 +10,12 @@ import { makeRememberedCourse } from "@/mocks/handlers/admin-courses/remembered-
 
 import { collectConsoleErrors, fillValidForm } from "./fill-valid-course-form";
 import { openFormPage } from "./open-form-page";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   mswHandlers: [[coursesSuccess], { scope: "test" }],
 });
 

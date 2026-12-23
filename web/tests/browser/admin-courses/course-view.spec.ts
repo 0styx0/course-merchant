@@ -11,8 +11,11 @@ import {
 } from "@/mocks/handlers/admin-courses/get-course-as-admin";
 import { makeRememberedCourse } from "@/mocks/handlers/admin-courses/remembered-course";
 import { makeRememberedRevokeHandler } from "@/mocks/handlers/admin-courses/revoke-enrollment";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
+
+test.use({ storageState: makeAdminLoginStorageState() });
 
 const adminCoursePath = "/admin/courses/3f0c1c1e-8f4e-4c3e-9a57-0d6a4f0b9a11";
 

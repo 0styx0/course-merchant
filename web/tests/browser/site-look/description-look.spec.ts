@@ -8,10 +8,12 @@ import { courseImageSuccess } from "@/mocks/handlers/courses/get-course-image";
 import { coursesSuccess } from "@/mocks/handlers/courses/list-courses";
 
 import { openFormPage } from "../admin-courses/open-form-page";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   mswHandlers: [
     [courseByIdSuccess, courseImageSuccess, coursesSuccess],
     { scope: "test" },

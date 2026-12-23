@@ -1,9 +1,11 @@
 import { listCustomersAsAdminHandlers } from "@/mocks/handlers/admin-students/list-customers-as-admin";
 import msw from "next/experimental/testmode/playwright/msw.js";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   viewport: { width: 400, height: 800 },
   mswHandlers: [[listCustomersAsAdminHandlers.success], { scope: "test" }],
 });

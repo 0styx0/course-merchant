@@ -13,7 +13,7 @@ import {
 } from "@/mocks/handlers/admin-auth/create-admin-session";
 import { ApiAnswerWithoutProblemError } from "@/lib/api/to-result";
 import { problemResponse } from "@/mocks/problem-response";
-import { ADMIN_SESSION_COOKIE_NAME } from "../session-cookie/admin-session-cookie";
+import { ADMIN_SESSION_COOKIE_NAME } from "../session-cookie/admin-session-cookie-name";
 import { signInAction, type SignInFormState } from "./sign-in.action";
 
 // Its default export throws outside a React Server Component build

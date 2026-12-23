@@ -15,12 +15,14 @@ import {
 
 import { collectConsoleErrors, fillValidForm } from "./fill-valid-course-form";
 import { openFormPage } from "./open-form-page";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 const editPageUrl = /\/admin\/courses\/[^/]+\/edit$/;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   mswHandlers: [[coursesSuccess], { scope: "test" }],
 });
 

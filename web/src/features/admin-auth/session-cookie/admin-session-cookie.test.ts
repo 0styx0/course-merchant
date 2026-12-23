@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FROZEN_NOW } from "@/test/frozen-now";
+import { ADMIN_SESSION_COOKIE_NAME } from "./admin-session-cookie-name";
 import {
-  ADMIN_SESSION_COOKIE_NAME,
   makeAdminSessionCookieOptions,
   saveAdminSessionCookie,
 } from "./admin-session-cookie";

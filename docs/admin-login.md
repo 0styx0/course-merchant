@@ -25,14 +25,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **1c.** A browser test signs in through the form and finds the protected login cookie, and the docs stop saying the web has no login.
 - [ ] **2. Every admin page needs a sign-in.** Admin pages, actions and the image route send the admin's login to the API. A signed-out or expired admin lands on the login page.
   - [x] **2a.** The login page says "The server had a problem" when the API answers an error without giving a reason, and keeps "Can't reach the server" for a network failure or timeout.
-  - [ ] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in. *(mechanical)* **Next**
-    - *Behaviours*: none in the app. Each spec that opens an admin page has the cookie before its first visit.
-    - *New shared pieces*: a browser-test helper that sets the cookie (`Secure`, `httpOnly`, `Lax`) on the test's browser
-    - *Files*:
-      - a new helper in `web/tests/browser/admin-auth/` (well under the folder limit)
-      - the admin specs that open an admin page: `course-view`, `create-course`, `create-then-publish`, `edit-course`, `field-border-contrast`, `admin-header`, `controls`, `description-look` and `students-page` (one import or one call each)
-    - *Done when*: the browser suite passes with the same test count
-  - [ ] **2c.** The Students page needs a sign-in. It sends the admin's token, and a signed-out or expired admin lands on the login page.
+  - [x] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in.
+  - [ ] **2c.** The Students page needs a sign-in. It sends the admin's token, and a signed-out or expired admin lands on the login page. **Next**
     - *Behaviours*:
       - no cookie, or an empty one → redirect to `/admin/login?next=%2Fadmin%2Fstudents`, with no API request
       - with a cookie, the list request carries `Authorization: Bearer <token>`

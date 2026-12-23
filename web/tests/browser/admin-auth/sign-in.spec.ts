@@ -1,4 +1,5 @@
 import { createAdminSessionSuccess } from "@/mocks/handlers/admin-auth/create-admin-session";
+import { ADMIN_SESSION_COOKIE_NAME } from "@/features/admin-auth/session-cookie/admin-session-cookie-name";
 import msw from "next/experimental/testmode/playwright/msw.js";
 
 const { test, expect } = msw;
@@ -9,9 +10,7 @@ test.use({
 
 // jsdom keeps no cookie jar and follows no redirect, so only a real browser
 // shows the login cookie arriving with its protections and the admin landing
-// on New course. The name repeats ADMIN_SESSION_COOKIE_NAME, which imports
-// `next/headers` and so can't load in a spec.
-const ADMIN_SESSION_COOKIE_NAME = "__Host-admin_session";
+// on New course.
 
 test("signing in through the form lands on New course and sets a protected login cookie", async ({
   page,

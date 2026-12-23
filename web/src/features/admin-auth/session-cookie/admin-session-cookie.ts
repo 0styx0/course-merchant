@@ -1,9 +1,6 @@
 import { cookies } from "next/headers";
 import type { AdminSession } from "@/lib/types";
-
-// The `__Host-` prefix makes browsers accept the cookie only with `Secure`,
-// `Path=/` and no `Domain`.
-export const ADMIN_SESSION_COOKIE_NAME = "__Host-admin_session";
+import { ADMIN_SESSION_COOKIE_NAME } from "./admin-session-cookie-name";
 
 const ADMIN_SESSION_COOKIE_FIXED_OPTIONS = {
   httpOnly: true,

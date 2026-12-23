@@ -4,10 +4,12 @@ import { makeRememberedListHandler } from "@/mocks/handlers/admin-students/list-
 import { makeRememberedUnsubscribeHandler } from "@/mocks/handlers/admin-students/unsubscribe-customer-from-bulk-email";
 import { makeRememberedResubscribeHandler } from "@/mocks/handlers/admin-students/resubscribe-customer-to-bulk-email";
 import msw from "next/experimental/testmode/playwright/msw.js";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   timezoneId: "Pacific/Auckland",
   mswHandlers: [[listCustomersAsAdminHandlers.success], { scope: "test" }],
 });

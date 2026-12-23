@@ -10,10 +10,12 @@ import {
   toRgb,
 } from "../contrast/measure-contrast";
 import { openFormPage } from "./open-form-page";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   mswHandlers: [[coursesSuccess], { scope: "test" }],
 });
 

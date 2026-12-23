@@ -6,10 +6,12 @@ import { coursesSuccess } from "@/mocks/handlers/courses/list-courses";
 
 import { readRootToken, toRgb } from "../contrast/measure-contrast";
 import { openFormPage } from "../admin-courses/open-form-page";
+import { makeAdminLoginStorageState } from "../admin-auth/admin-login-storage-state";
 
 const { test, expect } = msw;
 
 test.use({
+  storageState: makeAdminLoginStorageState(),
   mswHandlers: [[coursesSuccess], { scope: "test" }],
 });
 
