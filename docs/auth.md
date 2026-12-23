@@ -75,7 +75,7 @@ Each step is one commit. Every step's tests are part of the step.
 
 ## Follow-ups
 
-- Web login page: planned in [admin-login.md](admin-login.md), which builds on these notes (other design decisions in [web.md](web.md)).
+- Web login page: built; the sign-in check, sign-out and the return to the asked-for page are planned in [admin-login.md](admin-login.md), which builds on these notes (other design decisions in [web.md](web.md)).
   - A server action stores the token in a `__Host-admin_session` cookie: `httpOnly; Secure; SameSite=Lax; Path=/`, with `Max-Age` matching `absoluteExpiresAt`. Logout deletes it with the same options it was set with (deleting by name alone drops `Secure`, and browsers then ignore it for a `__Host-` name).
   - Pass `Authorization` on each call (read from `cookies()`), never through shared module state; keep admin fetches uncached.
   - A `401` while a page renders only redirects to login, because cookies can't change during rendering; the stale cookie is replaced at the next login. A `401` inside an action may also delete the cookie.

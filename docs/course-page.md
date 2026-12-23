@@ -300,7 +300,7 @@ Course error (the API's 409, shown above the fields):
 - Why here: the errors belong to the form built in 2 and decide the shared mapper before paid enrollment reuses it.
 - Needs: 2.
 - Size: 5 commits (the overview said 3 to 4: the API-down case and the shared mapper each need their own). Twins: [course-form-path.ts](../web/src/features/admin-courses/save-course/course-form-path.ts) (admin), [email.schema.ts](../api/src/common/validation/email.schema.ts) (shared with admin login).
-- Risk: rewording the shared email schema changes admin login's message; the web app has no login form yet, so only API callers and API specs see it.
+- Risk: rewording the shared email schema changes admin login's message; the web login form shows the API's message as written, so the admin sees the new wording on a refused sign-in.
 - Done when: journey: type `ami.example.com`, see the email message under Email; send a valid address for an ended course, see the API's 409 above the form with both values still typed.
 - Retro:
   - Planned 5 commits (3a to 3e); shipped 5.

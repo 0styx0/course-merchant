@@ -19,20 +19,12 @@ Keep this file current **in the same commit as the work**: tick the step, and ma
 
 Each milestone delivers one outcome. `/plan-create-implementation` splits a milestone into commit lines when it becomes the next one. Auth is a high-risk area ([project.md](../.claude/skills/_shared/project.md)), so each milestone's plan has a failure table ([architecture-checklist.md](../.claude/skills/plan-create-implementation/architecture-checklist.md) *Failure paths*: each way a step can be abused or fail, what the system does, and the test that pins it), and every commit gets `/security-review`.
 
-- [ ] **1. The admin signs in.** The admin opens the login page, enters email and password, and lands on the new-course page. A wrong password or a lockout shows the API's message.
+- [x] **1. The admin signs in.** The admin opens the login page, enters email and password, and lands on the new-course page. A wrong password or a lockout shows the API's message.
   - [x] **1a.** The Next server can sign the admin in: it sends the email and password to the API, keeps the token in the login cookie, and sends the admin to New course. Nothing calls it yet; 1b's form will.
   - [x] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page.
-  - [ ] **1c.** A browser test signs in through the form, and the docs stop saying the web has no login. **Next**
-    - *Behaviours*:
-      - the test fills the form, lands on `/admin/courses/new`, and finds the cookie with `httpOnly`, `Secure` and `SameSite=Lax`.
-    - *New shared pieces*: none
-    - *Files*:
-      - `web/tests/browser/admin-auth/sign-in.spec.ts` (new folder)
-      - [ARCHITECTURE.md](../ARCHITECTURE.md) (the `app/` row gains the login route)
-      - [course-page.md](course-page.md) (drops "the web app has no login form yet")
-      - [admin-students-view.md](admin-students-view.md) (the nav row's *Why* becomes "Reading the cookie in the public header would make the cached home page render per request"; the owner OKed this text at plan time)
-    - *Done when*: `yarn --cwd web test:browser` passes, and milestone 1 is ticked.
-- [ ] **2. Every admin page needs a sign-in.** Admin pages, actions and the image route send the admin's login to the API. A signed-out or expired admin lands on the login page.
+  - [x] **1c.** A browser test signs in through the form and finds the protected login cookie, and the docs stop saying the web has no login.
+- [ ] **2. Every admin page needs a sign-in.** Admin pages, actions and the image route send the admin's login to the API. A signed-out or expired admin lands on the login page. **Next**
+  - The owner asked for this milestone to include: the login page shows different words when the API answers with an error but no problem body (a 500, say) and when the network fails. Today both show "Can't reach the server". The planner settles the words.
 - [ ] **3. The admin signs out.** Sign out in the admin nav ends the login on every server and returns the admin to the login page.
 - [ ] **4. The admin returns to the page they came from.** After signing in from a redirect, the admin lands on the page they asked for, never on another site.
 
@@ -132,22 +124,6 @@ The login page has no empty state, since a form is never empty. Its other states
 
 ## Step 1. The admin signs in
 
-- Sketch *(temporary)*, at phone width:
-  ```
-  /admin/login (outside the signed-in layout; the page renders its own <main>)
-  ┌──────────────────────────────┐
-  │ Embodying Emptiness · Admin  │  wordmark only: no links, no ☰
-  ├──────────────────────────────┤
-  │ Sign in.                     │
-  │ ┌ API title + detail ──────┐ │ ← only after a refused try
-  │ └──────────────────────────┘ │
-  │ Email                        │
-  │ [ada@example.com___________] │ ← kept after a refusal
-  │ Password                     │
-  │ [__________________________] │ ← always empty after a try
-  │ [ Sign in →               ]  │ → /admin/courses/new
-  └──────────────────────────────┘
-  ```
 - Why here: the other milestones all need the cookie this one sets. Milestone 2 redirects to this page, and milestone 3 deletes this cookie.
 - Needs: none.
 - Builds on:
@@ -178,36 +154,10 @@ The login page has no empty state, since a form is never empty. Its other states
     - set `scenario` to `invalidCredentials` and try again, which shows the API's message on the login page;
     - set it to `tooManyAttempts`, which shows the lockout message;
     - walk the first step again in Firefox, which shows the New course page with the cookie set.
-- Folders *(temporary)*: `web/src/features/admin-auth/` starts with `api/`, `session-cookie/` and `sign-in/`, so milestone 2's sign-in check lands next to the cookie it reads.
-- Failure table *(temporary)*:
-
-| Actor | Abuse or failure | What the system does | Test that pins it |
-|---|---|---|---|
-| Admin | wrong password | API 401, its message shown, no cookie | 1a action |
-| Attacker | guesses passwords | API 429 after 5 tries, lockout shown | 1a action |
-| Admin | presses twice | the second press sends nothing | 1b form |
-| Admin | API down or slow | fixed words, email kept, error logged without the password | 1a action |
-| Attacker | posts the action with files or no fields | each reads as "", API 400 | 1a action |
-| Script on the page | reads the token | `httpOnly` cookie; the returned state holds no token | 1a action, 1c browser |
-| Admin | two tabs sign in at once | the last answer's cookie wins; the other session ends after 24 h unused | none (the API's cleanup) |
-| Admin | stale cookie, opens the login page | the form shows; the page reads no cookie | 1b page |
-
-- Flow *(temporary)*:
-
-```
-Admin opens /admin/login → form, no cookie read           1b
-Admin presses Sign in
-├── already waiting → nothing sent                        1b
-└── form posts to the action                              1b
-    action reads email + password ("" for a non-string)   1a
-    action calls POST /admin/sessions                     1a
-    ├── throws → error logged, fixed words + email        1a
-    │     form: alert, email kept, password empty         1b
-    ├── 400 / 401 / 429 / 500 → API words + email         1a
-    │     form: alert, email kept, password empty         1b
-    └── 201 → cookie set → redirect to New course         1a
-          New course page                          existing
-```
+- *Retro*:
+  - Planned 3 commits in the overview and the plan; shipped 3 (1a to 1c).
+  - The owner's changes after using the page: not yet recorded.
+  - Rule friction: none recorded.
 
 ## Step 2. Every admin page needs a sign-in
 
@@ -288,11 +238,6 @@ Admin presses Sign in
 
 Other docs still describe the web without a login. Each milestone updates these in its own commits:
 
-- Milestone 1:
-  - [admin-students-view.md](admin-students-view.md)'s row on where the admin nav sits gives "the web app has no admin login yet" as a reason. Drop that clause and keep the cached-home reason. This is a Decision row, so the owner OKs the text;
-  - [course-page.md](course-page.md)'s note that "the web app has no login form yet";
-  - [style-guide.md](style-guide.md) section 9 gains the login button's words (a Decision row);
-  - [ARCHITECTURE.md](../ARCHITECTURE.md)'s `app/` row gains the login route.
 - Milestone 2:
   - the "until the web login lands" notes in [course-edit.md](course-edit.md), [course-creation.md](course-creation.md) and [admin-students-view.md](admin-students-view.md);
   - [ARCHITECTURE.md](../ARCHITECTURE.md)'s *Admin login* section gains the cookie and the redirect.
