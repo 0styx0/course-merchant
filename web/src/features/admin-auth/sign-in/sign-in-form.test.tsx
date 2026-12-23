@@ -45,6 +45,12 @@ const refusals = [
     detail: "Type your password again and try in a moment.",
     code: "API_UNREACHABLE",
   }),
+  makeRefusal({
+    title: "The server had a problem",
+    detail:
+      "It answered without saying what went wrong. Type your password again and try in a moment.",
+    code: "API_ANSWERED_WITHOUT_REASON",
+  }),
 ];
 
 async function submitTypedCredentials(

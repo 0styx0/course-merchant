@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toResult } from "./to-result";
+import { ApiAnswerWithoutProblemError, toResult } from "./to-result";
 
 const problem = {
   title: "Course not found",
@@ -46,7 +46,10 @@ describe("toResult", () => {
     ["a plain text body", "Bad Gateway"],
     ["JSON without a code", { title: "x", detail: "y" }],
   ])("throws on an error status with %s", (_name, error) => {
-    expect(() => toResult(answer(502, { error }))).toThrow(
+    const throwing = () => toResult(answer(502, { error }));
+
+    expect(throwing).toThrow(ApiAnswerWithoutProblemError);
+    expect(throwing).toThrow(
       "API answered 502 without a problem body (/v1/courses/abc)",
     );
   });

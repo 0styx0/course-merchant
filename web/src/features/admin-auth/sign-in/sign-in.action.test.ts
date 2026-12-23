@@ -5,11 +5,13 @@ import { server } from "@/mocks/server";
 import {
   createAdminSessionUrl,
   createAdminSessionInvalidCredentials,
+  createAdminSessionNoProblemBody,
   createAdminSessionSuccess,
   createAdminSessionTooManyAttempts,
   createAdminSessionUnreachable,
   createAdminSessionValidationFailed,
 } from "@/mocks/handlers/admin-auth/create-admin-session";
+import { ApiAnswerWithoutProblemError } from "@/lib/api/to-result";
 import { problemResponse } from "@/mocks/problem-response";
 import { ADMIN_SESSION_COOKIE_NAME } from "../session-cookie/admin-session-cookie";
 import { signInAction, type SignInFormState } from "./sign-in.action";
@@ -179,7 +181,7 @@ describe("signInAction when the call throws", () => {
     expect(console.error).toHaveBeenCalledExactlyOnceWith(
       expect.any(TypeError),
     );
-    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
+    expect(String(vi.mocked(console.error).mock.calls[0]?.[0])).not.toContain(
       PASSWORD,
     );
     expect(set).not.toHaveBeenCalled();
@@ -198,17 +200,28 @@ describe("signInAction when the call throws", () => {
     );
   });
 
-  it("returns the same words when the API answers with no problem body", async () => {
-    server.use(
-      http.post(
-        createAdminSessionUrl,
-        () => new HttpResponse("Bad gateway", { status: 502 }),
-      ),
-    );
+  it("returns the server-problem words and the email, logging the error without the password", async () => {
+    server.use(createAdminSessionNoProblemBody);
 
-    await expect(signInAction(emptyState, typedForm())).resolves.toEqual(
-      unreachableState,
+    await expect(signInAction(emptyState, typedForm())).resolves.toEqual({
+      state: "failure",
+      problem: {
+        title: "The server had a problem",
+        detail:
+          "It answered without saying what went wrong. Type your password again and try in a moment.",
+        code: "API_ANSWERED_WITHOUT_REASON",
+      },
+      email: "ada@example.com",
+    });
+
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(
+      expect.any(ApiAnswerWithoutProblemError),
     );
+    expect(String(vi.mocked(console.error).mock.calls[0]?.[0])).not.toContain(
+      PASSWORD,
+    );
+    expect(set).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
   });
 });
 

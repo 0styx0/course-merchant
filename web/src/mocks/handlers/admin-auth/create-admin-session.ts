@@ -87,6 +87,11 @@ export const createAdminSessionUnreachable = http.post(
   () => HttpResponse.error(),
 );
 
+export const createAdminSessionNoProblemBody = http.post(
+  createAdminSessionUrl,
+  () => new HttpResponse(null, { status: 500 }),
+);
+
 export const createAdminSessionHandlers = {
   // `success` is the name `dev:mock` falls back to for every endpoint.
   success: createAdminSessionSuccess,
@@ -94,4 +99,5 @@ export const createAdminSessionHandlers = {
   tooManyAttempts: createAdminSessionTooManyAttempts,
   validationFailed: createAdminSessionValidationFailed,
   unreachable: createAdminSessionUnreachable,
+  noProblemBody: createAdminSessionNoProblemBody,
 };

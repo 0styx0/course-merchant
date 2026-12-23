@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { ApiAnswerWithoutProblemError } from "@/lib/api/to-result";
 import type { ProblemDetails } from "@/lib/types";
 import {
   createAdminSession,
@@ -21,6 +22,15 @@ const API_UNREACHABLE_PROBLEM: ProblemDetails = {
   code: "API_UNREACHABLE",
 };
 
+// The web app makes this one up too: the API answered an error status with no
+// problem body, so there is no reason to show.
+const API_ANSWERED_WITHOUT_REASON_PROBLEM: ProblemDetails = {
+  title: "The server had a problem",
+  detail:
+    "It answered without saying what went wrong. Type your password again and try in a moment.",
+  code: "API_ANSWERED_WITHOUT_REASON",
+};
+
 /** A missing field or an uploaded file reads as "", so the API answers 400. */
 function readTextField(formData: FormData, name: string): string {
   const field = formData.get(name);
@@ -34,7 +44,17 @@ function readSignInCredentials(formData: FormData) {
   };
 }
 
-/** A network error, a timeout or an answer without a problem body becomes a failure, so the form keeps the typed email. */
+function problemForThrownError(error: unknown): ProblemDetails {
+  return error instanceof ApiAnswerWithoutProblemError
+    ? API_ANSWERED_WITHOUT_REASON_PROBLEM
+    : API_UNREACHABLE_PROBLEM;
+}
+
+/**
+ * A thrown error becomes a failure, so the form keeps the typed email. An
+ * answer without a problem body gets the server-problem words; a network error
+ * or a timeout gets the unreachable words.
+ */
 async function createAdminSessionCatchingThrows(
   email: string,
   password: string,
@@ -43,7 +63,7 @@ async function createAdminSessionCatchingThrows(
     return await createAdminSession(email, password);
   } catch (error) {
     console.error(error);
-    return { state: "failure", error: API_UNREACHABLE_PROBLEM };
+    return { state: "failure", error: problemForThrownError(error) };
   }
 }
 

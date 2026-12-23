@@ -24,21 +24,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page.
   - [x] **1c.** A browser test signs in through the form and finds the protected login cookie, and the docs stop saying the web has no login.
 - [ ] **2. Every admin page needs a sign-in.** Admin pages, actions and the image route send the admin's login to the API. A signed-out or expired admin lands on the login page.
-  - [ ] **2a.** The login page says "The server had a problem" when the API answers an error without giving a reason. It keeps "Can't reach the server" for a network failure or timeout. **Next**
-    - *Behaviours*:
-      - an error with no problem body (a 500 with an empty body) shows "The server had a problem" / "It answered without saying what went wrong. Type your password again and try in a moment."
-      - a network error or timeout still shows "Can't reach the server" / "Type your password again and try in a moment."
-      - both keep the email, empty the password and log the error (the test captures `console.error`)
-      - other `toResult` callers still throw, with the status and path in the message
-    - *New shared pieces*: an error class that `toResult` throws for an answer with no problem body, so a caller can tell it apart from a network error
-    - *Files*:
-      - [to-result.ts](../web/src/lib/api/to-result.ts)
-      - [sign-in.action.ts](../web/src/features/admin-auth/sign-in/sign-in.action.ts)
-      - [create-admin-session.ts](../web/src/mocks/handlers/admin-auth/create-admin-session.ts) (new scenario `noProblemBody`)
-      - this doc's state table (a row for the new words)
-    - *Settled*: the decision row on the "server had a problem" words
-    - *Done when*: `yarn --cwd web check:changed` passes, and the `noProblemBody` scenario in `dev:mock` shows the new words
-  - [ ] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in. *(mechanical)*
+  - [x] **2a.** The login page says "The server had a problem" when the API answers an error without giving a reason, and keeps "Can't reach the server" for a network failure or timeout.
+  - [ ] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in. *(mechanical)* **Next**
     - *Behaviours*: none in the app. Each spec that opens an admin page has the cookie before its first visit.
     - *New shared pieces*: a browser-test helper that sets the cookie (`Secure`, `httpOnly`, `Lax`) on the test's browser
     - *Files*:
@@ -188,6 +175,7 @@ The login page has no empty state, since a form is never empty. Its other states
 | The API's message after a lockout (429) | 1 |
 | The API's message after a bad input (400) | 1 |
 | Fixed words when the API can't be reached | 1 |
+| Fixed words when the API answers without saying why | 2a |
 | Signed out, sent here from an admin page | 2 |
 | Back on the asked-for page after signing in | 4 |
 

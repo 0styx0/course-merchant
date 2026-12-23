@@ -18,6 +18,14 @@ function isProblemDetails(value: unknown): value is ProblemDetails {
   );
 }
 
+/** An error status whose body is not a problem body, so a caller can tell it from a network error. */
+export class ApiAnswerWithoutProblemError extends Error {
+  constructor(status: number, pathname: string) {
+    super(`API answered ${status} without a problem body (${pathname})`);
+    this.name = "ApiAnswerWithoutProblemError";
+  }
+}
+
 /**
  * Turns an openapi-fetch answer into a `Result`. A 2xx is a success (`data`
  * is undefined for a 204). An error status is a failure only when the body is
@@ -37,7 +45,5 @@ export function toResult<T>({
   }
 
   const { pathname } = new URL(response.url);
-  throw new Error(
-    `API answered ${response.status} without a problem body (${pathname})`,
-  );
+  throw new ApiAnswerWithoutProblemError(response.status, pathname);
 }
