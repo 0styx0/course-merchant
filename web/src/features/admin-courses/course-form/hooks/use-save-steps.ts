@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import type { FieldValues, UseFormSetError } from "react-hook-form";
 
+import { isNextNavigationThrow } from "@/lib/actions/is-next-navigation-throw";
+
 import type { ChosenImage } from "../../image/course-image";
 import type { CourseActionFailure } from "../../save-course/course-action-result";
 import { uploadCourseImageAction } from "../../save-course/upload-image/upload-course-image.action";
@@ -103,8 +105,10 @@ export function useSaveSteps<TValues extends FieldValues>(
     clearServerProblem();
     try {
       await saveSteps();
-    } catch {
-      // A rejected Server Action throws instead of returning a failure.
+    } catch (error) {
+      // A Next navigation throw is the router acting (a redirect to login), so
+      // show nothing; any other throw is a rejected Server Action.
+      if (isNextNavigationThrow(error)) return;
       showThrownProblem(readStepSavedNote());
     }
   }

@@ -2,7 +2,7 @@
 name: next-commit
 description: Outline the next commit from a design doc's Status, build it in the background while the owner reviews the outline, then hand off once they approve. Use when the owner says "next", "next commit", or names a status item to work on.
 model: opusplan
-effort: low
+effort: medium
 argument-hint: "[module: the name of a docs/<module>.md] [task]"
 arguments: [module]
 ---

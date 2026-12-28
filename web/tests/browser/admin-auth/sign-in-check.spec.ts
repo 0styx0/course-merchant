@@ -1,6 +1,9 @@
+import { getCourseAsAdminHandlers } from "@/mocks/handlers/admin-courses/get-course-as-admin";
+import { updateCourseHandlers } from "@/mocks/handlers/admin-courses/update-course";
 import { listCustomersAsAdminHandlers } from "@/mocks/handlers/admin-students/list-customers-as-admin";
 import { unsubscribeCustomerFromBulkEmailHandlers } from "@/mocks/handlers/admin-students/unsubscribe-customer-from-bulk-email";
 import msw from "next/experimental/testmode/playwright/msw.js";
+import { openFormPage } from "../admin-courses/open-form-page";
 import { makeAdminLoginStorageState } from "./admin-login-storage-state";
 
 const { test, expect } = msw;
@@ -42,5 +45,33 @@ test.describe("with a login cookie the API no longer accepts", () => {
     await expect(
       page.getByText(/Couldn't unsubscribe|didn't reach the server/),
     ).toHaveCount(0);
+  });
+});
+
+test.describe("saving a course with a login cookie the API no longer accepts", () => {
+  test.use({ storageState: makeAdminLoginStorageState() });
+
+  // jsdom can't run a Server Action, so only a browser shows the save
+  // action's redirect reach the router and open the login page. The unit tests
+  // in use-save-edited-course.test.ts and create-course-form.image-upload.test.tsx
+  // show the form adds no error words. Create, retry and upload redirect the
+  // same way, so the edit page's save stands for all of them.
+  test("pressing Save changes with an expired login lands on the login page", async ({
+    page,
+    msw,
+  }) => {
+    msw.use(
+      getCourseAsAdminHandlers.success,
+      updateCourseHandlers.unauthorized,
+    );
+    await openFormPage(
+      page,
+      "/admin/courses/3f0c1c1e-8f4e-4c3e-9a57-0d6a4f0b9a11/edit",
+    );
+
+    await page.getByRole("button", { name: "Save changes" }).click();
+
+    await expect(page).toHaveURL(/\/admin\/login$/);
+    await expect(page.getByLabel("Email")).toBeVisible();
   });
 });

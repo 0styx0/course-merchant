@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { draftedAdminCourse } from "@/mocks/fixtures/admin-courses";
 import {
@@ -9,12 +9,22 @@ import {
   createCourseValidationFailed,
 } from "@/mocks/handlers/admin-courses/create-course";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
+import { defineActionSignInCheckTests } from "@/test/sign-in/define-action-sign-in-check-tests";
 
 import { createCourseAction } from "./create-course.action";
 import type { CourseFormValues } from "../../validation/course-form-schema";
 
 // Its default export throws outside a React Server Component build
 vi.mock("server-only", () => ({}));
+
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// `defineActionSignInCheckTests` makes it throw, as the real `redirect` does to stop the action.
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+const TOKEN = "secret-admin-token";
 
 const validValues: CourseFormValues = {
   name: "React Fundamentals",
@@ -37,6 +47,8 @@ const validValues: CourseFormValues = {
 };
 
 describe("createCourseAction", () => {
+  beforeEach(() => stubAdminLoginCookie(TOKEN));
+
   it("returns the new course's id", async () => {
     server.use(createCourseSuccess);
 
@@ -116,5 +128,19 @@ describe("createCourseAction", () => {
         fieldErrors: [{ path: "name", message: "Enter a course name." }],
       },
     });
+  });
+});
+
+describe("createCourseAction sign-in check", () => {
+  defineActionSignInCheckTests({
+    apiRequest: {
+      method: "post",
+      url: createCourseUrl,
+      makeSuccessResponse: () =>
+        HttpResponse.json(draftedAdminCourse, { status: 201 }),
+    },
+    callAction: () => createCourseAction(validValues),
+    callActionWithJunkInput: () =>
+      createCourseAction({ ...validValues, name: "  " }),
   });
 });

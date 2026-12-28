@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MOCK_API_BASE_URL } from "@/mocks/mock-api";
 import { server } from "@/mocks/server";
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 import {
   REDIRECT_SENTINEL,
   stubRedirectToThrow,
-} from "@/test/stub-redirect-to-throw";
+} from "@/test/sign-in/stub-redirect-to-throw";
 import NewCoursePage from "./page";
 
 // Its default export throws outside a React Server Component build

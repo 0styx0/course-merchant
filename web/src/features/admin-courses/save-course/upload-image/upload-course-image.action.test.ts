@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { draftedAdminCourse } from "@/mocks/fixtures/admin-courses";
 import {
@@ -10,11 +10,21 @@ import {
   uploadCourseImageValidationFailed,
 } from "@/mocks/handlers/admin-courses/upload-course-image";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
+import { defineActionSignInCheckTests } from "@/test/sign-in/define-action-sign-in-check-tests";
 
 import { uploadCourseImageAction } from "./upload-course-image.action";
 
 // Its default export throws outside a React Server Component build
 vi.mock("server-only", () => ({}));
+
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// `defineActionSignInCheckTests` makes it throw, as the real `redirect` does to stop the action.
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+const TOKEN = "secret-admin-token";
 
 const courseId = draftedAdminCourse.id;
 
@@ -40,6 +50,8 @@ function failOnAnyCall() {
 }
 
 describe("uploadCourseImageAction", () => {
+  beforeEach(() => stubAdminLoginCookie(TOKEN));
+
   it("returns the course's id", async () => {
     server.use(uploadCourseImageSuccess);
 
@@ -128,5 +140,18 @@ describe("uploadCourseImageAction", () => {
       state: "failure",
       error: { problem: { code: "INTERNAL_SERVER_ERROR" }, fieldErrors: [] },
     });
+  });
+});
+
+describe("uploadCourseImageAction sign-in check", () => {
+  defineActionSignInCheckTests({
+    apiRequest: {
+      method: "put",
+      url: uploadCourseImageUrl,
+      makeSuccessResponse: () => new HttpResponse(null, { status: 204 }),
+    },
+    callAction: () => uploadCourseImageAction(courseId, formDataWith(photo())),
+    callActionWithJunkInput: () =>
+      uploadCourseImageAction("not-a-uuid", formDataWith()),
   });
 });

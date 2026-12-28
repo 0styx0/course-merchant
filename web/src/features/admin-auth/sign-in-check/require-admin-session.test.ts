@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 import { requireAdminSession } from "./require-admin-session";
 
 vi.mock("next/headers");

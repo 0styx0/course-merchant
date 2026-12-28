@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { toCourseDescription } from "@/features/course-description/description-document";
 import { isUuid } from "@/lib/ids/is-uuid";
 import { wallClockToUtc } from "@/lib/time/wall-clock-time";
@@ -94,7 +95,9 @@ export async function saveEditedDetailsAction(
   loadedSchedule: LoadedSchedule,
   loadedPrices: LoadedPrices,
 ): Promise<CourseActionResult> {
-  // Anyone can call a Server Action with anything, so check again here.
+  // Anyone can call a Server Action with anything and skip the browser's
+  // checks, so check the sign-in first, then check the input here too.
+  const signedInAdmin = await requireAdminSession();
   if (!isUuid(courseId)) return invalidCourseIdFailure();
   // The image goes up in its own request, so the schema sees none.
   const checked = makeEditCourseFormSchema(
@@ -105,7 +108,7 @@ export async function saveEditedDetailsAction(
 
   const { data } = checked;
   const { timeZone } = data.schedule;
-  const result = await updateCourse(courseId, {
+  const result = await updateCourse(signedInAdmin, courseId, {
     name: data.name,
     summary: data.summary,
     description: toCourseDescription(data.description),

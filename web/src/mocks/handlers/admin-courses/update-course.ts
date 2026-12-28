@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { draftedAdminCourse } from "../../fixtures/admin-courses";
 import { MOCK_API_BASE_URL } from "../../mock-api";
 import { problemResponse } from "../../problem-response";
+import { unauthorizedResponse } from "../admin-auth/unauthorized-response";
 import type { RememberedCourse } from "./remembered-course";
 
 type ValidationFailedResponse =
@@ -113,4 +114,5 @@ export const updateCourseHandlers = {
   validationFailed: updateCourseValidationFailed,
   deleteRefused: updateCourseDeleteRefused,
   error: updateCourseError,
+  unauthorized: http.put(updateCourseUrl, () => unauthorizedResponse()),
 };

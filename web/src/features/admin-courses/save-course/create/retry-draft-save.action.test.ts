@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { draftedAdminCourse } from "@/mocks/fixtures/admin-courses";
 import {
@@ -9,12 +9,22 @@ import {
   updateCourseValidationFailed,
 } from "@/mocks/handlers/admin-courses/update-course";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
+import { defineActionSignInCheckTests } from "@/test/sign-in/define-action-sign-in-check-tests";
 
 import { retryDraftSaveAction } from "./retry-draft-save.action";
 import type { CourseFormValues } from "../../validation/course-form-schema";
 
 // Its default export throws outside a React Server Component build
 vi.mock("server-only", () => ({}));
+
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// `defineActionSignInCheckTests` makes it throw, as the real `redirect` does to stop the action.
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+const TOKEN = "secret-admin-token";
 
 const courseId = draftedAdminCourse.id;
 
@@ -50,6 +60,8 @@ function failOnAnyCall() {
 }
 
 describe("retryDraftSaveAction", () => {
+  beforeEach(() => stubAdminLoginCookie(TOKEN));
+
   it("returns the course's id", async () => {
     server.use(updateCourseSuccess);
 
@@ -139,5 +151,18 @@ describe("retryDraftSaveAction", () => {
         fieldErrors: [],
       },
     });
+  });
+});
+
+describe("retryDraftSaveAction sign-in check", () => {
+  defineActionSignInCheckTests({
+    apiRequest: {
+      method: "put",
+      url: updateCourseUrl,
+      makeSuccessResponse: () => HttpResponse.json(draftedAdminCourse),
+    },
+    callAction: () => retryDraftSaveAction(courseId, validValues),
+    callActionWithJunkInput: () =>
+      retryDraftSaveAction("not-a-uuid", { ...validValues, name: "  " }),
   });
 });

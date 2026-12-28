@@ -8,6 +8,7 @@ import {
   updateCourseUrl,
 } from "@/mocks/handlers/admin-courses/update-course";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 
 import type {
   EditCourseFormValues,
@@ -26,6 +27,8 @@ import { saveEditedDetailsAction } from "./save-edited-details.action";
 vi.mock("server-only", () => ({}));
 // `refresh` throws outside a running Server Action
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
 
 const ONE_MINUTE_MS = 60_000;
 
@@ -62,6 +65,7 @@ function saveWithPriceRows(
 
 describe("saveEditedDetailsAction prices", () => {
   beforeEach(() => {
+    stubAdminLoginCookie("secret-admin-token");
     server.use(updateCourseSuccess);
   });
 

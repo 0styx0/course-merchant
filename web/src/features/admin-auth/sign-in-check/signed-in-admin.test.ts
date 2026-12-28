@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 import { makeAuthorizationHeaders, readSignedInAdmin } from "./signed-in-admin";
 
 vi.mock("next/headers");

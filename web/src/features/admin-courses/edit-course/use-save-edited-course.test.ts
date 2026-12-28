@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { act, renderHook } from "@testing-library/react";
+import { redirect } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,7 +18,11 @@ import { toEditFormPrefill } from "./edit-form-prefill";
 import { useSaveEditedCourse } from "./use-save-edited-course";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  // The real `redirect` builds the throw a redirecting Server Action rejects with.
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push }),
+}));
 vi.mock("../save-course/edit/save-edited-details.action", () => ({
   saveEditedDetailsAction: vi.fn(),
 }));
@@ -47,6 +52,15 @@ function refusedAt(path: string, detail: string): CourseActionResult {
       fieldErrors: [{ path, message: `${path} refused` }],
     },
   };
+}
+
+/** The error the real `redirect` throws, which a redirecting Server Action rejects with. */
+function captureLoginRedirect(): unknown {
+  try {
+    redirect("/admin/login");
+  } catch (error) {
+    return error;
+  }
 }
 
 function chosenImage(width = 1600, height = 900): ChosenImage {
@@ -175,6 +189,25 @@ describe("useSaveEditedCourse", () => {
     );
   });
 
+  it("shows no message when the details action rejects with a redirect", async () => {
+    detailsAction.mockRejectedValue(captureLoginRedirect());
+    const { result } = renderEditSave(null);
+    await submitEditForm(result);
+
+    expect(detailsAction).toHaveBeenCalledOnce();
+    expect(result.current.saving.serverMessage.serverProblem).toBeUndefined();
+  });
+
+  it("shows no message when the upload action rejects with a redirect", async () => {
+    uploadAction.mockRejectedValue(captureLoginRedirect());
+    const { result } = renderEditSave(chosenImage());
+    await submitEditForm(result);
+
+    expect(uploadAction).toHaveBeenCalledOnce();
+    expect(detailsAction).not.toHaveBeenCalled();
+    expect(result.current.saving.serverMessage.serverProblem).toBeUndefined();
+  });
+
   it("refuses a file that fails the browser check before any request", async () => {
     const { result } = renderEditSave(chosenImage(100, 50));
     await submitEditForm(result);
@@ -213,7 +246,7 @@ describe("useSaveEditedCourse", () => {
     expect(result.current.saving.savedNote).toBeUndefined();
   });
 
-  it("loads nothing again and shows no Saved note when the details action throws", async () => {
+  it("shows no Saved note when the details action throws", async () => {
     detailsAction.mockRejectedValue(new Error("offline"));
     const { result } = renderEditSave(null);
     await submitEditForm(result);

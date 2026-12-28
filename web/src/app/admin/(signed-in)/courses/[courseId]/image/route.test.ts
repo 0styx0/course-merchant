@@ -13,7 +13,7 @@ import {
 import { unauthorizedResponse } from "@/mocks/handlers/admin-auth/unauthorized-response";
 import { problemResponse } from "@/mocks/problem-response";
 import { server } from "@/mocks/server";
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 
 import { GET } from "./route";
 

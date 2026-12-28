@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateCourseSuccess } from "@/mocks/handlers/admin-courses/update-course";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 
 import type { LoadedSchedule } from "../../validation/edit-course-form-schema";
 import {
@@ -17,9 +18,14 @@ import { saveEditedDetailsAction } from "./save-edited-details.action";
 vi.mock("server-only", () => ({}));
 // `refresh` throws outside a running Server Action
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
 
 describe("saveEditedDetailsAction schedule", () => {
-  beforeEach(() => server.use(updateCourseSuccess));
+  beforeEach(() => {
+    stubAdminLoginCookie("secret-admin-token");
+    server.use(updateCourseSuccess);
+  });
 
   it("moves the times when the zone changes", async () => {
     const sent = captureBody();

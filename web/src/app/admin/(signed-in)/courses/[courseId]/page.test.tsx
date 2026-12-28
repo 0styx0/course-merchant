@@ -14,11 +14,11 @@ import {
 import { MOCK_API_BASE_URL } from "@/mocks/mock-api";
 import { unauthorizedResponse } from "@/mocks/handlers/admin-auth/unauthorized-response";
 import { server } from "@/mocks/server";
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 import {
   REDIRECT_SENTINEL,
   stubRedirectToThrow,
-} from "@/test/stub-redirect-to-throw";
+} from "@/test/sign-in/stub-redirect-to-throw";
 import AdminCoursePage, { metadata } from "./page";
 
 // Its default export throws outside a React Server Component build

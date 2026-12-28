@@ -1,12 +1,17 @@
+import { HttpResponse } from "msw";
 import { refresh } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { draftedAdminCourse } from "@/mocks/fixtures/admin-courses";
 import {
   updateCourseError,
   updateCourseSuccess,
+  updateCourseUrl,
   updateCourseValidationFailed,
 } from "@/mocks/handlers/admin-courses/update-course";
 import { server } from "@/mocks/server";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
+import { defineActionSignInCheckTests } from "@/test/sign-in/define-action-sign-in-check-tests";
 
 import {
   captureBody,
@@ -21,9 +26,18 @@ import { saveEditedDetailsAction } from "./save-edited-details.action";
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
+// The cookie store comes from `stubAdminLoginCookie`.
+vi.mock("next/headers");
+
+// `defineActionSignInCheckTests` makes it throw, as the real `redirect` does to stop the action.
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+const TOKEN = "secret-admin-token";
+
 describe("saveEditedDetailsAction", () => {
   beforeEach(() => {
     vi.mocked(refresh).mockClear();
+    stubAdminLoginCookie(TOKEN);
     server.use(updateCourseSuccess);
   });
 
@@ -225,5 +239,33 @@ describe("saveEditedDetailsAction", () => {
         fieldErrors: [],
       },
     });
+  });
+});
+
+describe("saveEditedDetailsAction sign-in check", () => {
+  beforeEach(() => vi.mocked(refresh).mockClear());
+
+  defineActionSignInCheckTests({
+    apiRequest: {
+      method: "put",
+      url: updateCourseUrl,
+      makeSuccessResponse: () => HttpResponse.json(draftedAdminCourse),
+    },
+    callAction: () =>
+      saveEditedDetailsAction(
+        courseId,
+        validValues,
+        loadedSchedule,
+        loadedPrices,
+      ),
+    callActionWithJunkInput: () =>
+      saveEditedDetailsAction(
+        "not-a-uuid",
+        { ...validValues, name: "  " },
+        loadedSchedule,
+        loadedPrices,
+      ),
+    expectAfterUnauthorizedRedirect: () =>
+      expect(refresh).not.toHaveBeenCalled(),
   });
 });

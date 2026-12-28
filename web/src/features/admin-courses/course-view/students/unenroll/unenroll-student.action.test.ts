@@ -11,11 +11,11 @@ import {
 import { unauthorizedResponse } from "@/mocks/handlers/admin-auth/unauthorized-response";
 import { problemResponse } from "@/mocks/problem-response";
 import { server } from "@/mocks/server";
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 import {
   REDIRECT_SENTINEL,
   stubRedirectToThrow,
-} from "@/test/stub-redirect-to-throw";
+} from "@/test/sign-in/stub-redirect-to-throw";
 
 import { unenrollStudentAction } from "./unenroll-student.action";
 

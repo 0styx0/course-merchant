@@ -56,6 +56,17 @@ beforeEach(() => {
   uploadAction.mockResolvedValue(created);
 });
 
+/** The error the real `redirect` throws, which a redirecting Server Action rejects with. */
+async function captureLoginRedirect(): Promise<unknown> {
+  const { redirect } =
+    await vi.importActual<typeof import("next/navigation")>("next/navigation");
+  try {
+    redirect("/admin/login");
+  } catch (error) {
+    return error;
+  }
+}
+
 async function submit(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Save as draft" }));
 }
@@ -161,6 +172,30 @@ describe("CourseForm image", () => {
       expect(action).toHaveBeenCalledTimes(2);
       expect(updateAction).not.toHaveBeenCalled();
     });
+
+    it.each([
+      { step: "create", rejectingAction: action },
+      { step: "upload", rejectingAction: uploadAction },
+    ])(
+      "shows no message when the $step action rejects with a redirect",
+      async ({ rejectingAction }) => {
+        const user = userEvent.setup();
+        action.mockResolvedValue(created);
+        rejectingAction.mockRejectedValueOnce(await captureLoginRedirect());
+        renderForm();
+        await fillValidForm(user);
+        await submit(user);
+
+        await waitFor(() => expect(rejectingAction).toHaveBeenCalledOnce());
+        expect(
+          await screen.findByRole("button", { name: "Save as draft" }),
+        ).toBeEnabled();
+        expect(
+          screen.queryByRole("heading", { name: "Couldn't save the course" }),
+        ).not.toBeInTheDocument();
+        expect(push).not.toHaveBeenCalled();
+      },
+    );
 
     it("keeps the draft id when the upload throws", async () => {
       const user = userEvent.setup();

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
 import { isUuid } from "@/lib/ids/is-uuid";
 
 import { updateCourse } from "../../api/admin-courses.api";
@@ -21,12 +22,15 @@ export async function retryDraftSaveAction(
   courseId: string,
   values: CourseFormValues,
 ): Promise<CourseActionResult> {
-  // Anyone can call a Server Action with anything, so check again here.
+  // Anyone can call a Server Action with anything and skip the browser's
+  // checks, so check the sign-in first, then check the input here too.
+  const signedInAdmin = await requireAdminSession();
   if (!isUuid(courseId)) return invalidCourseIdFailure();
   const checked = courseFormSchema.safeParse(values);
   if (!checked.success) return invalidFormFailure(checked.error);
 
   const result = await updateCourse(
+    signedInAdmin,
     courseId,
     toCourseRequest(checked.data, "drafted"),
   );

@@ -15,18 +15,23 @@ import {
 } from "@/features/admin-auth/sign-in-check/signed-in-admin";
 import { toResultOrLogin } from "@/features/admin-auth/sign-in-check/to-result-or-login";
 
-export type SaveCourseResult = Result<AdminCourse, ProblemDetails>;
+export type AdminCourseResult = Result<AdminCourse, ProblemDetails>;
 
 export async function createCourse(
+  signedInAdmin: SignedInAdmin,
   request: CreateCourseRequest,
-): Promise<SaveCourseResult> {
-  return toResult(await api.POST("/admin/courses", { body: request }));
+): Promise<AdminCourseResult> {
+  const answer = await api.POST("/admin/courses", {
+    body: request,
+    headers: makeAuthorizationHeaders(signedInAdmin),
+  });
+  return toResultOrLogin(answer, signedInAdmin);
 }
 
 export async function getCourseAsAdmin(
   signedInAdmin: SignedInAdmin,
   courseId: string,
-): Promise<SaveCourseResult> {
+): Promise<AdminCourseResult> {
   const answer = await api.GET("/admin/courses/{courseId}", {
     params: { path: { courseId } },
     headers: makeAuthorizationHeaders(signedInAdmin),
@@ -37,28 +42,29 @@ export async function getCourseAsAdmin(
 // Keeps `toResult`, not `toResultOrLogin`: the browser loads this as an image,
 // so the route answers 401 itself and a redirect would fetch the login page as a picture.
 export async function getCourseImageAsAdmin(
-  adminToken: Pick<SignedInAdmin, "token">,
+  signedInAdminToken: Pick<SignedInAdmin, "token">,
   courseId: string,
 ): Promise<Result<ArrayBuffer, ProblemDetails>> {
   return toResult(
     await api.GET("/admin/courses/{courseId}/image", {
       params: { path: { courseId } },
-      headers: makeAuthorizationHeaders(adminToken),
+      headers: makeAuthorizationHeaders(signedInAdminToken),
       parseAs: "arrayBuffer",
     }),
   );
 }
 
 export async function updateCourse(
+  signedInAdmin: SignedInAdmin,
   courseId: string,
   request: UpdateCourseRequest,
-): Promise<SaveCourseResult> {
-  return toResult(
-    await api.PUT("/admin/courses/{courseId}", {
-      params: { path: { courseId } },
-      body: request,
-    }),
-  );
+): Promise<AdminCourseResult> {
+  const answer = await api.PUT("/admin/courses/{courseId}", {
+    params: { path: { courseId } },
+    body: request,
+    headers: makeAuthorizationHeaders(signedInAdmin),
+  });
+  return toResultOrLogin(answer, signedInAdmin);
 }
 
 export async function revokeEnrollment(
@@ -78,18 +84,19 @@ export async function revokeEnrollment(
 
 // The generated type calls the file a string; the serializer sends the real file.
 export async function uploadCourseImage(
+  signedInAdmin: SignedInAdmin,
   courseId: string,
   image: File,
 ): Promise<Result<undefined, ProblemDetails>> {
-  return toResult(
-    await api.PUT("/admin/courses/{courseId}/image", {
-      params: { path: { courseId } },
-      body: { image: "" },
-      bodySerializer: () => {
-        const formData = new FormData();
-        formData.set("image", image);
-        return formData;
-      },
-    }),
-  );
+  const answer = await api.PUT("/admin/courses/{courseId}/image", {
+    params: { path: { courseId } },
+    body: { image: "" },
+    bodySerializer: () => {
+      const formData = new FormData();
+      formData.set("image", image);
+      return formData;
+    },
+    headers: makeAuthorizationHeaders(signedInAdmin),
+  });
+  return toResultOrLogin(answer, signedInAdmin);
 }

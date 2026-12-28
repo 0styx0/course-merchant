@@ -11,11 +11,11 @@ import { listCustomersAsAdminHandlers } from "@/mocks/handlers/admin-students/li
 import { MOCK_API_BASE_URL } from "@/mocks/mock-api";
 import { ApiAnswerWithoutProblemError } from "@/lib/api/to-result";
 import { server } from "@/mocks/server";
-import { stubAdminLoginCookie } from "@/test/stub-admin-login-cookie";
+import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
 import {
   REDIRECT_SENTINEL,
   stubRedirectToThrow,
-} from "@/test/stub-redirect-to-throw";
+} from "@/test/sign-in/stub-redirect-to-throw";
 import AdminStudentsPage, { metadata } from "./page";
 
 // Its default export throws outside a React Server Component build

@@ -29,22 +29,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2c.** The Students page needs a sign-in. It sends the admin's token, and a signed-out or expired admin lands on the login page.
   - [x] **2d.** New course, the course view and the edit page need a sign-in, and the course image answers 401 to a signed-out request.
   - [x] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words.
-  - [ ] **2f.** Saving a new or edited course and uploading its image need a sign-in, and a 401 lands on the login page. **Next**
-    - *Behaviours*:
-      - create, retry-draft, save-edited and upload follow 2e's rules, with the check before the form schema
-      - the save-steps hook recognises the redirect with [`isNextNavigationThrow`](../web/src/lib/actions/is-next-navigation-throw.ts) and shows no thrown-step words
-    - *New shared pieces*: none
-    - *Files*:
-      - [create-course.action.ts](../web/src/features/admin-courses/save-course/create/create-course.action.ts)
-      - [retry-draft-save.action.ts](../web/src/features/admin-courses/save-course/create/retry-draft-save.action.ts)
-      - [save-edited-details.action.ts](../web/src/features/admin-courses/save-course/edit/save-edited-details.action.ts)
-      - [upload-course-image.action.ts](../web/src/features/admin-courses/save-course/upload-image/upload-course-image.action.ts)
-      - [admin-courses.api.ts](../web/src/features/admin-courses/api/admin-courses.api.ts) (the create, update and upload calls)
-      - [use-save-steps.ts](../web/src/features/admin-courses/course-form/hooks/use-save-steps.ts)
-    - *Needs*: 2e
-    - *Settled*: the decision rows on the sign-in check and on a 401 inside an action
-    - *Done when*: the tests pass, and each action called with no cookie redirects to login
-  - [ ] **2g.** A test proves that every admin page, action and route checks the sign-in, and the docs stop saying admin calls carry no token.
+  - [x] **2f.** Saving a new or edited course and uploading its image need a sign-in. A signed-out or expired admin lands on the login page and sees no error words.
+  - [ ] **2g.** A test proves that every admin page, action and route checks the sign-in, and the docs stop saying admin calls carry no token. **Next**
     - *Behaviours*:
       - it finds each `page.tsx` and `route.ts` under `app/admin/(signed-in)`, and each `*.action.ts` under `features/admin-*` (with `import.meta.glob`)
       - it calls each export with no cookie and junk arguments: pages and actions redirect to login, the route answers 401, and MSW sees no request
