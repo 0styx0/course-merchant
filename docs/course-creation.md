@@ -16,7 +16,7 @@ Each step is one commit, outlined in detail before it starts. Every step's tests
   - [x] **3a.** Form libraries (react-hook-form, resolvers, user-event), shadcn `field`/`input`/`label`, and `ValidatedField` (message, red X, green check).
   - [x] **3b.** `error-summary.tsx`, the error list at the top with a link per problem and focus on a refused submit.
   - [x] **3c.** `description-editor/description-editor.tsx`, first version with no toolbar (adds `@tiptap/react`). It renders its own `ValidatedField` (label, state icon, error, counter); `ValidatedField` gained `labelId` and `onLabelClick`.
-  - [x] **3d-i.** `course-form.tsx` with the text fields, description editor, schedule, `formatCourseLength`, one price row, error list and submit handling; `page.tsx` at `app/admin/(signed-in)/courses/new/` (no layout until the login lands); component tests.
+  - [x] **3d-i.** `course-form.tsx` with the text fields, description editor, schedule, `formatCourseLength`, one price row, error list and submit handling; `page.tsx` at `app/admin/(signed-in)/courses/new/` (inside the `(signed-in)` admin routes); component tests.
   - [x] **3d-ii.** Price rows: `useFieldArray` in `course-form.tsx`, `price-row.tsx` (add and remove, at least one row, new rows start empty), error-list entries per row (`courseFormProblems` takes the row count; labels are numbered only with several rows), and tests. The empty-time help text now says "when the course is published" (wording only: an empty time is still set to now + 1 minute when saved).
   - [x] **3e.** Playwright browser test (`tests/browser/admin-courses/create-course.spec.ts`: save and land on `/`, an API refusal, no console errors); admin.md, courses.md, web.md and README updates.
 - [x] **4. Description toolbar and Google Docs paste tests**, in three commits (design in *Step 4* below; browser tests go in the same spec file as 3e):
@@ -51,7 +51,7 @@ Not part of this work: publishing from the form (a "Publish after saving" box an
 
 ## Principles
 
-- **Only the create page.** Until the web login lands, admin API calls carry no token, so against the real API they return a 401, which the page shows as a problem message. Tests and `yarn dev:mock` use MSW, which ignores logins. When the login lands it adds `requireAdminSession()` and the token to every wrapper and action here.
+- **Every admin call sends the login token.** A signed-out or expired admin lands on the login page, and the create page's actions send the token to the API ([admin-login.md](admin-login.md)). Tests and `yarn dev:mock` use MSW, which ignores logins.
 - **After saving, the admin goes to the home page (`/`).** A new course is a draft, so it isn't listed there, and the page is cached for a minute, so it shows no "saved" message.
 - **The page needs JavaScript.** [react-hook-form](https://react-hook-form.com) holds the form state. Server Actions are called as plain async functions with typed values: no `useActionState`, no `FormData` reading except for the image file.
 - **A field is first checked when it loses focus,** then on every keystroke (`mode: "onTouched"`).

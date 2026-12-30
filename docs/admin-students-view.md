@@ -166,7 +166,7 @@ Where each sketched state is built:
 - **No new API for sorting, searching or copying.** The list answer holds every customer and their enrollments, so the browser does all three, as on the course page.
 - **The page shows the API's words on failure** ([web.md](web.md)).
 - **Every date on this page shows in the admin's browser time zone.** The admin reads one zone, their own, whatever course or checkout a date belongs to. [use-visitor-time-zone.ts](../web/src/features/courses/course-time/use-visitor-time-zone.ts) is the twin: it reads the browser's zone only after hydration, so the server's HTML and the first browser render match.
-- **No web login check yet.** [web.md](web.md)'s `requireAdminSession()` arrives with the login form. Until then this page, like the other admin pages, calls the API without it.
+- **The page needs a sign-in.** It sends the admin's login token to the API, and a signed-out or expired admin lands on the login page ([admin-login.md](admin-login.md)).
 
 ## Decisions
 
@@ -464,7 +464,7 @@ Empty: "Students (0)", "No students yet.", no menu, no box, no Copy.
 
 ## Out of scope
 
-- The admin login form and logout ([admin-login.md](admin-login.md)). The nav has no Sign out until the login form lands.
+- Sign out ([admin-login.md](admin-login.md)). The nav has no Sign out until that milestone lands.
 - An admin course list.
 - Sending bulk email from the server, a newsletter, and an unsubscribe link in emails ([future-milestones.md](future-milestones.md) *Newsletter signup*).
 - A CSV export. The client sends from a mail app, not a mail service.

@@ -90,7 +90,7 @@ Each milestone's *Done when* walks its own in `dev:mock`.
 - **The "must be in the future" check applies only to a changed time,** for the schedule and for price times alike. A schedule time counts as unchanged when the boxes convert to the stored moment; a price row counts as unchanged when its amount equals a loaded future price's and its converted time equals that price's time with the seconds dropped.
 - **The browser checks help the admin; the API decides.** Same as the create page.
 - **After saving, the admin goes to `/`,** as on the create page. Replaced by milestone 10: create opens the edit page and edit stays on it (see *Decisions*).
-- **Until the web login lands,** admin calls carry no token, so against the real API the page shows a 401. Tests and `yarn dev:mock` use MSW.
+- **Every admin call sends the login token.** A signed-out or expired admin lands on the login page ([admin-login.md](admin-login.md)). Tests and `yarn dev:mock` use MSW, which ignores the token.
 - **Every library mentioned links to its docs.**
 
 ## Decisions
@@ -239,7 +239,7 @@ Retro:
 
 - The admin course list and navigation to the edit page.
 - Drag-and-drop for the image (the native file input stays).
-- The web login ([admin-login.md](admin-login.md)).
+- Sign out and the return to the page the admin asked for ([admin-login.md](admin-login.md)).
 - The payout estimate under the price.
 - A Playwright test comparing the image preview with the saved image.
 

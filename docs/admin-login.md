@@ -23,28 +23,17 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **1a.** The Next server can sign the admin in: it sends the email and password to the API, keeps the token in the login cookie, and sends the admin to New course. Nothing calls it yet; 1b's form will.
   - [x] **1b.** The admin can open `/admin/login`, sign in and land on New course. A refusal shows the API's message on the page.
   - [x] **1c.** A browser test signs in through the form and finds the protected login cookie, and the docs stop saying the web has no login.
-- [ ] **2. Every admin page needs a sign-in.** Admin pages, actions and the image route send the admin's login to the API. A signed-out or expired admin lands on the login page.
+- [x] **2. Every admin page needs a sign-in.** Admin pages, actions and the image route send the admin's login to the API. A signed-out or expired admin lands on the login page.
   - [x] **2a.** The login page says "The server had a problem" when the API answers an error without giving a reason, and keeps "Can't reach the server" for a network failure or timeout.
   - [x] **2b.** The admin browser specs start with a login cookie, so they keep passing once pages check the sign-in.
   - [x] **2c.** The Students page needs a sign-in. It sends the admin's token, and a signed-out or expired admin lands on the login page.
   - [x] **2d.** New course, the course view and the edit page need a sign-in, and the course image answers 401 to a signed-out request.
   - [x] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words.
   - [x] **2f.** Saving a new or edited course and uploading its image need a sign-in. A signed-out or expired admin lands on the login page and sees no error words.
-  - [ ] **2g.** A test proves that every admin page, action and route checks the sign-in, and the docs stop saying admin calls carry no token. **Next**
-    - *Behaviours*:
-      - it finds each `page.tsx` and `route.ts` under `app/admin/(signed-in)`, and each `*.action.ts` under `features/admin-*` (with `import.meta.glob`)
-      - it calls each export with no cookie and junk arguments: pages and actions redirect to login, the route answers 401, and MSW sees no request
-      - the sign-in action sits on an exempt list; the test fails when an exempt entry no longer exists or a known entry goes missing
-    - *New shared pieces*: none
-    - *Files*:
-      - a new test in `sign-in-check/`
-      - [course-edit.md](course-edit.md), [course-creation.md](course-creation.md) and [admin-students-view.md](admin-students-view.md) (the "until the web login lands" notes)
-      - [ARCHITECTURE.md](../ARCHITECTURE.md) *Admin login*
-      - this doc's ticks and *Retro*
-    - *Needs*: 2f
-    - *Settled*: the decision row on the coverage test
-    - *Done when*: the whole suite passes, and the *Done when* journey of step 2 walks in `dev:mock`
-- [ ] **3. The admin signs out.** Sign out in the admin nav ends the login on every server and returns the admin to the login page.
+  - [x] **2g.** A test proves that every admin page, action and route checks the sign-in, and the docs stop saying admin calls carry no token.
+- [ ] **3. The admin signs out.** Sign out in the admin nav ends the login on every server and returns the admin to the login page. **Next**
+  - Not yet split into commits, so `/next-commit admin-login` runs `/plan-create-implementation` first. The plan is in *Step 3* below: the sign-out call with its mock handlers and action, then the nav button, the phone sheet and a browser test.
+  - Start from the cookie options in `session-cookie/` (the delete must match them) and the `Authorization` call wrappers milestone 2 built.
 - [ ] **4. The admin returns to the page they came from.** After signing in from a redirect, the admin lands on the page they asked for, never on another site.
 
 ## Terms
@@ -148,7 +137,11 @@ The login page has no empty state, since a form is never empty. Its other states
 | A 401 inside an action redirects to `/admin/login` and keeps the cookie | Milestone 3 builds the delete with matching options. The next sign-in replaces a stale cookie, and the login page never redirects on a cookie, so nothing loops | Deleting it now (builds milestone 3's helper early; low) |
 | The image route answers 401 when there is no cookie or the API answers `UNAUTHORIZED` | The browser loads it as an image, so a redirect would fetch the login page's HTML as a picture | Redirect (same broken image, plus a login page render; none) |
 | An API error with no problem body shows "The server had a problem. It answered without saying what went wrong…" on the login page, apart from "Can't reach the server" (revisit after use) | The owner can tell an API bug from a network outage | One message for both (today's; none) |
-| The coverage test imports every admin page, route and action by glob and calls each with no cookie; the sign-in action sits on an exempt list | The list can't drift, and it proves the check runs before validation, like the API's `route-protection.spec.ts` | Searching the source text for `requireAdminSession(` (passes when the call sits after validation; low) |
+| The coverage test imports every admin page, route and action by glob and calls each with no cookie; the login page and the sign-in action sit on an exempt list | The list can't drift, and it proves the check runs before validation, like the API's `route-protection.spec.ts` | Searching the source text for `requireAdminSession(` (passes when the call sits after validation; low) |
+| Login code (the check, `toResultOrLogin`, the cookie read) lives in `features/admin-auth/`, and `lib/api/` stays free of login code | The API client stays usable by public pages, and login changes touch one folder | Putting the check in `lib/api/` (every public call would carry login code) |
+| A Server Action reads the cookie itself and never takes a token from the browser; the signed-in admin never goes into a client component's props | A token passed from the browser could be forged, and a prop would reach the browser | Passing the token as an action argument (low) |
+| The client save and un-enroll hooks stop quietly on a Next navigation throw | Next 16 navigates, then rejects the action's promise with the redirect, so rethrowing would become an unhandled rejection | Rethrowing (unhandled rejection) |
+| An empty cookie value counts as no cookie | An empty token would send a useless Bearer header and get a 401 anyway | Treating it as signed in (one wasted API call) |
 
 ## Step 1. The admin signs in
 
@@ -226,58 +219,10 @@ The login page has no empty state, since a form is never empty. Its other states
     - sign in, which shows the New course page;
     - open Students, which shows the list.
 
-### Design notes *(temporary)*
-
-- Boundaries: the check, `toResultOrLogin` and the cookie read live in `features/admin-auth/`. The wrappers import them, and `lib/api/` stays free of login code.
-- Token safety:
-  - the signed-in admin stays in server code, and no client component prop receives it (pinned by the 2c page test);
-  - actions read the cookie themselves, and never take a token from the browser.
-- Pages redirect from `toResultOrLogin`, the way `getAdminCourseOrNotFound` calls `notFound()`. No server-side `try` wraps an admin wrapper.
-- Client hooks:
-  - Next 16 navigates, then rejects the called action's promise with the redirect ([server-action-reducer.js](../web/node_modules/next/dist/client/components/router-reducer/reducers/server-action-reducer.js));
-  - `use-save-steps` runs from `handleSubmit`, outside a transition, so rethrowing there would become an unhandled rejection;
-  - both hooks therefore stop quietly on a Next navigation throw.
-- Edge cases:
-  - `cookies()` makes New course render per request;
-  - an empty cookie value counts as no cookie.
-
-### Failure table *(temporary)*
-
-| Actor | Abuse or failure | What the system does | Test that pins it |
-|---|---|---|---|
-| Visitor | opens an admin page with no cookie | redirects to login, no API call | 2c, 2d unit; 2c browser |
-| Admin | expired or revoked token | API 401 → login with `next` | 2c, 2d unit |
-| Attacker | calls an action directly with no cookie | redirects before validation or any API call | 2e, 2f unit; 2g |
-| Admin | token expires mid-action | 401 → login, cookie kept, no "threw" words | 2e browser; 2e, 2f unit |
-| Visitor | requests an image with no cookie | 401, no API call | 2d unit |
-| Admin | wrong password (401 `INVALID_CREDENTIALS`) | shows the API's words, no redirect (sign-in keeps `toResult`) | existing sign-in tests |
-| Page | passes the token to the browser | prevented: the token is never in a client prop | 2c page test |
-| API | down or slow | as today: admin pages throw, login shows fixed words | existing; 2a |
-
-### Flow *(temporary)*
-
-```
-Admin opens an admin page
-├── requireAdminSession(own address)                     2c (other pages 2d)
-│   ├── no cookie or empty → /admin/login?next=…, no API request   2c
-│   └── signed-in admin (token + address)
-│       ├── New course: renders, no API request          2d
-│       └── wrapper sends Bearer token                   2c / 2d
-│           ├── 2xx → page                               existing
-│           ├── 401 UNAUTHORIZED → /admin/login?next=…   2c (toResultOrLogin)
-│           └── other problem / no answer → as today     existing
-Browser loads a course image
-├── readSignedInAdmin: none → 401, no API request        2d
-└── token sent: UNAUTHORIZED → 401; image/404/502 as today   2d
-Admin presses an action button
-├── requireAdminSession() first: none → /admin/login     2e / 2f
-└── token sent: 401 → /admin/login, cookie kept          2e / 2f
-    └── client hook shows no "threw" words; router navigates   2e / 2f
-Admin presses Sign in
-├── problem body → API's words                           existing
-├── error, no problem body → "The server had a problem"  2a
-└── network/timeout → "Can't reach the server"           existing
-```
+- *Retro*:
+  - Planned 7 commits in the plan (2a to 2g); shipped 7.
+  - The owner's changes after using the pages: not yet recorded.
+  - Rule friction: none recorded.
 
 ## Step 3. The admin signs out
 
@@ -319,11 +264,8 @@ Admin presses Sign in
 
 ## Docs to update as milestones ship
 
-Other docs still describe the web without a login. Each milestone updates these in its own commits:
+Other docs still describe the web without a sign-out. Each milestone updates these in its own commits:
 
-- Milestone 2:
-  - the "until the web login lands" notes in [course-edit.md](course-edit.md), [course-creation.md](course-creation.md) and [admin-students-view.md](admin-students-view.md);
-  - [ARCHITECTURE.md](../ARCHITECTURE.md)'s *Admin login* section gains the cookie and the redirect.
 - Milestone 3: [style-guide.md](style-guide.md) section 9 gains Sign out, and the [web.md](web.md) row on admin routes no longer says logout is still to come.
 - Milestone 4: the [README.md](../README.md) *Status* moves the login form to built, and [courses.md](courses.md)'s web admin line drops "no login form".
 
