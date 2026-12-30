@@ -25,11 +25,11 @@ function MenuButton() {
 
 function MenuSheetContent({
   destinations,
-  control,
+  trailingAction,
   onLinkTap,
 }: {
   destinations: NavDestination[];
-  control?: ReactNode;
+  trailingAction?: ReactNode;
   onLinkTap: () => void;
 }) {
   return (
@@ -46,7 +46,9 @@ function MenuSheetContent({
             {label}
           </HeaderNavLink>
         ))}
-        {control && <div className="flex min-h-12 items-center">{control}</div>}
+        {trailingAction && (
+          <div className="flex min-h-12 items-center">{trailingAction}</div>
+        )}
       </nav>
     </SheetContent>
   );
@@ -54,10 +56,10 @@ function MenuSheetContent({
 
 export function PhoneMenu({
   destinations,
-  control,
+  trailingAction,
 }: {
   destinations: NavDestination[];
-  control?: ReactNode;
+  trailingAction?: ReactNode;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -66,7 +68,7 @@ export function PhoneMenu({
       <MenuButton />
       <MenuSheetContent
         destinations={destinations}
-        control={control}
+        trailingAction={trailingAction}
         onLinkTap={() => setIsMenuOpen(false)}
       />
     </Sheet>

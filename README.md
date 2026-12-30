@@ -69,9 +69,9 @@ The web app calls the API only from the server, never from the browser.
   - the web course page's enroll form (free and paid) and the Stripe return page;
   - the site header with a phone menu, the footer and the Page not found page;
   - the admin login page, which signs the admin in and keeps the login in a secure cookie;
-  - the admin header with links to New course and Students, and a phone menu;
+  - the admin header with links to New course and Students, a Sign out button, and a phone menu;
   - the admin Students page: each student's name and email, and the unfinished checkouts (customers who never paid) with their dates, copying every student in good standing's address, unsubscribing and resubscribing a student, finding a student by name or email, seeing each student's course count, last enrolled date and courses, and sorting both student lists by newest enrolled, most courses, name or good standing.
-- **Next:** the course page layout, the other admin pages and the sign-in check on every admin page.
+- **Next:** the course page layout, the other admin pages and returning the admin to the page they asked for after signing in.
 - **Later:** handling refunds and disputes made in Stripe.
 
 Progress lives in [docs/payments.md](docs/payments.md) and [docs/courses.md](docs/courses.md).

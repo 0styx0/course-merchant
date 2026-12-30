@@ -15,9 +15,11 @@ function findMenuSheet() {
   return screen.findByRole("dialog", { name: "Menu" });
 }
 
-async function openMenuSheet(control?: ReactNode) {
+async function openMenuSheet(trailingAction?: ReactNode) {
   const user = userEvent.setup();
-  render(<PhoneMenu destinations={destinations} control={control} />);
+  render(
+    <PhoneMenu destinations={destinations} trailingAction={trailingAction} />,
+  );
   await user.click(menuButton());
   const sheet = await findMenuSheet();
   return { user, sheet };
@@ -103,23 +105,26 @@ describe("PhoneMenu", () => {
     expect(menuButton()).toHaveFocus();
   });
 
-  it("draws the control after the links in a 48px row", async () => {
+  it("draws the trailing action after the links in a 48px row", async () => {
     const { sheet } = await openMenuSheet(
-      <button type="button">Stand-in control</button>,
+      <button type="button">Stand-in trailing action</button>,
     );
 
-    const control = within(sheet).getByRole("button", {
-      name: "Stand-in control",
+    const trailingActionButton = within(sheet).getByRole("button", {
+      name: "Stand-in trailing action",
     });
-    expect(control.parentElement).toHaveClass("min-h-12", "items-center");
+    expect(trailingActionButton.parentElement).toHaveClass(
+      "min-h-12",
+      "items-center",
+    );
     expect(
       within(sheet)
         .getByRole("link", { name: "Courses" })
-        .compareDocumentPosition(control),
+        .compareDocumentPosition(trailingActionButton),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("draws no control row when it gets no control", async () => {
+  it("draws no trailing action row when it gets none", async () => {
     const { sheet } = await openMenuSheet();
 
     const phoneNav = within(sheet).getByRole("navigation", { name: "Phone" });

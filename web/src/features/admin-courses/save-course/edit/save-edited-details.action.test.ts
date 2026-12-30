@@ -11,7 +11,7 @@ import {
 } from "@/mocks/handlers/admin-courses/update-course";
 import { server } from "@/mocks/server";
 import { stubAdminLoginCookie } from "@/test/sign-in/stub-admin-login-cookie";
-import { defineActionSignInCheckTests } from "@/test/sign-in/define-action-sign-in-check-tests";
+import { defineActionLoginRedirectTests } from "@/test/sign-in/define-action-login-redirect-tests";
 
 import {
   captureBody,
@@ -29,7 +29,7 @@ vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 // The cookie store comes from `stubAdminLoginCookie`.
 vi.mock("next/headers");
 
-// `defineActionSignInCheckTests` makes it throw, as the real `redirect` does to stop the action.
+// `defineActionLoginRedirectTests` makes it throw, as the real `redirect` does to stop the action.
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 const TOKEN = "secret-admin-token";
@@ -245,7 +245,7 @@ describe("saveEditedDetailsAction", () => {
 describe("saveEditedDetailsAction sign-in check", () => {
   beforeEach(() => vi.mocked(refresh).mockClear());
 
-  defineActionSignInCheckTests({
+  defineActionLoginRedirectTests({
     apiRequest: {
       method: "put",
       url: updateCourseUrl,

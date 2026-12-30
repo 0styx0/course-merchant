@@ -18,7 +18,7 @@ export default function AdminSignedInLayout({
     <>
       <AdminHeader
         destinations={ADMIN_DESTINATIONS}
-        control={<SignOutButton />}
+        trailingAction={<SignOutButton />}
       />
       {children}
     </>

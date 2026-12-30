@@ -31,20 +31,12 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2e.** Unsubscribe, Resubscribe and Un-enroll need a sign-in. A signed-out or expired admin lands on the login page and never sees the "couldn't reach" words.
   - [x] **2f.** Saving a new or edited course and uploading its image need a sign-in. A signed-out or expired admin lands on the login page and sees no error words.
   - [x] **2g.** A test proves that every admin page, action and route checks the sign-in, and the docs stop saying admin calls carry no token.
-- [ ] **3. The admin signs out.** Sign out in the admin nav ends the login on every server and returns the admin to the login page.
+- [x] **3. The admin signs out.** Sign out in the admin nav ends the login on every server and returns the admin to the login page.
   - [x] **3a.** The Next server can sign the admin out: it tells the API to end the login, deletes the login cookie with the options it was set with, and sends the admin to the login page. Nothing calls it yet; 3b's button will.
   - [x] **3b.** The admin sees Sign out after Students in the desktop nav and at the end of the phone sheet; pressing it signs them out and shows the login page.
-  - [ ] **3c.** A browser test signs out through the phone sheet and finds the cookie gone, and the docs stop saying sign-out is to come. **Next**
-    - *Behaviours*:
-      - at phone width with the login cookie, open Students, open the menu and press Sign out: the address is `/admin/login` and the cookie is gone;
-      - opening `/admin/students` afterwards lands on the login page.
-    - *New shared pieces*: none.
-    - *Files*:
-      - `web/tests/browser/admin-auth/sign-out.spec.ts` (folder 3 → 4)
-      - [web.md](web.md) (the admin routes row), [auth.md](auth.md) (the web-side line), [README.md](../README.md) *Status*, and this file (tick, *Retro*)
-    - *Needs*: 3b.
-    - *Done when*: `yarn --cwd web test:browser` passes; the journey in *Step 3* walks.
-- [ ] **4. The admin returns to the page they came from.** After signing in from a redirect, the admin lands on the page they asked for, never on another site.
+  - [x] **3c.** A browser test signs out through the phone sheet and finds the cookie gone, and the docs stop saying sign-out is to come.
+- [ ] **4. The admin returns to the page they came from.** After signing in from a redirect, the admin lands on the page they asked for, never on another site. **Next**
+  - Next to do: `/plan-create-implementation admin-login` splits it into commit lines (see *Step 4*).
 
 ## Terms
 
@@ -61,7 +53,7 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
 - **Must-have / nice-to-have:** a must-have is behaviour the owner requires from this area; a nice-to-have is one the owner accepted but that can be dropped without breaking the rest.
 - **The split:** dividing a milestone into commits, done by `/plan-create-implementation`. A question *blocks the split* when its answer changes which commits exist; otherwise it *can wait*.
 - **Router Cache:** Next's in-browser store of pages already visited. Next's glossary says `cookies.delete` in a Server Action clears it.
-- **Control slot:** an optional element that `HeaderNav` and `PhoneMenu` draw after their links. The admin header fills it with Sign out.
+- **Trailing action:** an optional element that `HeaderNav` and `PhoneMenu` draw after their links. The admin header passes it Sign out.
 - **Wordmark:** the site name at the left of the header, `SITE_NAME` in [site-name.ts](../web/src/lib/site-config/site-name.ts).
 - **Scenario:** the name of the canned answer an MSW mock serves; see *Mocks and commands*.
 
@@ -156,7 +148,7 @@ The login page has no empty state, since a form is never empty. Its other states
 | An empty cookie value counts as no cookie | An empty token would send a useless Bearer header and get a 401 anyway | Treating it as signed in (one wasted API call) |
 | Sign-out deletes the cookie and lands on login whatever the API answers; a failure other than 401 is logged on the server | The admin pressed Sign out to leave this device, and a down API must not trap them signed in | Keep the cookie and show an error in the nav (an error state in the nav and the sheet; medium); forget it and warn on the login page (a new login-page state and address flag; low) |
 | Sign out is a form button that posts a Server Action, never a link | A link can fire on Next's prefetch, and a GET can be fired by another site's image tag | A route handler at `/admin/sign-out` behind a link (prefetch or a cross-site GET signs the admin out; low) |
-| The signed-in layout passes the Sign out button to the admin header as an element; `HeaderNav` and `PhoneMenu` show an optional control after their links | `site-layout/` stays free of login code, and the public header keeps its shape | The admin header importing the button (site-layout depends on admin-auth; none) |
+| The signed-in layout passes the Sign out button to the admin header as an element; `HeaderNav` and `PhoneMenu` show an optional trailing action after their links | `site-layout/` stays free of login code, and the public header keeps its shape | The admin header importing the button (site-layout depends on admin-auth; none) |
 | The button reads `Sign out`, then `Signing out…` with a spinner, not disabled, shaped like the nav pills with an outline border (revisit after use) | It matches Sign in's pending words, and the border tells an action from a link | No pending words (a slow API looks like a dead button; none); a filled button (louder than the page's own actions; none) |
 
 ## Step 1. The admin signs in
@@ -266,7 +258,7 @@ The login page has no empty state, since a form is never empty. Its other states
 - Builds on:
   - [auth.md](auth.md): `DELETE /v1/admin/sessions/current` deletes the session row, so the token fails on every server; deleting a `__Host-` cookie by name alone drops `Secure`;
   - `deleteCurrentAdminSession` in [openapi-v1.yaml](../api/openapi/openapi-v1.yaml): 204, 401 `UNAUTHORIZED` or 500;
-  - the cookie options and the cookie read in [admin-session-cookie.ts](../web/src/features/admin-auth/session-cookie/admin-session-cookie.ts), and `makeAuthorizationHeaders` in [signed-in-admin.ts](../web/src/features/admin-auth/sign-in-check/signed-in-admin.ts);
+  - the cookie options and the cookie read in [admin-session-cookie.ts](../web/src/features/admin-auth/session-cookie/admin-session-cookie.ts), and `makeAuthorizationHeaders` in [signed-in-admin.ts](../web/src/features/admin-auth/login-redirect/signed-in-admin.ts);
   - Next's [cookies](../web/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/cookies.md) page: `delete` can take the options object, and a delete in a Server Action clears the Router Cache ([glossary](../web/node_modules/next/dist/docs/01-app/04-glossary.md));
   - the twins: [sign-in.action.ts](../web/src/features/admin-auth/sign-in/sign-in.action.ts) (an action that redirects outside its `try`), [sign-in-form.tsx](../web/src/features/admin-auth/sign-in/sign-in-form.tsx) (the pending words), [admin-header.tsx](../web/src/features/site-layout/header/admin-header.tsx) and [phone-menu.tsx](../web/src/features/site-layout/header/phone-menu.tsx).
 - Size: 3 commits, all in `web/` (3a to 3c in *Status*), within the overview's 2 to 3:
@@ -282,41 +274,10 @@ The login page has no empty state, since a form is never empty. Its other states
     - sign in, then press Sign out in the desktop nav, which shows the login page;
     - sign in again, then press Sign out in the phone sheet at 400 px, which shows the login page;
     - open `/admin/students`, which shows the login page.
-- Design notes *(temporary)*:
-  - `signOutAction` takes no arguments and reads the cookie itself, through `requireAdminSession()` (no page address, so an action with no cookie goes to the plain login page).
-  - The action catches a throw from the API call and logs it, then goes on to delete the cookie. Sign-in's catch turns a throw into form words, a different job.
-  - The delete runs in the action, before `redirect()`, which sits outside any `try`.
-  - A Server Action's cookie delete clears Next's Router Cache, so Back after signing out can't show a stored admin page.
-  - The logged error never holds the token.
-  - `HeaderNav` wraps the control in a `hidden md:flex` container; `PhoneMenu` puts it in a row at least 48px tall. The button owns only its `min-h-11` and its look.
-- Flow *(temporary)*:
-  ```
-  Admin presses Sign out (nav or sheet)                         3b
-  └── signOutAction                                             3a
-      ├── requireAdminSession()                                 existing (2c)
-      │   └── no cookie / empty → /admin/login; no request, no delete
-      ├── DELETE /v1/admin/sessions/current with Bearer token   3a
-      │   ├── 204 → login ended on every server
-      │   ├── 401 → login had already ended; nothing logged
-      │   └── 500 problem / no problem body / network error
-      │       → console.error on the server; the token stays valid on
-      │         the API until it expires
-      ├── delete the cookie with the save's fixed options       3a
-      └── redirect("/admin/login") outside any try              3a
-          └── login page, cookie gone, Router Cache cleared     3c (browser)
-  ```
-- Failure table *(temporary)* (auth is high-risk):
-
-  | Actor | Abuse or failure | What the system does | Test that pins it |
-  |---|---|---|---|
-  | Admin | Presses twice before the first answer | Second call gets 401, deletes, redirects | 3a 401 case |
-  | Admin | Presses again after the first finished | Cookie gone, so redirect with no request | 3a no-cookie case |
-  | API | Down, slow or 500 | Forgets the login here, logs, goes to login | 3a failure cases |
-  | API | Login already expired | 401 → delete, login page | 3a 401 case |
-  | Browser | Ignores a delete without `Secure` | Delete passes the save's options | 3a cookie test, 3c browser test |
-  | Other site | Forged POST to sign the admin out | Next's action Origin check and `SameSite=Lax` block it | Next's own check; none of ours |
-  | Caller | Calls the action with no cookie | Redirect, no API request | 3a, coverage test |
-  | Admin | Presses Back after signing out | Router Cache cleared by the cookie delete; any click hits the sign-in check | none (browser memory) |
+- *Retro*:
+  - Planned 3 commits in the overview and the plan; shipped 3 (3a to 3c).
+  - The owner's changes after using the button: not yet recorded.
+  - Rule friction: none recorded.
 
 ## Step 4. The admin returns to the page they came from
 
@@ -336,12 +297,8 @@ The login page has no empty state, since a form is never empty. Its other states
 
 ## Docs to update as milestones ship
 
-Other docs still describe the web without a sign-out. Each milestone updates these in its own commits:
+Other docs still describe the web without a return to the asked-for page. Each milestone updates these in its own commits:
 
-- Milestone 3:
-  - 3a: [ARCHITECTURE.md](../ARCHITECTURE.md)'s `features/admin-auth/` row names signing out.
-  - 3b: [style-guide.md](style-guide.md) section 9 gains `Sign out` and `Signing out…`, and ARCHITECTURE.md's `app/` row names the Sign out button in the admin header.
-  - 3c: the [web.md](web.md) row on admin routes no longer says logout is still to come, the [auth.md](auth.md) web-side line says sign-out is built, and the [README.md](../README.md) *Status* names Sign out.
 - Milestone 4: the [README.md](../README.md) *Status* moves the login form to built, and [courses.md](courses.md)'s web admin line drops "no login form".
 
 ## Open questions

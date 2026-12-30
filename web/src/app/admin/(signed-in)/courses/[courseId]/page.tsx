@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { ProblemAlert } from "@/components/problem-alert";
 import { adminCourseViewPath } from "@/features/admin-courses/addresses/admin-course-path";
-import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
+import { requireAdminSession } from "@/features/admin-auth/login-redirect/require-admin-session";
 import { CourseAdminPanel } from "@/features/admin-courses/course-view/course-admin-panel";
 import { AdminCourseImage } from "@/features/admin-courses/course-view/admin-course-image";
 import { StudentList } from "@/features/admin-courses/course-view/students/student-list";

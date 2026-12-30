@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
+import { requireAdminSession } from "@/features/admin-auth/login-redirect/require-admin-session";
 import { toCourseDescription } from "@/features/course-description/description-document";
 import { isUuid } from "@/lib/ids/is-uuid";
 import { wallClockToUtc } from "@/lib/time/wall-clock-time";

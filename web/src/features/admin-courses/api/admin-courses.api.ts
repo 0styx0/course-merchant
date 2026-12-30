@@ -12,8 +12,8 @@ import { toResult } from "@/lib/api/to-result";
 import {
   makeAuthorizationHeaders,
   type SignedInAdmin,
-} from "@/features/admin-auth/sign-in-check/signed-in-admin";
-import { toResultOrLogin } from "@/features/admin-auth/sign-in-check/to-result-or-login";
+} from "@/features/admin-auth/login-redirect/signed-in-admin";
+import { toResultOrLogin } from "@/features/admin-auth/login-redirect/to-result-or-login";
 
 export type AdminCourseResult = Result<AdminCourse, ProblemDetails>;
 

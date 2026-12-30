@@ -20,8 +20,8 @@ export type ActionApiRequest = {
   makeSuccessResponse: () => Response;
 };
 
-/** What `defineActionSignInCheckTests` needs to call one Server Action. */
-export type ActionSignInCheckSetup = {
+/** What `defineActionLoginRedirectTests` needs to call one Server Action. */
+export type ActionLoginRedirectSetup = {
   apiRequest: ActionApiRequest;
   callAction: () => Promise<unknown>;
   /** Calls the action with input its own checks refuse. */
@@ -52,12 +52,12 @@ function captureAuthorizations({
  * with the cookie kept. The calling file mocks `next/headers` and
  * `next/navigation`, as `stubAdminLoginCookie` and `stubRedirectToThrow` say.
  */
-export function defineActionSignInCheckTests({
+export function defineActionLoginRedirectTests({
   apiRequest,
   callAction,
   callActionWithJunkInput,
   expectAfterUnauthorizedRedirect,
-}: ActionSignInCheckSetup) {
+}: ActionLoginRedirectSetup) {
   beforeEach(() => {
     stubRedirectToThrow();
     stubAdminLoginCookie(ADMIN_TOKEN);

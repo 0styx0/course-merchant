@@ -1,9 +1,9 @@
 "use server";
 
 import { deleteCurrentAdminSession } from "../api/admin-auth.api";
-import { redirectToLogin } from "../sign-in-check/redirect-to-login";
-import { requireAdminSession } from "../sign-in-check/require-admin-session";
-import type { SignedInAdmin } from "../sign-in-check/signed-in-admin";
+import { redirectToLogin } from "../login-redirect/redirect-to-login";
+import { requireAdminSession } from "../login-redirect/require-admin-session";
+import type { SignedInAdmin } from "../login-redirect/signed-in-admin";
 import { deleteAdminSessionCookie } from "../session-cookie/admin-session-cookie";
 
 /** A 401 means the login had already ended, so only other failures are worth a log line. */

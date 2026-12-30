@@ -5,8 +5,8 @@ import { api } from "@/lib/api/client";
 import {
   makeAuthorizationHeaders,
   type SignedInAdmin,
-} from "@/features/admin-auth/sign-in-check/signed-in-admin";
-import { toResultOrLogin } from "@/features/admin-auth/sign-in-check/to-result-or-login";
+} from "@/features/admin-auth/login-redirect/signed-in-admin";
+import { toResultOrLogin } from "@/features/admin-auth/login-redirect/to-result-or-login";
 
 export async function listCustomersAsAdmin(
   signedInAdmin: SignedInAdmin,

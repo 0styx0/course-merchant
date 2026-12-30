@@ -7,17 +7,17 @@ import type { NavDestination } from "./phone-menu";
 
 export function AdminHeader({
   destinations,
-  control,
+  trailingAction,
 }: {
   destinations: NavDestination[];
-  control?: ReactNode;
+  trailingAction?: ReactNode;
 }) {
   return (
     <header className="h-14 md:h-18 bg-background">
       <HeaderNav
         wordmark={<span className={wordmarkClasses}>{SITE_NAME} · Admin</span>}
         destinations={destinations}
-        control={control}
+        trailingAction={trailingAction}
       />
     </header>
   );

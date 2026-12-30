@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
+import { requireAdminSession } from "@/features/admin-auth/login-redirect/require-admin-session";
 import { isUuid } from "@/lib/ids/is-uuid";
 
 import { updateCourse } from "../../api/admin-courses.api";

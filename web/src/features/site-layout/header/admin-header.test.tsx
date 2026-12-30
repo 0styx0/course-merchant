@@ -20,12 +20,16 @@ vi.mock("next/navigation", () => ({
 
 function renderHeader(
   destinations: NavDestination[] = DESTINATIONS,
-  control?: ReactNode,
+  trailingAction?: ReactNode,
 ) {
-  return render(<AdminHeader destinations={destinations} control={control} />);
+  return render(
+    <AdminHeader destinations={destinations} trailingAction={trailingAction} />,
+  );
 }
 
-const STAND_IN_CONTROL = <button type="button">Stand-in control</button>;
+const STAND_IN_TRAILING_ACTION = (
+  <button type="button">Stand-in trailing action</button>
+);
 
 function banner() {
   return screen.getByRole("banner");
@@ -175,22 +179,22 @@ describe("AdminHeader", () => {
     ).not.toHaveAttribute("aria-current");
   });
 
-  it("draws the control after Students in the Main nav, in a wrapper hidden below md", () => {
-    renderHeader(DESTINATIONS, STAND_IN_CONTROL);
+  it("draws the trailing action after Students in the Main nav, in a wrapper hidden below md", () => {
+    renderHeader(DESTINATIONS, STAND_IN_TRAILING_ACTION);
 
     const nav = within(banner()).getByRole("navigation", { name: "Main" });
-    const control = within(nav).getByRole("button", {
-      name: "Stand-in control",
+    const trailingActionButton = within(nav).getByRole("button", {
+      name: "Stand-in trailing action",
     });
-    expect(control.parentElement).toHaveClass("hidden", "md:flex");
+    expect(trailingActionButton.parentElement).toHaveClass("hidden", "md:flex");
     expect(
       within(nav)
         .getByRole("link", { name: "Students" })
-        .compareDocumentPosition(control),
+        .compareDocumentPosition(trailingActionButton),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("draws no control wrapper when it gets no control", () => {
+  it("draws no trailing action wrapper when it gets none", () => {
     renderHeader();
 
     const nav = within(banner()).getByRole("navigation", { name: "Main" });
@@ -202,22 +206,22 @@ describe("AdminHeader", () => {
     ).toEqual(["Menu"]);
   });
 
-  it("draws the control last in the phone sheet, in a 48px row", async () => {
+  it("draws the trailing action last in the phone sheet, in a 48px row", async () => {
     const user = userEvent.setup();
-    renderHeader(DESTINATIONS, STAND_IN_CONTROL);
+    renderHeader(DESTINATIONS, STAND_IN_TRAILING_ACTION);
 
     await user.click(within(banner()).getByRole("button", { name: "Menu" }));
 
     const sheet = await screen.findByRole("dialog", { name: "Menu" });
     const phoneNav = within(sheet).getByRole("navigation", { name: "Phone" });
-    const control = within(phoneNav).getByRole("button", {
-      name: "Stand-in control",
+    const trailingActionButton = within(phoneNav).getByRole("button", {
+      name: "Stand-in trailing action",
     });
-    expect(control.parentElement).toHaveClass("min-h-12");
-    expect(phoneNav.lastElementChild).toBe(control.parentElement);
+    expect(trailingActionButton.parentElement).toHaveClass("min-h-12");
+    expect(phoneNav.lastElementChild).toBe(trailingActionButton.parentElement);
   });
 
-  it("shows only the links in the phone sheet when it gets no control", async () => {
+  it("shows only the links in the phone sheet when it gets no trailing action", async () => {
     const user = userEvent.setup();
     renderHeader();
 

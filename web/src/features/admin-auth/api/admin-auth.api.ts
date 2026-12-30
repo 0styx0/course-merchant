@@ -5,7 +5,7 @@ import { toResult } from "@/lib/api/to-result";
 import {
   makeAuthorizationHeaders,
   type SignedInAdmin,
-} from "@/features/admin-auth/sign-in-check/signed-in-admin";
+} from "@/features/admin-auth/login-redirect/signed-in-admin";
 import type { AdminSession, ProblemDetails, Result } from "@/lib/types";
 
 export type CreateAdminSessionResult = Result<AdminSession, ProblemDetails>;

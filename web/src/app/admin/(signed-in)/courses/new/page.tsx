@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
+import { requireAdminSession } from "@/features/admin-auth/login-redirect/require-admin-session";
 import { CreateCourseForm } from "@/features/admin-courses/create-course/create-course-form";
 
 export const metadata: Metadata = {

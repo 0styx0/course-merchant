@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ProblemAlert } from "@/components/problem-alert";
 import { editCoursePath } from "@/features/admin-courses/addresses/admin-course-path";
-import { requireAdminSession } from "@/features/admin-auth/sign-in-check/require-admin-session";
+import { requireAdminSession } from "@/features/admin-auth/login-redirect/require-admin-session";
 import { isShownInShop } from "@/features/admin-courses/shop-visibility/is-shown-in-shop";
 import { EditCourseForm } from "@/features/admin-courses/edit-course/edit-course-form";
 import { toEditFormPrefill } from "@/features/admin-courses/edit-course/edit-form-prefill";

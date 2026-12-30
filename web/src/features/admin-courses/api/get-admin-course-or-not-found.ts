@@ -2,7 +2,7 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
-import type { SignedInAdmin } from "@/features/admin-auth/sign-in-check/signed-in-admin";
+import type { SignedInAdmin } from "@/features/admin-auth/login-redirect/signed-in-admin";
 import { isCourseMissingProblem } from "@/lib/api/is-course-missing-problem";
 import { getCourseAsAdmin, type AdminCourseResult } from "./admin-courses.api";
 
