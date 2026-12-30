@@ -54,6 +54,7 @@ const KNOWN_ENTRY_PATHS = [
   "/src/features/admin-courses/save-course/edit/save-edited-details.action.ts",
   "/src/features/admin-courses/save-course/upload-image/upload-course-image.action.ts",
   "/src/features/admin-students/subscription/bulk-email-subscription.action.ts",
+  "/src/features/admin-auth/sign-out/sign-out.action.ts",
 ];
 
 const JUNK_COURSE_ID = "junk";

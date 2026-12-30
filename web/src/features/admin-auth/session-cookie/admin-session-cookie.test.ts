@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FROZEN_NOW } from "@/test/frozen-now";
 import { ADMIN_SESSION_COOKIE_NAME } from "./admin-session-cookie-name";
 import {
+  deleteAdminSessionCookie,
   makeAdminSessionCookieOptions,
   readAdminSessionToken,
   saveAdminSessionCookie,
@@ -10,7 +11,10 @@ import {
 
 const set = vi.fn();
 const get = vi.fn();
-vi.mock("next/headers", () => ({ cookies: async () => ({ set, get }) }));
+const deleteCookie = vi.fn();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ set, get, delete: deleteCookie }),
+}));
 
 const now = new Date("2030-01-01T00:00:00.000Z");
 
@@ -18,6 +22,7 @@ describe("admin session cookie", () => {
   beforeEach(() => {
     set.mockClear();
     get.mockReset();
+    deleteCookie.mockClear();
   });
 
   it("is named with the __Host- prefix", () => {
@@ -64,6 +69,18 @@ describe("admin session cookie", () => {
         maxAge: 60,
       },
     );
+  });
+
+  it("deletes the cookie with the options it was set with, so the browser accepts the delete", async () => {
+    await deleteAdminSessionCookie();
+
+    expect(deleteCookie).toHaveBeenCalledExactlyOnceWith({
+      name: "__Host-admin_session",
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+    });
   });
 
   describe("reading the token", () => {

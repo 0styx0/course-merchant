@@ -30,6 +30,17 @@ export async function saveAdminSessionCookie(session: AdminSession) {
   );
 }
 
+/**
+ * Deletes the login cookie with the options the save used. A `__Host-` cookie
+ * needs `Secure` and `Path=/` on the delete too, or browsers ignore it.
+ */
+export async function deleteAdminSessionCookie() {
+  (await cookies()).delete({
+    name: ADMIN_SESSION_COOKIE_NAME,
+    ...ADMIN_SESSION_COOKIE_FIXED_OPTIONS,
+  });
+}
+
 /** The token held by the login cookie, or undefined when the cookie is missing or empty. */
 export async function readAdminSessionToken(): Promise<string | undefined> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value;
