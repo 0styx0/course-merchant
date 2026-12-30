@@ -1,4 +1,4 @@
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 import {
   and,
   type Condition,
@@ -13,10 +13,10 @@ type CourseCollection = DbScope["orm"]["public"]["Course"];
 type CourseStatusName = "drafted" | "published" | "archived" | "deleted";
 type CourseFilter = (
   course: ModelAccessor<Contract, "Course">,
-) => WhereCallbackResult;
+) => WhereCallbackResult<Contract>;
 type StatusFilter = (
   status: ModelAccessor<Contract, "CourseStatus">,
-) => WhereCallbackResult;
+) => WhereCallbackResult<Contract>;
 
 /**
  * A course's latest status is the status row that no later row of the same
@@ -27,7 +27,7 @@ function latestStatusMatches(matchName: StatusFilter): CourseFilter {
   return (course) =>
     course.statuses.some((status) =>
       and(
-        matchName(status) as Condition,
+        matchName(status) as Condition<Contract>,
         status.course.some((sameCourse) =>
           sameCourse.statuses.none((laterStatus) =>
             laterStatus.changedAt.gt(status.changedAt),

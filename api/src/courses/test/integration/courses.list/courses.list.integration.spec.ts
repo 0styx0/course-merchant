@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import { CoursesRepository } from "../../../repositories/courses.repository.js";
 import {

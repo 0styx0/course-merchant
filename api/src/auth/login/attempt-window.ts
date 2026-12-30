@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 // how far back login attempts count toward an email's limit; older ones are
 // deleted by the cleanup job

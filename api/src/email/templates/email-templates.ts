@@ -1,4 +1,4 @@
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 
 import type { EmailContent } from "./email-content.js";
 import { formatCourseTime } from "./format.js";

@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { EmailOutboxRepository } from "@/email/outbox/email-outbox.repository.js";
@@ -92,7 +92,7 @@ describe("ExpiryService (integration)", () => {
     const payment = await createOurPayment();
     await db.orm.public.Payment.where((candidate) =>
       candidate.id.eq(payment.id),
-    ).update({ status: "succeeded" });
+    ).updateFirst({ status: "succeeded" });
 
     await service.expireCheckout(expiredCheckout(payment.id));
 

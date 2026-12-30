@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import type { CompletedCheckout } from "@/payments/stripe/checkout-events.js";
 
 export const COURSE_ID = "8b0e1f5c-0000-4000-8000-000000000001";

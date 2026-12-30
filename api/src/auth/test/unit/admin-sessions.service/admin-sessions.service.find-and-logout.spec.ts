@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AdminLoginAttemptsRepository } from "@/auth/login/admin-login-attempts.repository.js";

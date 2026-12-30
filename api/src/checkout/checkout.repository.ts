@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 
 import { visibleCoursesWithCurrentPrice } from "@/courses/course-visibility.js";
 import type { DbScope } from "types.js";
@@ -73,7 +73,7 @@ export class CheckoutRepository {
     return scope.orm.public.Customer.select("id", "email", "name").upsert({
       create: customer,
       update: {},
-      conflictOn: { email: customer.email },
+      conflictOn: ["email"],
     });
   }
 }

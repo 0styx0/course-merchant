@@ -1,5 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import request from "supertest";
 import sharp from "sharp";
 import {

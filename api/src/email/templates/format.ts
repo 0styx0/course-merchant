@@ -1,4 +1,4 @@
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 
 /** "Monday, January 5, 2026 at 6:00 PM EST" in the course's own time zone. */
 export function formatCourseTime(

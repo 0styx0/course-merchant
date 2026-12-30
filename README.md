@@ -54,7 +54,7 @@ The web app calls the API only from the server, never from the browser.
 | Area | Tools |
 |---|---|
 | API | NestJS 11, TypeScript, Zod validation, OpenAPI 3 |
-| Database | PostgreSQL 17, Prisma 8 (release candidate; the stable release is due in November 2026) |
+| Database | PostgreSQL 17, Prisma 8 |
 | Payments | Stripe Checkout and webhooks |
 | Email | SMTP through Nodemailer, sent from an outbox table |
 | Web | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui |

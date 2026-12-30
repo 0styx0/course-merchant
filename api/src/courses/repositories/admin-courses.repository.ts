@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { and } from "@prisma/orm-postgres/orm-client";
 
 import { Models } from "@/prisma/contract.js";
@@ -183,7 +183,7 @@ export class AdminCoursesRepository {
   ): Promise<CourseRepositoryModelAdmin | null> {
     const course = await scope.orm.public.Course.where((candidate) =>
       candidate.id.eq(courseId),
-    ).update(courseFields(input));
+    ).updateFirst(courseFields(input));
 
     if (!course) {
       return null;

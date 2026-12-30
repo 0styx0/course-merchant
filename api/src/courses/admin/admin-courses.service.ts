@@ -28,7 +28,7 @@ import {
   findUpdateRuleViolations,
   UpdateRuleContext,
 } from "../validation/course-update-rules.js";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 function assertUpdateAllowed(context: UpdateRuleContext): void {
   const errors = findUpdateRuleViolations(context);

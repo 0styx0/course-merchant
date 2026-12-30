@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 // The ORM builds its timestamps from the global `Temporal`, and only falls back
 // to its own bundled polyfill when none exists. Setting it here keeps the app

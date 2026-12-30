@@ -1,4 +1,4 @@
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 
 export enum EnrollmentAccess {
   // no enrollment: the buyer can check out

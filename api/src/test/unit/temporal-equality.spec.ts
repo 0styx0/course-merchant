@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { describe, expect, it } from "vitest";
 
 const earlier = () => Temporal.Instant.from("2020-01-01T00:00:00Z");

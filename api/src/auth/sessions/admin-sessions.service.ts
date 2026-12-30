@@ -1,5 +1,5 @@
 import { Inject, Injectable, type OnModuleInit } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import type { AdminSessionResponse, CreateAdminSessionRequest } from "types.js";
 import { ApiException } from "@/common/errors/api.exception.js";

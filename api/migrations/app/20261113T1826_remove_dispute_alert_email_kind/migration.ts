@@ -1,8 +1,8 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/1be191f6347c615efed1e699530d2f009196f7a0a3245f4221efd0af618768d6/contract.js';
-import endContract from '../../snapshots/1be191f6347c615efed1e699530d2f009196f7a0a3245f4221efd0af618768d6/contract.json' with { type: 'json' };
-import type { Contract as Start } from '../../snapshots/dc546a9c053e82915b459b15a23f3b6d8d69a91850e3fcd0d4f3650e73859266/contract.js';
-import startContract from '../../snapshots/dc546a9c053e82915b459b15a23f3b6d8d69a91850e3fcd0d4f3650e73859266/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/b4c2af8e1d46ce26876abb784a7d831bdb864780b91b4d6ce0342ea5b10f0104/contract.js';
+import endContract from '../../snapshots/b4c2af8e1d46ce26876abb784a7d831bdb864780b91b4d6ce0342ea5b10f0104/contract.json' with { type: 'json' };
+import type { Contract as Start } from '../../snapshots/8912398855e121e525c4a173e5ff5e94e8faeab45f108f18d0cc21a2531bd677/contract.js';
+import startContract from '../../snapshots/8912398855e121e525c4a173e5ff5e94e8faeab45f108f18d0cc21a2531bd677/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, sql } from '@prisma/orm-postgres/migration';
 import postgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson } from '@prisma/orm-postgres/static';
@@ -18,9 +18,11 @@ export default class M extends Migration<Start, End> {
       this.dataTransform(contract, 'delete-dispute-alert-emails', {
         check: () =>
           db.public.EmailOutbox.select('id')
+            // @ts-expect-error the end contract of this applied migration no longer lists dispute_alert; its SQL is in ops.json
             .where((f, fns) => fns.eq(f.kind, 'dispute_alert'))
             .limit(1),
         run: () =>
+          // @ts-expect-error the end contract of this applied migration no longer lists dispute_alert; its SQL is in ops.json
           db.public.EmailOutbox.delete().where((f, fns) => fns.eq(f.kind, 'dispute_alert')),
       }),
       this.dropCheckConstraint({

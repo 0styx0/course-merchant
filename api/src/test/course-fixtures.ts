@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import sharp from "sharp";
 import { db } from "../prisma/db.js";
 import { instant } from "./test-helpers.js";

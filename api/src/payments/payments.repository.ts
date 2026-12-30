@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 import { and, type ModelAccessor } from "@prisma/orm-postgres/orm-client";
 
 import type { Contract, Models } from "@/prisma/contract.js";
@@ -111,7 +111,7 @@ export class PaymentsRepository {
   ): Promise<void> {
     await scope.orm.public.Payment.where((payment) =>
       payment.id.eq(paymentId),
-    ).update({ providerCheckoutId });
+    ).updateFirst({ providerCheckoutId });
   }
 
   async findCheckoutStatusByCheckoutId(

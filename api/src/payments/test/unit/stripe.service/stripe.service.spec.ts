@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import Stripe from "stripe";
 import { describe, expect, it } from "vitest";
 import { PaymentProviderUnavailableError } from "@/payments/stripe/stripe.service.js";

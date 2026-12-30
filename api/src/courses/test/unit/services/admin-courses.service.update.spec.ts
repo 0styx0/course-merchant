@@ -1,5 +1,5 @@
 import { storedDescription } from "@/courses/courses.mapper.js";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AdminCoursesService } from "@/courses/admin/admin-courses.service.js";

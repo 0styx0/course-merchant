@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 import { and } from "@prisma/orm-postgres/orm-client";
 
 import type { DbScope } from "types.js";

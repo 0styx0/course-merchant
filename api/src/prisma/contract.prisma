@@ -1,4 +1,9 @@
 // use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
 // add a value when a provider is integrated. payments record which provider
 // took them, so refunds and webhooks route to it even after a migration
 enum PaymentProvider {
@@ -32,18 +37,18 @@ enum CourseStatusName {
 }
 
 model Course {
-  id          Uuid                       @id @onCreate(uuid())
+  id          Uuid                @id @onCreate(uuid())
   title       String
   summary     String
   description Jsonb
   contentUrl  String
 
-  startsAt    DateTime
-  endsAt      DateTime
+  startsAt    TimestamptzTemporal
+  endsAt      TimestamptzTemporal
   timeZone    String
 
-  createdAt   DateTime                   @default(now())
-  updatedAt   temporal.updatedAtJsDate()
+  createdAt   TimestamptzTemporal @default(now())
+  updatedAt   TimestamptzJsDate   @onCreate(now()) @onUpdate(now())
 
   statuses    CourseStatus[]
   prices      CoursePrice[]
@@ -56,61 +61,61 @@ model Course {
 // a course's one image, already converted to a 1600x900 WebP. Never deleted.
 // Course queries select only updatedAt: only the image endpoints read bytes
 model CourseImage {
-  courseId  Uuid     @id
+  courseId  Uuid                @id
   bytes     Bytes
   // set by the repository on every save. Its epoch milliseconds are the
   // image's version in URLs and responses
-  updatedAt DateTime
+  updatedAt TimestamptzTemporal
 
-  course    Course   @relation(fields:[courseId], references:[id], onDelete: Restrict)
+  course    Course              @relation(fields: [courseId], references: [id], onDelete: Restrict)
 }
 
 model CourseStatus {
-  id        Uuid             @id @onCreate(uuid())
+  id        Uuid                @id @onCreate(uuid())
   courseId  Uuid
   name      CourseStatusName
 
-  changedAt DateTime         @default(now())
+  changedAt TimestamptzTemporal @default(now())
 
-  course    Course           @relation(fields:[courseId], references:[id])
+  course    Course              @relation(fields: [courseId], references: [id])
 
   @@unique([courseId, changedAt])
 }
 
 model CoursePrice {
-  id          Uuid      @id @onCreate(uuid())
+  id          Uuid                @id @onCreate(uuid())
   courseId    Uuid
 
   amount      Int
   currency    String
 
-  effectiveAt DateTime
-  createdAt   DateTime  @default(now())
+  effectiveAt TimestamptzTemporal
+  createdAt   TimestamptzTemporal @default(now())
 
-  course      Course    @relation(fields:[courseId], references:[id])
+  course      Course              @relation(fields: [courseId], references: [id])
   payments    Payment[]
 
   @@unique([courseId, effectiveAt])
 }
 
 model Customer {
-  id                Uuid                       @id @onCreate(uuid())
-  name              String
-  email             String                     @unique
+  id                      Uuid                 @id @onCreate(uuid())
+  name                    String
+  email                   String               @unique
   // set when the customer asks to stop bulk email. null while subscribed
-  bulkEmailUnsubscribedAt DateTime?
+  bulkEmailUnsubscribedAt TimestamptzTemporal?
 
-  createdAt         DateTime                   @default(now())
-  updatedAt         temporal.updatedAtJsDate()
+  createdAt               TimestamptzTemporal  @default(now())
+  updatedAt               TimestamptzJsDate    @onCreate(now()) @onUpdate(now())
 
-  payments          Payment[]
-  enrollments       Enrollment[]
+  payments                Payment[]
+  enrollments             Enrollment[]
 }
 
 // one checkout attempt. amount and currency are copied from the price when
 // checkout starts, so later price edits never change what was charged
 model Payment {
-  id                 Uuid            @id @onCreate(uuid())
+  id                 Uuid                 @id @onCreate(uuid())
 
   customerId         Uuid
   coursePriceId      Uuid
@@ -125,12 +130,12 @@ model Payment {
   providerCheckoutId String?
   providerPaymentId  String?
 
-  createdAt          DateTime        @default(now())
-  paidAt             DateTime?
-  refundedAt         DateTime?
+  createdAt          TimestamptzTemporal  @default(now())
+  paidAt             TimestamptzTemporal?
+  refundedAt         TimestamptzTemporal?
 
-  customer           Customer        @relation(fields:[customerId], references:[id])
-  coursePrice        CoursePrice     @relation(fields:[coursePriceId], references:[id])
+  customer           Customer             @relation(fields: [customerId], references: [id])
+  coursePrice        CoursePrice          @relation(fields: [coursePriceId], references: [id])
 
   enrollment         Enrollment?
 
@@ -144,21 +149,21 @@ model Payment {
 // gives access only while revokedAt and suspendedAt are both null.
 // a repurchase after a refund reactivates the same row
 model Enrollment {
-  id          Uuid      @id @onCreate(uuid())
+  id          Uuid                 @id @onCreate(uuid())
   courseId    Uuid
   customerId  Uuid
   // null for free courses
-  paymentId   Uuid?     @unique
+  paymentId   Uuid?                @unique
 
-  purchasedAt DateTime  @default(now())
+  purchasedAt TimestamptzTemporal  @default(now())
   // set by the admin's un-enroll
-  revokedAt   DateTime?
+  revokedAt   TimestamptzTemporal?
   // set by a dispute. cleared by hand by the owner
-  suspendedAt DateTime?
+  suspendedAt TimestamptzTemporal?
 
-  course      Course    @relation(fields:[courseId], references:[id])
-  customer    Customer  @relation(fields:[customerId], references:[id])
-  payment     Payment?  @relation(fields:[paymentId], references:[id])
+  course      Course               @relation(fields: [courseId], references: [id])
+  customer    Customer             @relation(fields: [customerId], references: [id])
+  payment     Payment?             @relation(fields: [paymentId], references: [id])
   emails      EnrollmentEmail[]
 
   @@unique([courseId, customerId])
@@ -169,7 +174,7 @@ model ProcessedPaymentEvent {
   provider    PaymentProvider
   eventId     String
   type        String
-  processedAt DateTime        @default(now())
+  processedAt TimestamptzTemporal @default(now())
 
   @@id([provider, eventId])
 }
@@ -178,18 +183,18 @@ model ProcessedPaymentEvent {
 // so an email is never lost. It can rarely be sent twice; see the outbox
 // decisions in docs/payments.md
 model EmailOutbox {
-  id            Uuid        @id @onCreate(uuid())
-  kind          EmailKind
-  recipient     String
-  payload       Json
+  id             Uuid                 @id @onCreate(uuid())
+  kind           EmailKind
+  recipient      String
+  payload        Json
 
-  status        EmailStatus @default(PENDING)
-  attempts      Int
-  nextAttemptAt DateTime    @default(now())
-  lastError     String?
+  status         EmailStatus          @default(PENDING)
+  attempts       Int
+  nextAttemptAt  TimestamptzTemporal  @default(now())
+  lastError      String?
 
-  createdAt     DateTime    @default(now())
-  sentAt        DateTime?
+  createdAt      TimestamptzTemporal  @default(now())
+  sentAt         TimestamptzTemporal?
 
   enrollmentLink EnrollmentEmail?
 
@@ -203,22 +208,22 @@ model EnrollmentEmail {
   emailId      Uuid        @id
   enrollmentId Uuid
 
-  email        EmailOutbox @relation(fields:[emailId], references:[id])
-  enrollment   Enrollment  @relation(fields:[enrollmentId], references:[id])
+  email        EmailOutbox @relation(fields: [emailId], references: [id])
+  enrollment   Enrollment  @relation(fields: [enrollmentId], references: [id])
 
   @@index([enrollmentId])
 }
 
 // the owner's login. Created and updated only by the set-password command
 model Admin {
-  id           Uuid                       @id @onCreate(uuid())
+  id           Uuid                @id @onCreate(uuid())
   // trimmed and lowercased before it's stored or looked up
-  email        String                     @unique
+  email        String              @unique
   // an Argon2id hash in the standard `$argon2id$...` string form
   passwordHash String
 
-  createdAt    DateTime                   @default(now())
-  updatedAt    temporal.updatedAtJsDate()
+  createdAt    TimestamptzTemporal @default(now())
+  updatedAt    TimestamptzJsDate   @onCreate(now()) @onUpdate(now())
 
   sessions     AdminSession[]
 }
@@ -227,14 +232,14 @@ model Admin {
 // last time the session was used (refreshed at most every 5 minutes); a
 // session ends 7 days after createdAt or 24 hours after updatedAt
 model AdminSession {
-  id        Uuid                       @id @onCreate(uuid())
+  id        Uuid                   @id @onCreate(uuid())
   adminId   Uuid
-  tokenHash String                     @unique
+  tokenHash String                 @unique
 
-  createdAt DateTime                   @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt TimestamptzTemporal    @default(now())
+  updatedAt DateTime(as: temporal) @onCreate(now()) @onUpdate(now())
 
-  admin     Admin                      @relation(fields:[adminId], references:[id])
+  admin     Admin                  @relation(fields: [adminId], references: [id])
 
   @@index([adminId])
 }
@@ -242,11 +247,11 @@ model AdminSession {
 // one login try, kept to limit tries per email. Not linked to Admin: tries
 // for unknown emails are counted too
 model AdminLoginAttempt {
-  id        Uuid     @id @onCreate(uuid())
+  id        Uuid                @id @onCreate(uuid())
   // trimmed and lowercased, like Admin.email
   email     String
 
-  createdAt DateTime @default(now())
+  createdAt TimestamptzTemporal @default(now())
 
   @@index([email, createdAt])
 }

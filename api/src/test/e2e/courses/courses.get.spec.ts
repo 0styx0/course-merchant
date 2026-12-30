@@ -1,7 +1,7 @@
 import { createPricedCourse, descriptionDoc } from "@/test/course-fixtures.js";
 import type { INestApplication } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {

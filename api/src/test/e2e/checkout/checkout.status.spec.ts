@@ -1,5 +1,5 @@
 import { INestApplication } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -66,7 +66,7 @@ describe("GET /v1/checkout-sessions/:checkoutId (e2e)", () => {
     // what the step 3 webhook will do once Stripe confirms the payment
     await db.orm.public.Payment.where((payment) =>
       payment.providerCheckoutId.eq(checkoutId),
-    ).update({ status: "succeeded", paidAt: Temporal.Now.instant() });
+    ).updateFirst({ status: "succeeded", paidAt: Temporal.Now.instant() });
 
     const response = await getStatus(checkoutId).expect(200);
 

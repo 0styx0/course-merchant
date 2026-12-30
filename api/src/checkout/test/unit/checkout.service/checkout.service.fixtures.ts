@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import type { StartCheckoutRequest } from "types.js";
 import { type CheckoutCourse } from "@/checkout/checkout.repository.js";

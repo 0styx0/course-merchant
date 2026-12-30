@@ -38,10 +38,10 @@ export class AdminsRepository {
       return { outcome: "created", adminId: newId };
     }
 
-    // unconditional write, so `update` (which returns the row) is fine here
+    // unconditional write, so `updateFirst` (which returns the row) is fine here
     const admin = await scope.orm.public.Admin.where((candidate) =>
       candidate.email.eq(email),
-    ).update({ passwordHash });
+    ).updateFirst({ passwordHash });
 
     if (!admin) {
       throw new Error("The admin disappeared while its password was set.");

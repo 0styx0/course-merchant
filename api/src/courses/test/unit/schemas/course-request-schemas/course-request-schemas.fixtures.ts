@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeEach, expect, vi } from "vitest";
 
 import { descriptionDoc } from "@/test/course-fixtures.js";

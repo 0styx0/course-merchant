@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import type { UpdateCourseRequest } from "types.js";
 import { descriptionDoc } from "@/test/course-fixtures.js";

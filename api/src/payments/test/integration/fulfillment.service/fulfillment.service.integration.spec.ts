@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeEach, describe, expect, it } from "vitest";
 import { EmailOutboxRepository } from "@/email/outbox/email-outbox.repository.js";
 import { EnrollmentsRepository } from "@/enrollments/enrollments.repository.js";
@@ -147,7 +147,7 @@ describe("FulfillmentService (integration)", () => {
     });
     await db.orm.public.Enrollment.where((enrollment) =>
       enrollment.customerId.eq(customer.id),
-    ).update({ revokedAt: Temporal.Instant.from("2026-10-01T00:00:00Z") });
+    ).updateFirst({ revokedAt: Temporal.Instant.from("2026-10-01T00:00:00Z") });
 
     const payment = await createOurPayment();
     await service.fulfillCheckout(completedCheckout(payment.id));
@@ -174,7 +174,7 @@ describe("FulfillmentService (integration)", () => {
     const suspendedAt = Temporal.Instant.from("2026-10-01T00:00:00Z");
     await db.orm.public.Enrollment.where((enrollment) =>
       enrollment.customerId.eq(customer.id),
-    ).update({ suspendedAt });
+    ).updateFirst({ suspendedAt });
 
     const payment = await createOurPayment();
     const checkout = completedCheckout(payment.id);

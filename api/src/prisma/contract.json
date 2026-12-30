@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
     "Admin": {
       "model": "Admin",
@@ -2213,13 +2213,13 @@
               "uniques": [
                 {
                   "columns": [
-                    "paymentId"
+                    "courseId",
+                    "customerId"
                   ]
                 },
                 {
                   "columns": [
-                    "courseId",
-                    "customerId"
+                    "paymentId"
                   ]
                 }
               ]
@@ -2240,25 +2240,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "source": {
-                    "columns": [
-                      "emailId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "EnrollmentEmail"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "EmailOutbox"
-                  }
-                },
-                {
-                  "index": {
                     "name": "EnrollmentEmail_enrollmentId_idx_ee5e79c5"
                   },
                   "source": {
@@ -2274,6 +2255,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Enrollment"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "source": {
+                    "columns": [
+                      "emailId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EnrollmentEmail"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EmailOutbox"
                   }
                 }
               ],
@@ -2388,25 +2388,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Payment_customerId_idx_b2a8a46c"
-                  },
-                  "source": {
-                    "columns": [
-                      "customerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Payment"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Customer"
-                  }
-                },
-                {
-                  "index": {
                     "name": "Payment_coursePriceId_idx_0534b282"
                   },
                   "source": {
@@ -2422,6 +2403,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "CoursePrice"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Payment_customerId_idx_b2a8a46c"
+                  },
+                  "source": {
+                    "columns": [
+                      "customerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Payment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Customer"
                   }
                 }
               ],
@@ -2570,10 +2570,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c34cf2c1bfae80da38409b4a5519dd74c471d4f68d45752ae4e387755b70574f"
+    "storageHash": "f1fbffa6fb4007c6b0240ac87bccd1b469aae5fb139dcd1e42887a2974af13b8"
   },
   "execution": {
-    "executionHash": "d1495c3b8e6815988349bf06c895fb0f22c7519bee94768d674ace149b2df27b",
+    "executionHash": "da08d3a0feda63c413512d9754b8d2d805b9f40962d2cb056d3473697e88f4d8",
     "mutations": {
       "defaults": [
         {
@@ -2749,33 +2749,31 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

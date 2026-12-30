@@ -4,7 +4,7 @@ import {
   CourseRepositoryModelPublic,
   CoursesRepository,
 } from "./repositories/courses.repository.js";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { PrismaService } from "@/prisma/prisma.service.js";
 import { courseNotFound } from "./course-errors.js";
 import { imageVersion, toPublicCourseResponse } from "./courses.mapper.js";

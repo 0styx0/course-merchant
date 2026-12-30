@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import { FieldErrorCode } from "@/common/errors/error-codes.js";
 import type { ValidationError } from "@/common/errors/validation.exception.js";

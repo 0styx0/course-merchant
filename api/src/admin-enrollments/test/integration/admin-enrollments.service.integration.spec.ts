@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AdminEnrollmentsService } from "@/admin-enrollments/admin-enrollments.service.js";
@@ -105,7 +105,7 @@ describe("AdminEnrollmentsService (integration)", () => {
     const payment = await createPaidPayment();
     await db.orm.public.Payment.where((candidate) =>
       candidate.id.eq(payment.id),
-    ).update({ status: "expired" });
+    ).updateFirst({ status: "expired" });
     await createEnrollment({ courseId, customerId, paymentId: payment.id });
 
     expect(await service.unenroll(courseId, customerId)).toBe("unenrolled");

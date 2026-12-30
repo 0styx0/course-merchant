@@ -5,7 +5,7 @@ import {
   type OnApplicationShutdown,
 } from "@nestjs/common";
 import { Interval } from "@nestjs/schedule";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import { PrismaService } from "@/prisma/prisma.service.js";
 import { AdminLoginAttemptsRepository } from "../login/admin-login-attempts.repository.js";

@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { vi, type Mock } from "vitest";
 
 import type { DbScope } from "types.js";

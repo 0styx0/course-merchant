@@ -1,6 +1,6 @@
 import { storedDescription } from "@/courses/courses.mapper.js";
 import { Test, type TestingModule } from "@nestjs/testing";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PrismaService } from "@/prisma/prisma.service.js";

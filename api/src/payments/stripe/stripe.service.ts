@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import Stripe from "stripe";
 
 import {

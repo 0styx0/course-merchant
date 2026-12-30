@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 
 import type { DbScope } from "types.js";
 import { visibleCoursesWithCurrentPrice } from "../course-visibility.js";
@@ -31,7 +31,7 @@ export class CourseImagesRepository {
     return scope.orm.public.CourseImage.select("updatedAt").upsert({
       create: { courseId, bytes, updatedAt },
       update: { bytes, updatedAt },
-      conflictOn: { courseId },
+      conflictOn: ["courseId"],
     });
   }
 

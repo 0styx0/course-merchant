@@ -10,7 +10,7 @@ This guide covers how to make a change here: the workflow, tests, database chang
 - **Two projects, one repo.** `api/` and `web/` each have their own `package.json` and lockfile. Run commands from inside a folder, or from the root with `yarn --cwd api …` / `yarn --cwd web …`. The root only holds the git hooks.
 - **Two dependencies are newer than most guides cover:**
   - **Next.js 16** differs from older versions. Its docs ship in `web/node_modules/next/dist/docs/`.
-  - **Prisma 8 (release candidate)** is not the classic Prisma Client API. Its docs ship in `api/node_modules/@prisma/orm-postgres/skills/prisma-8/`.
+  - **Prisma 8** is not the classic Prisma Client API. Its docs ship in `api/node_modules/@prisma/orm-postgres/skills/prisma-8/`.
 
 ## Changing or adding an endpoint
 

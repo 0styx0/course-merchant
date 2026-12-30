@@ -6,7 +6,7 @@ import {
   descriptionDoc,
 } from "@/test/course-fixtures.js";
 import type { INestApplication } from "@nestjs/common";
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { bearer, logInAsAdmin } from "../../../admin-fixtures.js";

@@ -1,4 +1,4 @@
-import { Temporal } from "@js-temporal/polyfill";
+import { Temporal } from "temporal-polyfill";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AdminSessionsRepository } from "@/auth/sessions/admin-sessions.repository.js";

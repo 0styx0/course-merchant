@@ -1,4 +1,4 @@
-import type { Temporal } from "@js-temporal/polyfill";
+import type { Temporal } from "temporal-polyfill";
 
 // A login lasts at most 7 days and ends after 24 hours unused. Constants, not
 // env settings: there is nothing to configure per deployment.
