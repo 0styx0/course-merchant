@@ -3,6 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => null }));
+vi.mock("@/features/admin-auth/sign-out/sign-out.action", () => ({
+  signOutAction: vi.fn(),
+}));
 
 import AdminSignedInLayout from "./layout";
 
@@ -44,5 +47,27 @@ describe("AdminSignedInLayout", () => {
       within(sheet).getByRole("link", { name: "New course" }),
     ).toBeVisible();
     expect(within(sheet).getByRole("link", { name: "Students" })).toBeVisible();
+  });
+
+  it("shows a Sign out button in the header and in the phone sheet", async () => {
+    const user = userEvent.setup();
+    render(
+      <AdminSignedInLayout>
+        <main>Page content</main>
+      </AdminSignedInLayout>,
+    );
+    const banner = screen.getByRole("banner");
+    expect(
+      within(banner).getByRole("button", { name: "Sign out" }),
+    ).toBeInTheDocument();
+
+    await user.click(within(banner).getByRole("button", { name: "Menu" }));
+
+    const phoneNav = within(
+      await screen.findByRole("dialog", { name: "Menu" }),
+    ).getByRole("navigation", { name: "Phone" });
+    expect(
+      within(phoneNav).getByRole("button", { name: "Sign out" }),
+    ).toBeInTheDocument();
   });
 });

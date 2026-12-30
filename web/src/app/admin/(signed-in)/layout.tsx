@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { SignOutButton } from "@/features/admin-auth/sign-out/sign-out-button";
 import { AdminHeader } from "@/features/site-layout/header/admin-header";
 
 const ADMIN_DESTINATIONS = [
@@ -15,7 +16,10 @@ export default function AdminSignedInLayout({
 }) {
   return (
     <>
-      <AdminHeader destinations={ADMIN_DESTINATIONS} />
+      <AdminHeader
+        destinations={ADMIN_DESTINATIONS}
+        control={<SignOutButton />}
+      />
       {children}
     </>
   );

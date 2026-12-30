@@ -33,26 +33,8 @@ Each milestone delivers one outcome. `/plan-create-implementation` splits a mile
   - [x] **2g.** A test proves that every admin page, action and route checks the sign-in, and the docs stop saying admin calls carry no token.
 - [ ] **3. The admin signs out.** Sign out in the admin nav ends the login on every server and returns the admin to the login page.
   - [x] **3a.** The Next server can sign the admin out: it tells the API to end the login, deletes the login cookie with the options it was set with, and sends the admin to the login page. Nothing calls it yet; 3b's button will.
-  - [ ] **3b.** The admin sees Sign out after Students in the desktop nav and at the end of the phone sheet; pressing it signs them out and shows the login page. **Next**
-    - *Behaviours*:
-      - the button reads `Sign out`, and `Signing out…` with a spinner and `aria-busy` while the action runs (not disabled, as Sign in);
-      - pressing it calls the sign-out action through a form, so it works before scripts load;
-      - desktop: it sits after Students, at least 44px tall (the button's own `min-h-11`), inside a `HeaderNav` wrapper that hides it below `md`;
-      - phone: it is the last item in the sheet, inside a `PhoneMenu` row at least 48px tall like the sheet links;
-      - the public header gets no Sign out (it passes no control);
-      - the button takes no props, so no token reaches the browser.
-    - *New shared pieces*: an optional control slot on `HeaderNav` and `PhoneMenu`, shown after the links (the admin header passes the button; the public header passes nothing).
-    - *Files*:
-      - `web/src/features/admin-auth/sign-out/sign-out-button.tsx` (client component, `useFormStatus`; folder 2 → 4 with tests)
-      - [header-nav.tsx](../web/src/features/site-layout/header/header-nav.tsx)
-      - [phone-menu.tsx](../web/src/features/site-layout/header/phone-menu.tsx)
-      - [admin-header.tsx](../web/src/features/site-layout/header/admin-header.tsx)
-      - [layout.tsx](../web/src/app/admin/(signed-in)/layout.tsx) (passes `<SignOutButton />`)
-      - [style-guide.md](style-guide.md) §9 (`Sign out` and `Signing out…` rows) and [ARCHITECTURE.md](../ARCHITECTURE.md) (the `app/` row's admin header)
-      - no new file in `site-layout/header/`, which is near the folder limit
-    - *Needs*: 3a.
-    - *Done when*: `yarn --cwd web check:changed` passes; the button shows in `dev:mock` at 400 px and at desktop.
-  - [ ] **3c.** A browser test signs out through the phone sheet and finds the cookie gone, and the docs stop saying sign-out is to come.
+  - [x] **3b.** The admin sees Sign out after Students in the desktop nav and at the end of the phone sheet; pressing it signs them out and shows the login page.
+  - [ ] **3c.** A browser test signs out through the phone sheet and finds the cookie gone, and the docs stop saying sign-out is to come. **Next**
     - *Behaviours*:
       - at phone width with the login cookie, open Students, open the menu and press Sign out: the address is `/admin/login` and the cookie is gone;
       - opening `/admin/students` afterwards lands on the login page.

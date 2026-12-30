@@ -10,9 +10,11 @@ export const wordmarkClasses =
 export function HeaderNav({
   wordmark,
   destinations,
+  control,
 }: {
   wordmark: ReactNode;
   destinations: NavDestination[];
+  control?: ReactNode;
 }) {
   return (
     <nav
@@ -29,9 +31,10 @@ export function HeaderNav({
           {label}
         </HeaderNavLink>
       ))}
+      {control && <div className="hidden md:flex">{control}</div>}
       {destinations.length > 0 && (
         <div className="md:hidden">
-          <PhoneMenu destinations={destinations} />
+          <PhoneMenu destinations={destinations} control={control} />
         </div>
       )}
     </nav>

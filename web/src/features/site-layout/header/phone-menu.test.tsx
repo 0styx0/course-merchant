@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
 import { PhoneMenu } from "./phone-menu";
@@ -14,9 +15,9 @@ function findMenuSheet() {
   return screen.findByRole("dialog", { name: "Menu" });
 }
 
-async function openMenuSheet() {
+async function openMenuSheet(control?: ReactNode) {
   const user = userEvent.setup();
-  render(<PhoneMenu destinations={destinations} />);
+  render(<PhoneMenu destinations={destinations} control={control} />);
   await user.click(menuButton());
   const sheet = await findMenuSheet();
   return { user, sheet };
@@ -100,5 +101,31 @@ describe("PhoneMenu", () => {
 
     await expectMenuSheetClosed();
     expect(menuButton()).toHaveFocus();
+  });
+
+  it("draws the control after the links in a 48px row", async () => {
+    const { sheet } = await openMenuSheet(
+      <button type="button">Stand-in control</button>,
+    );
+
+    const control = within(sheet).getByRole("button", {
+      name: "Stand-in control",
+    });
+    expect(control.parentElement).toHaveClass("min-h-12", "items-center");
+    expect(
+      within(sheet)
+        .getByRole("link", { name: "Courses" })
+        .compareDocumentPosition(control),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("draws no control row when it gets no control", async () => {
+    const { sheet } = await openMenuSheet();
+
+    const phoneNav = within(sheet).getByRole("navigation", { name: "Phone" });
+    expect(
+      within(phoneNav).getByRole("link", { name: "Courses" }),
+    ).toBeVisible();
+    expect(within(phoneNav).queryByRole("button")).toBeNull();
   });
 });

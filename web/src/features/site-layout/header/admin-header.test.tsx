@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminHeader } from "./admin-header";
@@ -17,9 +18,14 @@ vi.mock("next/navigation", () => ({
   usePathname: () => currentPathname,
 }));
 
-function renderHeader(destinations: NavDestination[] = DESTINATIONS) {
-  return render(<AdminHeader destinations={destinations} />);
+function renderHeader(
+  destinations: NavDestination[] = DESTINATIONS,
+  control?: ReactNode,
+) {
+  return render(<AdminHeader destinations={destinations} control={control} />);
 }
+
+const STAND_IN_CONTROL = <button type="button">Stand-in control</button>;
 
 function banner() {
   return screen.getByRole("banner");
@@ -167,5 +173,58 @@ describe("AdminHeader", () => {
     expect(
       within(sheet).getByRole("link", { name: "New course" }),
     ).not.toHaveAttribute("aria-current");
+  });
+
+  it("draws the control after Students in the Main nav, in a wrapper hidden below md", () => {
+    renderHeader(DESTINATIONS, STAND_IN_CONTROL);
+
+    const nav = within(banner()).getByRole("navigation", { name: "Main" });
+    const control = within(nav).getByRole("button", {
+      name: "Stand-in control",
+    });
+    expect(control.parentElement).toHaveClass("hidden", "md:flex");
+    expect(
+      within(nav)
+        .getByRole("link", { name: "Students" })
+        .compareDocumentPosition(control),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("draws no control wrapper when it gets no control", () => {
+    renderHeader();
+
+    const nav = within(banner()).getByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("link", { name: "Students" })).toBeVisible();
+    expect(
+      within(nav)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toEqual(["Menu"]);
+  });
+
+  it("draws the control last in the phone sheet, in a 48px row", async () => {
+    const user = userEvent.setup();
+    renderHeader(DESTINATIONS, STAND_IN_CONTROL);
+
+    await user.click(within(banner()).getByRole("button", { name: "Menu" }));
+
+    const sheet = await screen.findByRole("dialog", { name: "Menu" });
+    const phoneNav = within(sheet).getByRole("navigation", { name: "Phone" });
+    const control = within(phoneNav).getByRole("button", {
+      name: "Stand-in control",
+    });
+    expect(control.parentElement).toHaveClass("min-h-12");
+    expect(phoneNav.lastElementChild).toBe(control.parentElement);
+  });
+
+  it("shows only the links in the phone sheet when it gets no control", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(within(banner()).getByRole("button", { name: "Menu" }));
+
+    const sheet = await screen.findByRole("dialog", { name: "Menu" });
+    const phoneNav = within(sheet).getByRole("navigation", { name: "Phone" });
+    expect(phoneNav.children).toHaveLength(DESTINATIONS.length);
   });
 });

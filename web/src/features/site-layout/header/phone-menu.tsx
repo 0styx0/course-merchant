@@ -1,7 +1,7 @@
 "use client";
 
 import { MenuIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   Sheet,
@@ -25,9 +25,11 @@ function MenuButton() {
 
 function MenuSheetContent({
   destinations,
+  control,
   onLinkTap,
 }: {
   destinations: NavDestination[];
+  control?: ReactNode;
   onLinkTap: () => void;
 }) {
   return (
@@ -44,6 +46,7 @@ function MenuSheetContent({
             {label}
           </HeaderNavLink>
         ))}
+        {control && <div className="flex min-h-12 items-center">{control}</div>}
       </nav>
     </SheetContent>
   );
@@ -51,8 +54,10 @@ function MenuSheetContent({
 
 export function PhoneMenu({
   destinations,
+  control,
 }: {
   destinations: NavDestination[];
+  control?: ReactNode;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -61,6 +66,7 @@ export function PhoneMenu({
       <MenuButton />
       <MenuSheetContent
         destinations={destinations}
+        control={control}
         onLinkTap={() => setIsMenuOpen(false)}
       />
     </Sheet>

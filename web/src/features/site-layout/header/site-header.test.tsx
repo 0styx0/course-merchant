@@ -101,4 +101,14 @@ describe("SiteHeader", () => {
 
     expect(coursesLink()).not.toHaveAttribute("aria-current");
   });
+
+  it("draws no Sign out button", () => {
+    render(<SiteHeader />);
+
+    expect(
+      within(screen.getByRole("banner")).queryByRole("button", {
+        name: "Sign out",
+      }),
+    ).toBeNull();
+  });
 });
