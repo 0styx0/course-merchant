@@ -4,6 +4,9 @@ import path from "path";
 const nextConfig: NextConfig = {
   // don't tell scanners which framework to probe for known bugs
   poweredByHeader: false,
+  // the dev badge carries role="status", so a test that looks for the page's
+  // status message would match the badge too
+  devIndicators: process.env.PLAYWRIGHT === "1" ? false : undefined,
   experimental: {
     testProxy: process.env.PLAYWRIGHT === "1",
     // one image upload: the API's 5 MB limit plus multipart framing
